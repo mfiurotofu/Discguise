@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Auden</string>
+    <string name="app_name">Discguise</string>
     <string name="playback_channel_name">再生中</string>
     <string name="download_channel_name">ダウンロード</string>
     <string name="download_channel_description">ミュージックフォルダに保存中の曲</string>
@@ -104,10 +104,10 @@
     <string name="dolby_atmos_open_failed">Dolby Atmosの設定を開けませんでした</string>
     <string name="update_available">アップデートが利用可能です：v%1$s</string>
     <string name="software_update">ソフトウェアアップデート</string>
-    <string name="update_available_body">Auden %1$s がダウンロード可能です。</string>
-    <string name="update_downloading_body">Auden %1$s をダウンロード中…</string>
-    <string name="update_ready_body">Auden %1$s のインストール準備ができました。</string>
-    <string name="update_failed_body">Auden %1$s をダウンロードできませんでした。</string>
+    <string name="update_available_body">Discguise %1$s がダウンロード可能です。</string>
+    <string name="update_downloading_body">Discguise %1$s をダウンロード中…</string>
+    <string name="update_ready_body">Discguise %1$s のインストール準備ができました。</string>
+    <string name="update_failed_body">Discguise %1$s をダウンロードできませんでした。</string>
     <string name="download_now">今すぐダウンロード</string>
     <string name="install_now">今すぐインストール</string>
     <string name="later">後で</string>
@@ -135,7 +135,7 @@
     <string name="widget_previous">前へ</string>
     <string name="widget_artwork">アルバムアート</string>
     <string name="widget_nothing_played">まだ何も再生されていません</string>
-    <string name="widget_open_bitchord">Audenを開く</string>
+    <string name="widget_open_bitchord">Discguiseを開く</string>
     <string name="widget_preview_title">曲名</string>
     <string name="widget_preview_artist">アーティスト</string>
     <string name="widget_pill_label">再生中 4×1</string>
@@ -162,7 +162,7 @@
     <string name="cancel_all">すべてキャンセル</string>
     <string name="language">言語</string>
     <string name="app_language">アプリの言語</string>
-    <string name="app_language_description">Audenで使用する言語を選択してください。</string>
+    <string name="app_language_description">Discguiseで使用する言語を選択してください。</string>
     <string name="english">英語</string>
     <string name="spanish">スペイン語</string>
     <string name="french">フランス語</string>
@@ -258,10 +258,10 @@
     <string name="beta">ベータ</string>
     <string name="refresh_rate">リフレッシュレート</string>
     <string name="high_performance_before_enabling">有効にする前に</string>
-    <string name="high_performance_battery_warning">まずAudenのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。</string>
+    <string name="high_performance_battery_warning">まずDiscguiseのバッテリー使用を「制限なし」に設定してください。リフレッシュレートを上げるとバッテリー、CPU、GPUの消費が増え、デバイスが熱くなることがあります。</string>
     <string name="open_battery_settings">バッテリー設定を開く</string>
     <string name="enable_high_performance_title">高パフォーマンスモードを有効にしますか？</string>
-    <string name="enable_high_performance_confirmation">Audenのバッテリー使用が「制限なし」に設定されている場合のみ有効にしてください。デバイスが熱くなったり電力が少なくなったりすると、Androidがリフレッシュレートを制限することがあります。</string>
+    <string name="enable_high_performance_confirmation">Discguiseのバッテリー使用が「制限なし」に設定されている場合のみ有効にしてください。デバイスが熱くなったり電力が少なくなったりすると、Androidがリフレッシュレートを制限することがあります。</string>
     <string name="enable">有効にする</string>
     <string name="not_yet">今はしない</string>
     <string name="activity">アクティビティ</string>
@@ -296,7 +296,7 @@
     <string name="discord_presence_footer">曲、再生位置、再生状態が変わるとカードが更新されます。再生が止まると消去されます。</string>
     <string name="discord_show_audio_quality">音質を表示</string>
     <string name="discord_show_audio_quality_subtitle">ステータスカードにハイレゾ・ロスレス・Dolbyの仕様を表示</string>
-    <string name="discord_sign_in_footer">ログインするとDiscordのログインページが開きます。Audenに何かが入力されることはありません。</string>
+    <string name="discord_sign_in_footer">ログインするとDiscordのログインページが開きます。Discguiseに何かが入力されることはありません。</string>
     <string name="discord_token">Discordトークン</string>
     <string name="discord_token_description">Discordアカウントトークンを貼り付けてください。このデバイス内で暗号化され、Discordにのみ送信されます。</string>
     <string name="discord_token_rejected">Discordがそのトークンを拒否しました。</string>
@@ -459,7 +459,7 @@
     <string name="sleep_timer_custom">カスタム</string>
     <string name="start_sleep_timer">タイマーを開始</string>
     <string name="sources_no_lossless">有効なソースの中にロスレスオーディオを提供できるものがありません。トランスコードなしでロスレスファイルを再生するにはカスタムモジュールを追加してください。</string>
-    <string name="sources_order_footer">ソースにトラックがない、またはアクセスできない場合、Audenは次のソースを試します。YouTubeより上のソースは、より良いバージョンが見つかった場合にその録音を置き換えられます。</string>
+    <string name="sources_order_footer">ソースにトラックがない、またはアクセスできない場合、Discguiseは次のソースを試します。YouTubeより上のソースは、より良いバージョンが見つかった場合にその録音を置き換えられます。</string>
     <string name="sources_order_header">ソース（この順番で試行）</string>
     <string name="sources_quality_capped">この接続は「高音質」より低く設定されているため、ストリームはその上限に合わせてトランスコードされます。ダウンロードには影響しません。</string>
     <string name="jiosaavn_mismatch_warning">曲の別バージョンに一致してしまうことがあります。自己責任で有効にしてください。</string>
@@ -505,7 +505,7 @@
     <string name="biggest_day_note">最も聴いた日は%1$sで、%2$sの再生時間でした。</string>
     <string name="close_replay">Replayを閉じる</string>
     <string name="couldnt_draw_picture">画像を作成できませんでした</string>
-    <string name="default_replay_holder">Audenリスナー</string>
+    <string name="default_replay_holder">Discguiseリスナー</string>
     <string name="different_albums">さまざまなアルバム</string>
     <string name="genres_pending">再生履歴が増えるとジャンルが表示されます</string>
     <string name="hour_am">午前%1$d時</string>
@@ -535,7 +535,7 @@
     <string name="replay_artist_end">に何度も戻ってきました。</string>
     <string name="replay_artist_focus">1組のアーティスト</string>
     <string name="replay_artist_start">今月はずっと、</string>
-    <string name="replay_empty_description">もう少し聴くと、Audenがあなたの履歴からReplayを作成します。</string>
+    <string name="replay_empty_description">もう少し聴くと、Discguiseがあなたの履歴からReplayを作成します。</string>
     <string name="replay_genre_end">があなたのサウンドを形作りました。</string>
     <string name="replay_genre_focus">あなたのジャンル</string>
     <string name="replay_genre_start">合わせて、</string>
@@ -600,7 +600,7 @@
     <string name="webdav_subtitle">サーバー上の音楽</string>
     <string name="webdav_not_configured">「ソース」でサーバーを接続してください</string>
     <string name="webdav_empty">WebDAVサーバーに音声ファイルが見つかりません。設定のURLを確認してください。</string>
-    <string name="webdav_description">AudenをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。</string>
+    <string name="webdav_description">DiscguiseをWebDAVの音楽フォルダーに接続します — NextcloudのMusicフォルダーや、WebDAVに対応した任意のサーバーを使えます。</string>
     <string name="webdav_server_url">サーバーURL</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">接続を解除</string>
@@ -617,7 +617,7 @@
     <string name="smb_subtitle">共有フォルダーの音楽</string>
     <string name="smb_not_configured">「ソース」で共有フォルダーを接続してください</string>
     <string name="smb_empty">SMB共有に音声ファイルが見つかりません。「ソース」でサーバーを確認してください。</string>
-    <string name="smb_description">Audenを共有の音楽フォルダーに接続します — SMB対応のNASやWindows共有を使えます。</string>
+    <string name="smb_description">Discguiseを共有の音楽フォルダーに接続します — SMB対応のNASやWindows共有を使えます。</string>
     <string name="smb_server_hint">nas.local または 192.168.1.10:4445</string>
     <string name="smb_share_hint">共有名（例: Music）</string>
     <string name="smb_folder_hint">フォルダー（任意）</string>
@@ -666,7 +666,7 @@
     </plurals>
     <string name="no_local_albums">ここにはまだアルバムやプレイリストに属するものがありません。完全なアルバムやプレイリストをダウンロードするとここに表示されます。</string>
     <string name="play_your_replay">あなたのReplayを再生</string>
-    <string name="counted_on_device_with_bitchord">Audenでこのデバイス内で集計</string>
+    <string name="counted_on_device_with_bitchord">Discguiseでこのデバイス内で集計</string>
     <string name="this_month">今月</string>
     <string name="this_year">今年</string>
     <string name="all_time">すべての期間</string>
@@ -717,7 +717,7 @@
     <string name="listen_together_code">パーティーコード</string>
     <string name="listen_together_code_footer">読み上げるか送ってください。O と I は使われないので、「オー」は必ずゼロです。</string>
     <string name="copy_code">コードをコピー</string>
-    <string name="listen_together_share_text">Auden で一緒に聴こう — パーティーコード %1$s</string>
+    <string name="listen_together_share_text">Discguise で一緒に聴こう — パーティーコード %1$s</string>
     <string name="listen_together_now_playing">再生中</string>
     <string name="listen_together_nothing_playing">まだ何も再生していません</string>
     <string name="listen_together_listening">参加中 · %1$d / %2$d</string>
@@ -940,7 +940,7 @@
 
     <string name="add_addon_detail">自分で運用しているアドオンサーバーや、リンクを受け取ったサーバーを登録します</string>
 
-    <string name="addon_url_description">アドオンサーバーの URL（ルートまたは manifest.json）を貼り付けます。Auden が検索および再生できる曲を読み取ります。</string>
+    <string name="addon_url_description">アドオンサーバーの URL（ルートまたは manifest.json）を貼り付けます。Discguise が検索および再生できる曲を読み取ります。</string>
 
     <string name="automix_mode_balanced">バランス</string>
 
@@ -1016,7 +1016,7 @@
 
     <string name="source_skipped_by_quality">%1$s では使用されていません · 音質は %2$s に設定されています</string>
 
-    <string name="source_unrecognised">Auden はそのリンクを認識できませんでした</string>
+    <string name="source_unrecognised">Discguise はそのリンクを認識できませんでした</string>
 
     <string name="start_radio">ラジオを開始</string>
 
@@ -1043,7 +1043,7 @@
 
     <string name="auto_login_title">スマートフォンでYouTubeにログイン</string>
 
-    <string name="auto_login_subtitle">ログインするにはスマートフォンでAudenを開いてください</string>
+    <string name="auto_login_subtitle">ログインするにはスマートフォンでDiscguiseを開いてください</string>
 
     <string name="auto_empty_recents_title">最近再生した曲はありません</string>
 
@@ -1087,7 +1087,7 @@
     <string name="smart_version_alignment">スマート音声同期</string>
     <string name="smart_version_alignment_subtitle">波形を解析して、対応する再生位置を正確に合わせます</string>
 
-    <string name="equalizer_footer">システムに送る前に、Auden内で音質を調整します。</string>
+    <string name="equalizer_footer">システムに送る前に、Discguise内で音質を調整します。</string>
 
     <string name="equalizer_dynamic">ダイナミック</string>
 
@@ -1130,7 +1130,7 @@
 
     <string name="system_equalizer_subtitle">デバイス標準の設定画面</string>
 
-    <string name="system_equalizer_footer">Audenの処理後に音声セッション全体に適用されます。両方使うと効果が重なります。</string>
+    <string name="system_equalizer_footer">Discguiseの処理後に音声セッション全体に適用されます。両方使うと効果が重なります。</string>
 
     <string name="eq_preset_flat">フラット</string>
 
@@ -1344,7 +1344,7 @@
     <string name="replay_period_monthly">月間</string>
     <string name="replay_period_yearly">年間</string>
     <string name="replay_period_lifetime">全期間</string>
-    <string name="onboarding_title">数百万曲を Auden でストリーミング</string>
+    <string name="onboarding_title">数百万曲を Discguise でストリーミング</string>
     <string name="onboarding_name_prompt">どうお呼びしましょうか?</string>
     <string name="onboarding_name_hint">あなたの名前</string>
     <string name="onboarding_name_footer">いっしょに聴くを使うと、友だちにこの名前が表示されます。あとから設定で変更できます。</string>
@@ -1354,7 +1354,7 @@
     <string name="onboarding_sign_in_google">Googleでログイン</string>
     <string name="onboarding_skip_sign_in">ログインをスキップ</string>
     <string name="onboarding_back">戻る</string>
-    <string name="wear_os_section">Wear OS 向け Auden</string>
+    <string name="wear_os_section">Wear OS 向け Discguise</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">お使いのウォッチ</string>
     <string name="wear_os_value_none">ウォッチなし</string>
@@ -1364,7 +1364,7 @@
     <string name="wear_os_no_watch">接続されたウォッチがありません</string>
     <string name="wear_os_no_watch_subtitle">まず、ウォッチのコンパニオンアプリで Wear OS ウォッチをこのスマートフォンとペア設定してください。</string>
     <string name="wear_os_checking">確認中…</string>
-    <string name="wear_os_not_installed">このウォッチには Auden がインストールされていません</string>
+    <string name="wear_os_not_installed">このウォッチには Discguise がインストールされていません</string>
     <string name="wear_os_up_to_date">最新 · %1$s</string>
     <string name="wear_os_update_available">アップデートあり</string>
     <string name="wear_os_unknown">インストール済み · バージョンを確認できませんでした</string>
@@ -1381,7 +1381,7 @@
     <string name="wear_os_searching">Wi-Fi でウォッチを検索中…</string>
     <string name="wear_os_found">ウォッチが見つかりました</string>
     <string name="wear_os_pairing">ペア設定中…</string>
-    <string name="wear_os_installing">ウォッチに Auden をインストール中…</string>
+    <string name="wear_os_installing">ウォッチに Discguise をインストール中…</string>
     <string name="wear_os_installed">インストールしました。ワイヤレスデバッグはオフに戻して構いません。</string>
     <string name="wear_os_failed">うまくいきませんでした（%1$s）。コードを確認してもう一度お試しください。</string>
     <string name="wear_os_unsupported">ウォッチへのインストールには、このスマートフォンが Android 11 以降である必要があります。</string>
@@ -1405,7 +1405,7 @@
     <string name="export_playlist">プレイリストをエクスポート…</string>
     <string name="export_as_m3u8">M3U8（他のプレーヤー向け）</string>
     <string name="export_as_xspf">XSPF</string>
-    <string name="export_as_auden">Auden（ストリーミング曲を保持）</string>
+    <string name="export_as_auden">Discguise（ストリーミング曲を保持）</string>
     <string name="playlist_exported">プレイリストをエクスポートしました</string>
     <string name="playlist_export_failed">プレイリストをエクスポートできませんでした</string>
     <string name="playlist_import_failed">ファイルをインポートできませんでした</string>
@@ -1436,7 +1436,7 @@
     <string name="copy_now_playing">再生中</string>
     <string name="copy_in_app_storage">アプリのストレージ</string>
     <string name="copy_found_on_device">このデバイスで検出</string>
-    <string name="copy_downloaded_by_app">Audenでダウンロード</string>
+    <string name="copy_downloaded_by_app">Discguiseでダウンロード</string>
     <string name="identifying_title">曲を識別中</string>
     <string name="identifying_starting">曲を照合しています…</string>
     <string name="identifying_progress">%2$d件中%1$d件</string>
@@ -1484,7 +1484,7 @@
     <string name="download_concurrency">同時ダウンロード数</string>
     <string name="download_concurrency_subtitle">少ないほど接続への負担が減り、多いほど大量の曲を速く処理できます</string>
     <string name="library_folder_title">歌詞とカバー画像のフォルダー</string>
-    <string name="library_folder_none">Music/Audenを選ぶと、各曲と同じ場所に.lrcとcover.jpgを保存します</string>
+    <string name="library_folder_none">Music/Discguiseを選ぶと、各曲と同じ場所に.lrcとcover.jpgを保存します</string>
     <string name="library_folder_set">%1$sに保存中</string>
     <string name="library_folder_forget">このフォルダーの使用を停止</string>
     <string name="lyrics_saved_title">歌詞</string>
@@ -1541,7 +1541,7 @@
     <string name="dj_theme_energy">エネルギー</string>
     <string name="dj_theme_acoustic">アコースティック</string>
     <string name="dj_theme_favorites">お気に入り</string>
-    <string name="dj_title">Auden DJ</string>
+    <string name="dj_title">Discguise DJ</string>
     <string name="dj_subtitle">自分の音楽から作るテーマ別セットと、合間に流れるDJの声</string>
     <string name="dj_start">DJを始める</string>
     <string name="dj_stop">DJを停止</string>
@@ -1595,8 +1595,8 @@
     <string name="font_footer">「従来」では、Apple Music に合わせる前にアプリで使われていた、太めで詰まった書体に戻します。</string>
     <string name="bit_perfect_output">ビットパーフェクト出力</string>
     <string name="bit_perfect_bypassed_footer">ビットパーフェクト出力の準備ができているため、淡色表示の設定はバイパスされ、Dolby Atmos 版はリクエストされません。DAC を取り外すかモードをオフにすると、再び機能します。</string>
-    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、Auden の音量はバイパスされます。</string>
-    <string name="bit_perfect_mode_off_subtitle">音声は Android のミキサーと Auden のエフェクトを通ります。</string>
+    <string name="bit_perfect_sheet_warning">トラックを変更せずに DAC に送ります。イコライザー、音量の正規化、クロスフェード、オートミックス、再生速度、Discguise の音量はバイパスされます。</string>
+    <string name="bit_perfect_mode_off_subtitle">音声は Android のミキサーと Discguise のエフェクトを通ります。</string>
     <string name="bit_perfect_mode_usb_android">USB DAC</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 が各トラックのサンプルレートとビット深度で DAC を開きます。ミキシングやリサンプリングは行いません。</string>
     <string name="bit_perfect_requires_android_14">Android 14 以降が必要です</string>
@@ -1604,13 +1604,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">独自の DAC を備えた音楽プレーヤー向けです。ヘッドホン出力またはライン出力を各トラックのサンプルレートで排他的に開きます。排他モードを許可しないデバイスもあります。</string>
     <string name="bit_perfect_requires_android_8_1">Android 8.1 以降が必要です</string>
     <string name="bit_perfect_mode_usb_direct">USB DAC（ダイレクトドライバー）</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">どの Android バージョンでも Auden が DAC を直接制御し、音量は DAC 側で設定します。USB の権限を求めます。通常の出力よりかなり大きな音になることがあります。</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">どの Android バージョンでも Discguise が DAC を直接制御し、音量は DAC 側で設定します。USB の権限を求めます。通常の出力よりかなり大きな音になることがあります。</string>
     <string name="dac_volume">DAC の音量</string>
     <string name="dac_volume_subtitle">DAC 本体で設定します。音楽データは変更されません</string>
     <string name="usb_allow_fixed_volume">音量調節のない DAC を許可</string>
     <string name="usb_allow_fixed_volume_subtitle">許可しない場合、そのような DAC は通常の出力で再生します</string>
     <string name="usb_allow_fixed_volume_confirm_title">フルスケールで再生しますか？</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Auden はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Discguise はこの種の DAC の音量を設定できないため、フルスケールで再生され、DAC 自体のつまみ（ある場合）でのみ音量を調節できます。感度の高いヘッドホンでは危険なほど大きな音になることがあります。</string>
     <string name="convert_for_limited_dac">低スペック DAC 向けに変換</string>
     <string name="convert_for_limited_dac_subtitle">DAC の上限を超えるトラックを、DAC の最高フォーマットに変換します。再生開始に時間がかかることがあり、元の音源に対してビットパーフェクトにはなりません。</string>
     <string name="bit_perfect_confirm_title">ビットパーフェクト出力をオンにしますか？</string>
@@ -1623,7 +1623,7 @@
     <string name="new_playlist_on_device">このデバイス</string>
     <string name="new_playlist_on_youtube_music">YouTube Music</string>
     <string name="connect_enabled">他のデバイスで再生</string>
-    <string name="connect_enabled_subtitle">Lists the other Auden devices of this account in the audio output menu, so playback can move between them and be controlled from any of them</string>
+    <string name="connect_enabled_subtitle">Lists the other Discguise devices of this account in the audio output menu, so playback can move between them and be controlled from any of them</string>
     <string name="automix_overview">オートミックスの概要</string>
     <string name="player_theme_default">続き</string>
     <string name="player_theme_legacy">色</string>
@@ -1643,7 +1643,7 @@
     <string name="metadata_repair_gap_artist">アーティスト</string>
     <string name="metadata_repair_gap_album">アルバム</string>
     <string name="metadata_repair_not_now">今はしない</string>
-    <string name="dj_home_title">Auden DJ</string>
+    <string name="dj_home_title">Discguise DJ</string>
     <string name="dj_ask_send">送信</string>
     <string name="dj_mood_focus">集中</string>
     <string name="dj_mood_chill">チル</string>
@@ -1970,7 +1970,7 @@
     <string name="home_new_from_your_artists">お気に入りアーティストの新曲</string>
     <string name="home_more_like_artist">%1$sに似たアーティスト</string>
     <string name="home_best_of_artist">%1$sのベスト</string>
-    <string name="welcome_title_1">Audenが新しくなりました。</string>
+    <string name="welcome_title_1">Discguiseが新しくなりました。</string>
     <string name="welcome_body_1">新しいデザイン、変わらない音楽。大切な音楽をガラスのようなブランドで包みました。</string>
     <string name="welcome_title_2">光とガラスから生まれたデザイン。</string>
     <string name="welcome_body_2">テーマに合わせて切り替わる、明暗2種類の新しいロゴです。</string>
@@ -2004,9 +2004,9 @@
     <string name="dj_session_to_playlist">プレイリストとして保存</string>
     <string name="dj_session_playlist_saved">プレイリスト「%1$s」として保存しました</string>
     <string name="sign_in_to">%1$sにログイン</string>
-    <string name="sign_in_to_import_hint">サービスのサイトと同じ方法でログインしてください。Audenがライブラリを読み込みます。</string>
-    <string name="setup_welcome_title">Audenへようこそ</string>
-    <string name="setup_welcome_body">音楽を自分らしく楽しみましょう。Audenを好みに合わせて設定します。</string>
+    <string name="sign_in_to_import_hint">サービスのサイトと同じ方法でログインしてください。Discguiseがライブラリを読み込みます。</string>
+    <string name="setup_welcome_title">Discguiseへようこそ</string>
+    <string name="setup_welcome_body">音楽を自分らしく楽しみましょう。Discguiseを好みに合わせて設定します。</string>
     <string name="setup_music_title">音楽を取り込む</string>
     <string name="setup_music_body">他のサービスやファイルからライブラリを取り込むか、新しく始めましょう。後からでも取り込めます。</string>
     <string name="setup_bring_music">音楽を取り込む</string>
@@ -2026,18 +2026,18 @@
     <string name="setup_start_fresh">新しく始める</string>
     <string name="setup_skip">あとで</string>
     <string name="setup_phone_music">このスマートフォンの音楽</string>
-    <string name="setup_phone_music_sub">デバイス上の音楽ファイルを検索できるようAudenに許可します</string>
+    <string name="setup_phone_music_sub">デバイス上の音楽ファイルを検索できるようDiscguiseに許可します</string>
     <string name="setup_spotify">Spotify</string>
     <string name="setup_youtube">YouTube Music</string>
     <string name="setup_import_service">接続して取り込む項目を選択</string>
-    <string name="setup_backup">Audenのバックアップ</string>
+    <string name="setup_backup">Discguiseのバックアップ</string>
     <string name="setup_backup_sub">JSONから設定、ライブラリ、プレイリスト、履歴を復元します</string>
     <string name="setup_playlist_file">プレイリストファイル</string>
-    <string name="setup_playlist_sub">M3U、M3U8、XSPF、またはAudenのプレイリストJSON</string>
+    <string name="setup_playlist_sub">M3U、M3U8、XSPF、またはDiscguiseのプレイリストJSON</string>
     <string name="setup_transfer_ready">取り込む項目を選択</string>
     <string name="setup_transfer_likes">お気に入りの曲</string>
     <string name="setup_transfer_import">選択した項目を取り込む</string>
-    <string name="setup_profile_title">Audenのプロフィール</string>
+    <string name="setup_profile_title">Discguiseのプロフィール</string>
     <string name="setup_profile_body">友達に表示する名前を設定します。写真の登録は任意です。</string>
     <string name="setup_photo_optional">プロフィール写真を追加（任意）</string>
     <string name="setup_name_hint">名前</string>
@@ -2047,11 +2047,11 @@
     <string name="setup_preferences_body">これらの設定は後から変更できます。</string>
     <string name="setup_automix">オートミックス</string>
     <string name="setup_reduce_blur">動的なぼかしを減らす</string>
-    <string name="setup_enter_auden">Audenを始める</string>
+    <string name="setup_enter_auden">Discguiseを始める</string>
     <string name="setup_photo_failed">写真を保存できませんでした。別の画像を選んでください。</string>
-    <string name="setup_transfer_wait">この移行には時間がかかる場合があります。完了するまでAudenを開いたままにしてください。</string>
-    <string name="setup_transfer_done_body">選択した音楽をAudenで再生できます。</string>
-    <string name="setup_done_title">%1$s、Audenの準備ができました</string>
+    <string name="setup_transfer_wait">この移行には時間がかかる場合があります。完了するまでDiscguiseを開いたままにしてください。</string>
+    <string name="setup_transfer_done_body">選択した音楽をDiscguiseで再生できます。</string>
+    <string name="setup_done_title">%1$s、Discguiseの準備ができました</string>
     <string name="setup_done_body">音楽とプロフィールの設定が完了しました。いつでも再生を始められます。</string>
     <string name="setup_permission_declined">音楽へのアクセスは後からAndroidの設定で許可できます。空のライブラリで始めることもできます。</string>
     <string name="replay_your_top_artists">よく聴くアーティスト</string>
@@ -2156,8 +2156,8 @@
     <string name="export_format_m3u8_detail">他のプレーヤーやアプリ向けです。ストリーミング曲はYouTube Musicのリンクとして保存されます。</string>
     <string name="export_format_xspf">XSPF</string>
     <string name="export_format_xspf_detail">曲名、アーティスト、アルバムを含むオープンなXML形式です。VLCなどで読み込めます。</string>
-    <string name="export_format_auden">Auden</string>
-    <string name="export_format_auden_detail">Auden専用形式です。ストリーミング曲の情報も完全に保持し、再インポートしても失われません。</string>
+    <string name="export_format_auden">Discguise</string>
+    <string name="export_format_auden_detail">Discguise専用形式です。ストリーミング曲の情報も完全に保持し、再インポートしても失われません。</string>
     <string name="whats_new_update">このアップデートの新機能</string>
     <string name="whats_new_none">このバージョンの更新内容はありません。</string>
     <string name="metadata_repair">メタデータを修復</string>
@@ -2306,7 +2306,7 @@
     <string name="cover_bg_dots">ドット</string>
     <string name="cover_bg_ripple">波紋</string>
     <string name="cover_palette">パレット</string>
-    <string name="cover_stickers_auden">Auden</string>
+    <string name="cover_stickers_auden">Discguise</string>
     <string name="cover_stickers_vintage">ヴィンテージ</string>
     <string name="cover_stickers_future">未来的</string>
     <string name="cover_stickers_y2k">Y2K</string>
@@ -2324,7 +2324,7 @@
     <string name="flow_import">プレイリストをインポート</string>
     <string name="flow_import_sub">ファイル、YouTube Music、Spotifyから取り込みます</string>
     <string name="flow_save_to">保存先</string>
-    <string name="flow_dest_device_sub">Audenに保存し、オフラインでも利用可能</string>
+    <string name="flow_dest_device_sub">Discguiseに保存し、オフラインでも利用可能</string>
     <string name="flow_dest_yt">YouTube Music</string>
     <string name="flow_dest_yt_sub">アカウントに保存</string>
     <string name="flow_import_from">インポート元</string>
@@ -2350,13 +2350,13 @@
     <string name="rec_spatial">ヘッドフォン用空間オーディオ</string>
     <string name="rec_canvas">動くカバー画像</string>
     <string name="rec_lyrics">同期歌詞</string>
-    <string name="rec_dj">ナビゲーションバーにAuden DJを表示</string>
+    <string name="rec_dj">ナビゲーションバーにDiscguise DJを表示</string>
     <string name="rec_performance">アニメーションを滑らかにする</string>
     <string name="rec_backup">データをバックアップ</string>
-    <string name="storage_legend_auden">Auden</string>
+    <string name="storage_legend_auden">Discguise</string>
     <string name="storage_legend_other">その他すべて</string>
     <string name="storage_free">空き容量%1$s</string>
-    <string name="storage_uses">Audenの使用量%1$s · %2$s</string>
+    <string name="storage_uses">Discguiseの使用量%1$s · %2$s</string>
     <string name="storage_measuring">計測中…</string>
     <string name="storage_legend_database">データベース</string>
     <string name="storage_legend_app_data">アプリデータ</string>
@@ -2464,10 +2464,10 @@
     <string name="disconnect_service">%1$sの接続を解除</string>
     <string name="connections">接続</string>
     <string name="connected_as">%1$sとして接続中</string>
-    <string name="auden_account">Audenアカウント</string>
+    <string name="auden_account">Discguiseアカウント</string>
     <string name="account_sheet_account_sub">アカウント情報、連携、設定</string>
     <string name="playback_statistics">再生統計</string>
-    <string name="auden_settings">Audenの設定</string>
+    <string name="auden_settings">Discguiseの設定</string>
     <string name="about_this_version">このバージョンについて</string>
     <string name="show_library_stats">ライブラリの統計バナー</string>
     <string name="show_library_stats_subtitle">ライブラリ上部にリプレイの概要を表示</string>
@@ -2475,7 +2475,7 @@
     <string name="edit_sections">セクションを編集</string>
     <string name="profile_default_name">マイページ</string>
     <string name="profile_header">プロフィール</string>
-    <string name="profile_name_footer">パーティーやConnectで他の人に表示される名前です。これはAudenのプロフィールなので、他のサービスにログインしても変わりません。</string>
+    <string name="profile_name_footer">パーティーやConnectで他の人に表示される名前です。これはDiscguiseのプロフィールなので、他のサービスにログインしても変わりません。</string>
     <string name="profile_name_footer_room">パーティーやConnectで表示される名前です。変更すると、同じネットワーク上でデバイス同士が見つけるルームも変わります。</string>
     <string name="profile_photo">写真</string>
     <string name="profile_photo_none">ギャラリーから選択してください。写真はこのデバイスに保存されます。</string>
@@ -2483,19 +2483,19 @@
     <string name="profile_photo_remove">写真を削除</string>
     <string name="transfer_title">音楽を移行</string>
     <string name="transfer_sources_header">移行元</string>
-    <string name="transfer_footer">Audenは他のサービスからデータを読み取り、独自のコピーを保存します。元のサービスへの書き戻しや自動同期は行いません。プレイリストの更新を指定した場合のみ再取得します。</string>
+    <string name="transfer_footer">Discguiseは他のサービスからデータを読み取り、独自のコピーを保存します。元のサービスへの書き戻しや自動同期は行いません。プレイリストの更新を指定した場合のみ再取得します。</string>
     <string name="transfer_connect">接続</string>
     <string name="transfer_yt_music">YouTube Music</string>
     <string name="transfer_more_header">その他の方法</string>
     <string name="transfer_file_or_link">ファイルまたはリンクから</string>
-    <string name="transfer_file_or_link_sub">M3U、XSPF、Audenファイル、またはYouTube Musicのリンク</string>
+    <string name="transfer_file_or_link_sub">M3U、XSPF、Discguiseファイル、またはYouTube Musicのリンク</string>
     <string name="transfer_likes_running">YouTube Musicのお気に入りをコピー中…</string>
     <string name="transfer_likes_incomplete">YouTube Musicのお気に入りをすべてコピーできませんでした。「お気に入り」を選んで再度移行してください。</string>
     <string name="transfer_loading">ライブラリを読み込み中…</string>
     <string name="transfer_failed">ライブラリを読み込めませんでした。接続を確認して再試行してください。</string>
     <string name="transfer_choose_header">%1$sから取り込む</string>
     <string name="transfer_likes">お気に入り</string>
-    <string name="transfer_likes_sub">移行元でお気に入りにした曲がAudenでもお気に入りになります。</string>
+    <string name="transfer_likes_sub">移行元でお気に入りにした曲がDiscguiseでもお気に入りになります。</string>
     <string name="transfer_unreadable">読み込めませんでした。</string>
     <string name="transfer_none">ここには何もありません。</string>
     <string name="transfer_select_all">すべて選択</string>
@@ -2509,12 +2509,12 @@
     <string name="transfer_done_title">移行済み</string>
     <string name="transfer_done_tally">%1$d件追加、%2$d件は登録済み、%3$d件は一致なし</string>
     <string name="transfer_done_incomplete">%1$d件を読み込めませんでした。再度移行できます。</string>
-    <string name="transfer_notice_title">ライブラリはAudenに移行しました</string>
-    <string name="transfer_notice_body">AudenはYouTube Musicのライブラリをリアルタイム表示せず、お気に入りはコピー済みです。プレイリスト、アルバム、アーティストを移行するには「音楽を移行」を使ってください。</string>
+    <string name="transfer_notice_title">ライブラリはDiscguiseに移行しました</string>
+    <string name="transfer_notice_body">DiscguiseはYouTube Musicのライブラリをリアルタイム表示せず、お気に入りはコピー済みです。プレイリスト、アルバム、アーティストを移行するには「音楽を移行」を使ってください。</string>
     <string name="refresh_from_origin">元のサービスから更新</string>
     <string name="refresh_reading">元のサービスを読み込み中…</string>
     <string name="refresh_error_gone">このプレイリストは存在しません。</string>
-    <string name="refresh_error_no_origin">このプレイリストはAudenで作成されたため、更新元がありません。</string>
+    <string name="refresh_error_no_origin">このプレイリストはDiscguiseで作成されたため、更新元がありません。</string>
     <string name="refresh_error_likes_list">これはお気に入りの曲のコピーです。「音楽を移行」からお気に入りとして取り込んでください。</string>
     <string name="refresh_error_no_listing">Spotifyからアルバムの収録曲を取得できないため、このアルバムは更新できません。</string>
     <string name="refresh_error_not_connected">このプレイリストを更新するには「音楽を移行」で%1$sを接続してください。</string>
@@ -2538,7 +2538,7 @@
     <string name="refresh_error_generic">プレイリストを更新できませんでした。後でもう一度お試しください。</string>
     <string name="refresh_mark_synced">最新としてマーク</string>
     <string name="home_empty_title">まだ表示するものがありません</string>
-    <string name="home_empty_body">ホームはAudenでの再生履歴をもとに作られます。何曲か再生するか、YouTube MusicやSpotifyから音楽を移行してください。</string>
+    <string name="home_empty_body">ホームはDiscguiseでの再生履歴をもとに作られます。何曲か再生するか、YouTube MusicやSpotifyから音楽を移行してください。</string>
     <string name="liked_music">お気に入りの音楽</string>
     <string name="transfer_start_count">移行（%1$d）</string>
     <string name="library_section_empty">まだ何もありません。アカウント画面の「音楽を移行」からYouTube MusicやSpotifyの曲を取り込んでください。</string>
@@ -2552,7 +2552,7 @@
     <string name="replay_when_last_week">先週</string>
     <string name="replay_when_week_of">%1$sの週</string>
     <string name="replay_when_in">%1$sに</string>
-    <string name="replay_when_all_time">Audenの利用開始から</string>
+    <string name="replay_when_all_time">Discguiseの利用開始から</string>
     <string name="replay_you_listened">再生時間</string>
     <string name="replay_your_top_songs">よく聴いた曲</string>
     <string name="replay_your_top_albums">よく聴いたアルバム</string>
@@ -2576,7 +2576,7 @@
     <string name="lyrics_share_image">画像</string>
     <string name="lyrics_share_saving">保存中…</string>
     <string name="lyrics_share_gradient">グラデーション</string>
-    <string name="lyrics_share_show_logo">Audenのロゴを表示</string>
+    <string name="lyrics_share_show_logo">Discguiseのロゴを表示</string>
     <string name="automix_models_downloading">Automix をダウンロード中（%1$d MB）… %2$d%%。完了までは通常のクロスフェードで切り替わります。</string>
     <string name="automix_model">Automix モデル</string>
     <string name="automix_model_missing">未ダウンロードです。Automix をオンにすると取得されます。今すぐダウンロードもできます。</string>
@@ -2677,7 +2677,7 @@
     <string name="show_best_part_subtitle">曲の中で最もリピートされている部分にジャンプするアートワーク上のボタン</string>
     <string name="replay_year_open">%1$sのReplayを開く</string>
     <string name="replay_year_building">あなたの1年をまとめています…</string>
-    <string name="replay_year_opener_start">Audenでの</string>
+    <string name="replay_year_opener_start">Discguiseでの</string>
     <string name="replay_year_opener_end">年</string>
     <string name="replay_year_opener_detail">あなたが聴いた音楽を振り返りましょう。</string>
     <string name="replay_year_minutes_start">今年あなたが音楽を聴いた時間は</string>
@@ -2794,7 +2794,7 @@
     <string name="library_notice_separate">フォルダを分ける</string>
     <string name="library_notice_title">ダウンロードがすべてをひとつにまとめました</string>
     <string name="library_notice_h1">オフラインモードのために</string>
-    <string name="library_notice_t1">インターネットがないとき、Audenはローカルプレーヤーです。再生できるものはすべてワンタップ。</string>
+    <string name="library_notice_t1">インターネットがないとき、Discguiseはローカルプレーヤーです。再生できるものはすべてワンタップ。</string>
     <string name="library_notice_h2">アーティストとアルバムは、それぞれの場所に</string>
     <string name="library_notice_t2">ダウンロードのアーティスト・アルバム切り替えはなくなりました。オフラインモードがすべてライブラリの各セクションに保存します。</string>
     <string name="library_notice_h3">表示するものは自分で選べます</string>
@@ -2842,7 +2842,7 @@
     <string name="proxy_auth_failed">プロキシがユーザー名またはパスワードを拒否しました。</string>
     <string name="proxy_credentials_hint">プロキシが要求した場合のみ入力してください。パスワードはこのデバイスに暗号化して保存されます。</string>
     <string name="proxy_enable">プロキシを使用する</string>
-    <string name="proxy_enable_subtitle">Auden のネットワークリクエストを以下のプロキシ経由で送信します。</string>
+    <string name="proxy_enable_subtitle">Discguise のネットワークリクエストを以下のプロキシ経由で送信します。</string>
     <string name="proxy_host">ホスト</string>
     <string name="proxy_host_hint">proxy.example.com または 192.0.2.10</string>
     <string name="proxy_host_required">プロキシのホストを入力してください。</string>
@@ -2863,7 +2863,7 @@
     <string name="proxy_protocol_socks5">SOCKS5</string>
     <string name="proxy_reset">リセット</string>
     <string name="proxy_save">保存</string>
-    <string name="proxy_subtitle">Auden を HTTP、HTTPS、SOCKS5 プロキシ経由でルーティングします。</string>
+    <string name="proxy_subtitle">Discguise を HTTP、HTTPS、SOCKS5 プロキシ経由でルーティングします。</string>
     <string name="proxy_test">接続をテスト</string>
     <string name="proxy_test_failed">接続できませんでした: %1$s</string>
     <string name="proxy_test_ok">接続しました。</string>
