@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.components
 
+import androidx.compose.material3.Switch
 import com.music.bitchord.R
 import com.music.bitchord.data.scrobbling.ResonanceManager
 
@@ -536,6 +537,8 @@ data class EditorField(
     val placeholder: String,
     val keyboardType: KeyboardType = KeyboardType.Text,
     val isPassword: Boolean = false,
+    /** Rendered as a switch instead of a text field; [value] reads "on" or "off". */
+    val isSwitch: Boolean = false,
 )
 
 /**
@@ -590,20 +593,41 @@ fun ServerEditorAlert(
             )
             fields.forEachIndexed { index, field ->
                 if (index > 0) Spacer(Modifier.height(8.dp))
-                PillTextField(
-                    value = field.value,
-                    onValueChange = field.onChange,
-                    placeholder = field.placeholder,
-                    enabled = !testing,
-                    isPassword = field.isPassword,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = field.keyboardType,
-                        imeAction = if (index == fields.lastIndex) ImeAction.Done else ImeAction.Next,
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { if (canSubmit && !testing) onSave() },
-                    ),
-                )
+                if (field.isSwitch) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = field.placeholder,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = field.value != "off",
+                            onCheckedChange = { on -> field.onChange(if (on) "on" else "off") },
+                            enabled = !testing,
+                        )
+                    }
+                } else {
+                    PillTextField(
+                        value = field.value,
+                        onValueChange = field.onChange,
+                        placeholder = field.placeholder,
+                        enabled = !testing,
+                        isPassword = field.isPassword,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = field.keyboardType,
+                            imeAction = if (index == fields.lastIndex) ImeAction.Done else ImeAction.Next,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { if (canSubmit && !testing) onSave() },
+                        ),
+                    )
+                }
             }
         }
         AlertGap()
