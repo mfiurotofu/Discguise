@@ -3127,6 +3127,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         /** Per-addon budget for the Addons search tab; a slow addon is left out, not waited on. */
         private const val ADDON_SEARCH_TIMEOUT_MS = 12_000L
+
+        /** Marks a search album row's page id as a source's own — see [openSourceAlbumPage]. */
+        private const val SOURCE_ALBUM_PAGE_PREFIX = "srcalbum:"
+
+        /** The page id under which a source's album row opens. */
+        private fun sourceAlbumPageId(configId: String, albumId: String) =
+            "$SOURCE_ALBUM_PAGE_PREFIX$configId::$albumId"
         private const val ADDON_SEARCH_LIMIT = 20
 
         /** What the device and the addons add to the one search: how long an addon is waited for, and how much each gives. */
@@ -3281,6 +3288,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ) return
         if (browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
             openSpotifyPage(browseId, title, subtitle, thumbnailUrl)
+            return
+        }
+        if (browseId.startsWith(SOURCE_ALBUM_PAGE_PREFIX)) {
+            openSourceAlbumPage(browseId, title, subtitle, thumbnailUrl)
             return
         }
         val resolved = browseTypeOf(browseId, type)
@@ -3527,6 +3538,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * then arrive in order and swap the rows in place, so the page is usable
      * before the last song has been found.
      */
+    /**
+     * A source's album page: the tracks come from the source's own
+     * [MusicSource.albumTracks], the one read [searchAlbums] promised when
+     * it handed out the row. An album the source will not hand out right
+     * now answers with the same empty page a YouTube album with no tracks
+     * gets, not with a failure aimed at the screen.
+     */
+    private fun openSourceAlbumPage(browseId: String, title: String, subtitle: String, thumbnailUrl: String?) {
+        val rest = browseId.removePrefix(SOURCE_ALBUM_PAGE_PREFIX)
+        val configId = rest.substringBefore("::")
+        val albumId = rest.substringAfter("::", "")
+        _detailStack.value += DetailPage(
+            browseId = browseId,
+            title = title,
+            subtitle = subtitle,
+            thumbnailUrl = thumbnailUrl,
+            songs = UiState.Loading,
+            type = BrowseType.ALBUM,
+        )
+        viewModelScope.launch {
+            val source = SourceRegistry.instance(configId)
+            val state: UiState<List<Song>> = if (source == null || albumId.isEmpty()) {
+                UiState.Error(text(R.string.no_tracks_here))
+            } else {
+                runCatching { source.albumTracks(albumId) }.fold(
+                    onSuccess = { songs ->
+                        if (songs.isEmpty()) UiState.Error(text(R.string.no_tracks_here))
+                        else UiState.Success(songs)
+                    },
+                    onFailure = { UiState.Error(it.friendly()) },
+                )
+            }
+            _detailStack.value = _detailStack.value.map {
+                if (it.browseId == browseId) it.copy(songs = state) else it
+            }
+        }
+    }
+
     private fun openSpotifyPage(browseId: String, title: String, subtitle: String, thumbnailUrl: String?) {
         _detailStack.value += DetailPage(
             browseId = browseId,
