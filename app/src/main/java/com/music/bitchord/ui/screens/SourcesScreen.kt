@@ -151,6 +151,7 @@ fun SourcesScreen(
     val smbUsername by AppSettings.smbUsername.collectAsStateWithLifecycle()
     val smbPassword by AppSettings.smbPassword.collectAsStateWithLifecycle()
     val proxyConfig by AppSettings.proxyConfigFlow.collectAsStateWithLifecycle()
+    val addonsEnabled by AppSettings.addonsEnabled.collectAsStateWithLifecycle()
 
     /** Last known reachability per source, filled in as the probes come back. */
     val health = remember { mutableStateMapOf<String, SourceHealth>() }
@@ -331,9 +332,29 @@ fun SourcesScreen(
             )
 
             RowDivider()
-            AddSourceRow(
-                onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
+            SettingsRow(
+                icon = Icons.Rounded.Extension,
+                title = stringResource(R.string.addons_feature),
+                subtitle = stringResource(
+                    if (addonsEnabled) R.string.addons_feature_on else R.string.addons_feature_off,
+                ),
+                trailing = {
+                    IosSwitch(
+                        checked = addonsEnabled,
+                        onCheckedChange = AppSettings::setAddonsEnabled,
+                    )
+                },
+                onClick = { AppSettings.setAddonsEnabled(!addonsEnabled) },
             )
+
+            // No adding while the feature is off: a new addon would be saved
+            // into a walk it cannot take part in, which reads as a broken add.
+            if (addonsEnabled) {
+                RowDivider()
+                AddSourceRow(
+                    onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
+                )
+            }
         }
 
         // A personal library rather than a catalogue in the order above: it
