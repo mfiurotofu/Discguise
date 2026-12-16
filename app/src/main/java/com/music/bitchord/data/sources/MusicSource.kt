@@ -1,5 +1,6 @@
 package com.music.bitchord.data.sources
 
+import com.music.bitchord.data.model.BrowseItem
 import com.music.bitchord.data.model.Song
 import java.util.Locale
 
@@ -151,6 +152,24 @@ interface MusicSource {
         request: StreamRequest? = null,
         target: TrackMatcher.Target? = null,
     ): List<Song>
+
+    /**
+     * Albums a search names, as rows to open rather than tracks to play.
+     * A source whose catalogue is album-first overrides this together with
+     * [albumTracks]; an album's tracks are fetched only when its row is
+     * opened, so a search never pays for expanding albums nobody asked to
+     * see. Sources whose search results are tracks all the way down keep
+     * the default: no album rows.
+     */
+    suspend fun searchAlbums(query: String, limit: Int = 25): List<BrowseItem> = emptyList()
+
+    /**
+     * Tracks inside one album row from [searchAlbums], in the source's
+     * own order. Called lazily, only when the listener opens the row. An
+     * album the service will not hand out right now answers empty rather
+     * than throwing the failure at the screen.
+     */
+    suspend fun albumTracks(albumId: String): List<Song> = emptyList()
 
     /**
      * @param trackId this source's own id for the track, as issued by [search].
