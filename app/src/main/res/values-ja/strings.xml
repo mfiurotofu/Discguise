@@ -2124,6 +2124,9 @@
     <string name="settings_developer">開発者</string>
     <string name="settings_credit_services">YouTube Musicと「一緒に聴く」のバックエンド</string>
     <string name="source_addon">アドオンサーバー</string>
+    <string name="addons_feature">アドオンサーバー</string>
+    <string name="addons_feature_on">検索・再生・ダウンロードにアドオンサーバーが参加します</string>
+    <string name="addons_feature_off">オフの間、アドオンサーバーは検索・再生・ダウンロードに参加しません。設定は保持されます。</string>
     <string name="source_custom_module">カスタムモジュール</string>
     <string name="source_module">モジュールの配布元</string>
     <string name="source_quality_lossless">ロスレス</string>
