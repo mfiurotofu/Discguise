@@ -224,6 +224,9 @@ object DjSession {
      * the moment the first one is playing.
      */
     fun start(context: Context, request: String?, structured: DjRequest? = null) {
+        // The feature switch is answered here, at the one door every start
+        // comes through: off, no session starts, whoever is asking.
+        if (!AppSettings.djEnabled.value) return
         val text = request?.trim().orEmpty()
         live?.let { if (!it.started) return askOnceStarted(text) }
         stop()
@@ -273,6 +276,7 @@ object DjSession {
      * session, it starts one; with one still starting, it is kept and made once it is playing.
      */
     fun request(context: Context, text: String) {
+        if (!AppSettings.djEnabled.value) return
         val ask = text.trim()
         val session = live ?: return start(context, ask)
         if (!session.started) return askOnceStarted(ask)
