@@ -3592,6 +3592,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _detailStack.value = _detailStack.value.map {
                 if (it.browseId == browseId) it.copy(songs = state) else it
             }
+            // What the source itself publishes about the release, asked
+            // beside the tracks and set on the page when it lands — the
+            // album page's About section draws it. A source that
+            // publishes nothing, or will not hand it out, leaves the
+            // page exactly as it was.
+            if (source != null && albumId.isNotEmpty()) {
+                runCatching { source.albumDetails(albumId) }.getOrNull()?.let { details ->
+                    _detailStack.value = _detailStack.value.map {
+                        if (it.browseId == browseId) it.copy(albumDetails = details) else it
+                    }
+                }
+            }
         }
     }
 

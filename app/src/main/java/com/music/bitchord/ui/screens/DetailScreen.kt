@@ -158,6 +158,7 @@ import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.canvas.CanvasRepository
+import com.music.bitchord.data.model.AlbumDetailsData
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.DetailPage
 import com.music.bitchord.data.model.CARD_ART_PX
@@ -717,7 +718,10 @@ fun DetailScreen(
                 }
             }
 
-            val description = page.description
+            // A source album's own description stands in for the
+            // editorial blurb a YouTube page would carry here.
+            val sourceDetails = page.albumDetails
+            val description = page.description ?: sourceDetails?.about
 
             if (songs.isNotEmpty() && isArtist) {
                 item(key = "actions") {
@@ -763,7 +767,8 @@ fun DetailScreen(
             val aboutSignature = if (isArtist && appleArt?.logoUrl != null) signature else null
             val ownPlaylist = page.browseId.startsWith("local:playlist:") || page.browseId.startsWith("local:offline:")
             val showAbout = (!description.isNullOrBlank() &&
-                (page.type == BrowseType.ALBUM || isArtist)) || hasStats || aboutSignature != null
+                (page.type == BrowseType.ALBUM || isArtist)) || hasStats || aboutSignature != null ||
+                (sourceDetails != null && !sourceDetails.isEmpty)
             fun LazyListScope.aboutItem() {
                 if (!showAbout) return
                 item(key = "about") {
@@ -786,6 +791,14 @@ fun DetailScreen(
                                     subscriberCountText = page.subscriberCountText,
                                     monthlyListenerCount = page.monthlyListenerCount,
                                     palette = palette,
+                                )
+                            }
+                        } else if (sourceDetails != null && !sourceDetails.isEmpty) {
+                            {
+                                SourceDetailsFacts(
+                                    details = sourceDetails,
+                                    palette = palette,
+                                    horizontalPadding = if (isArtist) ARTIST_CONTENT_GUTTER else ABOUT_GUTTER,
                                 )
                             }
                         } else {
@@ -3186,4 +3199,60 @@ private fun coverKeyColors(frame: ImageBitmap): ArtworkKeyColors {
     }
     val n = pixels.size.coerceAtLeast(1)
     return ArtworkKeyColors(background = Color((r / n).toInt(), (g / n).toInt(), (b / n).toInt()), accent = accent)
+}
+
+/**
+ * The facts a source itself states about a release — its date, its
+ * label, its credits, its tags — drawn in the About section's stats
+ * slot, under the blurb. Each line appears only when the source
+ * stated it. The tags are plain text for now: the tag catalogue a
+ * tap would open is a later port, and a tag that looks tappable but
+ * goes nowhere would be worse than a tag that is only read.
+ */
+@Composable
+private fun SourceDetailsFacts(
+    details: AlbumDetailsData,
+    palette: ArtworkPalette,
+    horizontalPadding: Dp,
+) {
+    val facts = listOfNotNull(
+        details.releaseDateEpochSeconds?.let { epoch ->
+            val date = java.time.LocalDateTime.ofEpochSecond(epoch, 0, java.time.ZoneOffset.UTC)
+                .toLocalDate()
+            // A release stated to the day keeps its date; one stated
+            // as a bare year (the Archive's year-only items land on
+            // January 1st) reads as the year alone.
+            if (date.month == java.time.Month.JANUARY && date.dayOfMonth == 1) {
+                date.year.toString()
+            } else {
+                date.toString()
+            }
+        },
+        details.label?.takeIf { it.isNotBlank() },
+    )
+    Column(Modifier.padding(horizontal = horizontalPadding)) {
+        if (facts.isNotEmpty()) {
+            Text(
+                text = facts.joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.onBackgroundVariant,
+            )
+        }
+        details.credits?.takeIf { it.isNotBlank() }?.let { credits ->
+            Text(
+                text = credits,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.onBackgroundVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        if (details.tags.isNotEmpty()) {
+            Text(
+                text = details.tags.joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.onBackgroundVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
 }
