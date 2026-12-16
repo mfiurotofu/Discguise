@@ -2207,6 +2207,7 @@
     <string name="setup_import_title">Where is your music?</string>
     <string name="setup_import_body">Pick a source and choose what to bring. You can come back here or skip it.</string>
     <string name="setup_start_fresh">Start fresh</string>
+    <string name="setup_skip">Skip for now</string>
     <string name="setup_phone_music">Music on this phone</string>
     <string name="setup_spotify">Spotify</string>
     <string name="setup_youtube">YouTube Music</string>

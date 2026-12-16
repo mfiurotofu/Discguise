@@ -361,6 +361,17 @@ fun OnboardingScreen(
                                     val n = name.trim()
                                     if (n.isNotEmpty()) { focus.clearFocus(); name = n; onSaveName(n); go(GREETING) }
                                 }
+                                // No name is a complete answer too: the profile keeps
+                                // its placeholder, which the app already knows how to
+                                // show, and nothing is saved as if it had been chosen.
+                                // Until this, the name field was the one hard gate in
+                                // the whole setup — the connections never were.
+                                val defaultName = stringResource(R.string.profile_default_name)
+                                val skip = {
+                                    focus.clearFocus()
+                                    name = defaultName
+                                    go(GREETING)
+                                }
                                 PortraitPage(
                                     p = p,
                                     title = stringResource(R.string.setup_profile_title),
@@ -369,6 +380,9 @@ fun OnboardingScreen(
                                     footer = {
                                         NameField(name, onChange = { nameEdited = true; name = it.take(40) }, onDone = submit)
                                         OnboardingButton(stringResource(R.string.setup_continue), onClick = submit, enabled = name.isNotBlank())
+                                        if (name.isBlank()) {
+                                            GlassButton(stringResource(R.string.setup_skip)) { skip() }
+                                        }
                                     },
                                 )
                             }

@@ -2009,6 +2009,7 @@
     <string name="setup_import_title">音楽の保存先を選択</string>
     <string name="setup_import_body">取り込み元を選んで、移行する内容を指定します。後から再開することも、スキップすることもできます。</string>
     <string name="setup_start_fresh">新しく始める</string>
+    <string name="setup_skip">あとで</string>
     <string name="setup_phone_music">このスマートフォンの音楽</string>
     <string name="setup_spotify">Spotify</string>
     <string name="setup_youtube">YouTube Music</string>
