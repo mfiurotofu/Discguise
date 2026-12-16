@@ -163,6 +163,9 @@ object LastPlayed {
         val source: String? = null,
         val sourceType: String? = null,
         val sourceId: String? = null,
+        val recordLabel: String? = null,
+        val releaseYear: Int? = null,
+        val composer: String? = null,
     ) {
         fun toSong(): Song {
             val resolvedTier = when (tier) {
@@ -193,6 +196,9 @@ object LastPlayed {
                 localLyricsUri = lyricsUri,
                 localLyricsSource = lyricsSource,
                 localLyricsFormat = lyricsFormat,
+                recordLabel = recordLabel,
+                releaseYear = releaseYear,
+                composer = composer,
             )
         }
 
@@ -218,6 +224,9 @@ object LastPlayed {
                 source = song.playbackSource,
                 sourceType = song.playbackSourceType?.name,
                 sourceId = song.playbackSourceId,
+                recordLabel = song.recordLabel,
+                releaseYear = song.releaseYear,
+                composer = song.composer,
             )
         }
     }
