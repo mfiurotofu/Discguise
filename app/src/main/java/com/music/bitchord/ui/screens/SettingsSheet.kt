@@ -347,6 +347,7 @@ fun SettingsScreen(
     val librarySync by LinkManager.syncEnabled.collectAsStateWithLifecycle()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val showDjTab by AppSettings.showDjTab.collectAsStateWithLifecycle()
+    val djEnabled by AppSettings.djEnabled.collectAsStateWithLifecycle()
     val showLibraryStats by AppSettings.showLibraryStats.collectAsStateWithLifecycle()
     val solidMaterial by AppSettings.solidMaterial.collectAsStateWithLifecycle()
     val solidTransparency by AppSettings.solidTransparency.collectAsStateWithLifecycle()
@@ -1280,7 +1281,7 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.DJ)) SearchableSettingsGroup(
+        if (shows(SettingsCategory.DJ) && djEnabled) SearchableSettingsGroup(
             search,
             header = stringResource(R.string.offline_dj_section),
             footer = stringResource(R.string.offline_dj_section_footer),
@@ -1345,6 +1346,22 @@ fun SettingsScreen(
             header = stringResource(R.string.settings_block_dj_app),
             dividerStart = ROW_INSET,
         ) {
+            val djFeatureTitle = stringResource(R.string.dj_feature)
+            row(djFeatureTitle, "dj", "feature", "enable", "disable") {
+                SettingsRow(
+                    title = djFeatureTitle,
+                    subtitle = stringResource(
+                        if (djEnabled) R.string.dj_feature_on else R.string.dj_feature_off,
+                    ),
+                    trailing = {
+                        IosSwitch(
+                            checked = djEnabled,
+                            onCheckedChange = AppSettings::setDjEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setDjEnabled(!djEnabled) },
+                )
+            }
             val djNavTitle = stringResource(R.string.dj_nav_setting)
             row(djNavTitle, "dj", "navigation", "bar", "button", "tab") {
                 SettingsRow(
@@ -1360,7 +1377,7 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.DJ)) SearchableSettingsGroup(
+        if (shows(SettingsCategory.DJ) && djEnabled) SearchableSettingsGroup(
             search,
             header = stringResource(R.string.settings_block_dj_voice),
             dividerStart = ROW_INSET,
@@ -1410,7 +1427,7 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.DJ)) SearchableSettingsGroup(
+        if (shows(SettingsCategory.DJ) && djEnabled) SearchableSettingsGroup(
             search,
             header = stringResource(R.string.settings_block_dj_sets),
             dividerStart = ROW_INSET,
