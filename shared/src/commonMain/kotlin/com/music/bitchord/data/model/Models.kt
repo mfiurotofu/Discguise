@@ -159,6 +159,19 @@ data class Song(
      * non-history rows (e.g. search results, library).
      */
     val feedbackToken: String? = null,
+    /**
+     * The record label the release names, when a source states one.
+     *
+     * Carried on the track because a source's album page states it once
+     * for the whole release and the info panel asks per track; a row
+     * whose source publishes no label keeps null, and nothing is
+     * inferred from the album or the artist to fill it.
+     */
+    val recordLabel: String? = null,
+    /** The year the recording was released, when a source states one. */
+    val releaseYear: Int? = null,
+    /** The credited composer, when a source states one. */
+    val composer: String? = null,
 ) {
     /** Legacy derived property: true if and only if [queueTier] is [QueueTier.AUTOPLAY]. */
     val fromAutoplay: Boolean get() = queueTier == QueueTier.AUTOPLAY

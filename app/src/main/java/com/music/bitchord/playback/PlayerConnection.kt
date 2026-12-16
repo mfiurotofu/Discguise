@@ -304,11 +304,14 @@ fun Song.toSongBundle(): Bundle = bundleOf(
     "isExplicit" to (isExplicit ?: false),
     "queueTier" to queueTier.name,
     "queueEntryId" to queueEntryId,
+    "recordLabel" to recordLabel,
+    "composer" to composer,
     // `bundleOf` has no overload for a list of strings, so the two halves of
     // the credits go in afterwards.
 ).apply {
     putStringArrayList(ARTISTS_NAMES, ArrayList(artists.map { it.name }))
     putStringArrayList(ARTISTS_IDS, ArrayList(artists.map { it.browseId.orEmpty() }))
+    releaseYear?.let { putInt("releaseYear", it) }
 }
 
 fun songFromBundle(b: Bundle): Song {
@@ -337,6 +340,9 @@ fun songFromBundle(b: Bundle): Song {
         playbackSourceType = b.getString("playbackSourceType")?.let { runCatching { com.music.bitchord.data.model.PlaybackSourceType.valueOf(it) }.getOrNull() },
         playbackSourceId = b.getString("playbackSourceId"),
         isExplicit = if (b.containsKey("isExplicit")) b.getBoolean("isExplicit") else null,
+        recordLabel = b.getString("recordLabel"),
+        releaseYear = if (b.containsKey("releaseYear")) b.getInt("releaseYear") else null,
+        composer = b.getString("composer"),
         queueTier = queueTier,
         queueEntryId = b.getString("queueEntryId"),
     )
@@ -592,6 +598,10 @@ fun MediaItem.toSong() = Song(
     playbackSourceId = mediaMetadata.extras?.getString(EXTRA_PLAYBACK_SOURCE_ID),
     localUri = mediaMetadata.extras?.getString(EXTRA_LOCAL_URI),
     localPath = mediaMetadata.extras?.getString(EXTRA_LOCAL_PATH),
+    recordLabel = mediaMetadata.extras?.getString(EXTRA_RECORD_LABEL),
+    releaseYear = mediaMetadata.extras?.takeIf { it.containsKey(EXTRA_RELEASE_YEAR) }
+        ?.getInt(EXTRA_RELEASE_YEAR),
+    composer = mediaMetadata.extras?.getString(EXTRA_COMPOSER),
     localLyricsUri = mediaMetadata.extras?.getString(EXTRA_LOCAL_LYRICS_URI),
     localLyricsSource = mediaMetadata.extras?.getString(EXTRA_LOCAL_LYRICS_SOURCE),
     localLyricsFormat = mediaMetadata.extras?.getString(EXTRA_LOCAL_LYRICS_FORMAT),
@@ -626,6 +636,9 @@ val MediaItem.queueEntryId: String?
     get() = mediaMetadata.extras?.getString(EXTRA_QUEUE_ENTRY_ID) ?: mediaItemEntryIds[this]
 
 /** Public metadata keys for queue categorization and immutable queue entry identity. */
+const val EXTRA_RECORD_LABEL = "bitchord.recordLabel"
+const val EXTRA_RELEASE_YEAR = "bitchord.releaseYear"
+const val EXTRA_COMPOSER = "bitchord.composer"
 const val EXTRA_QUEUE_TIER = "bitchord.queueTier"
 const val EXTRA_QUEUE_ENTRY_ID = "bitchord.queueEntryId"
 const val EXTRA_CANONICAL_INDEX = "bitchord.canonicalIndex"
@@ -854,6 +867,12 @@ fun Song.toMediaItem(): MediaItem {
         else -> "bitchord://watch?v=$videoId${matchQuery()}"
     }
     val playbackUri = resolvePlaybackUri(uriString, localPath)
+    // Read here, in Song scope: inside the metadata builder below, the
+    // builder's own fields named releaseYear and composer would
+    // shadow this song's, and its recordLabel does not exist at all.
+    val songRecordLabel = recordLabel
+    val songReleaseYear = releaseYear
+    val songComposer = composer
     return MediaItem.Builder()
         .setMediaId(videoId)
         .setUri(playbackUri)
@@ -904,6 +923,7 @@ fun Song.toMediaItem(): MediaItem {
                     offlineUri != null || durationText != null ||
                     artistId != null || albumId != null || lyricsUri != null || setVideoId != null ||
                     isExplicit != null || isVideo || isVideoOrigin || radioName != null ||
+                    songRecordLabel != null || songReleaseYear != null || songComposer != null ||
                     sourceQuality != null ||
                     playbackSource != null || playbackSourceType != null || playbackSourceId != null
                 ) {
@@ -930,6 +950,9 @@ fun Song.toMediaItem(): MediaItem {
                             EXTRA_VIDEO_ORIGIN to isVideoOrigin,
                             EXTRA_SOURCE_QUALITY to sourceQuality,
                             EXTRA_SOURCE_HI_RES to sourceHiRes,
+                            EXTRA_RECORD_LABEL to songRecordLabel,
+                            EXTRA_RELEASE_YEAR to songReleaseYear,
+                            EXTRA_COMPOSER to songComposer,
                         ),
                     )
                 }
