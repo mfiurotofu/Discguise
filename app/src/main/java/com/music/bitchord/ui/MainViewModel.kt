@@ -2854,7 +2854,42 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // whether it succeeded or failed.
                 if (request.requestId != newestRequestId.get()) return@collectLatest
                 _results.value = result.fold(
-                    onSuccess = { page -> published(page, key, request.requestId) },
+                    onSuccess = { page ->
+                        val publishedState = published(page, key, request.requestId)
+                        // The device's own music answers the same search, with
+                        // no connection asked: until now it only joined in
+                        // while offline (the branch above), so a file on the
+                        // phone was invisible to an ordinary search until the
+                        // connection dropped. Local rows go first — the
+                        // sources' own order puts what the listener already
+                        // has above YouTube — and a row YouTube also returned
+                        // is not repeated: the same recording is one row, and
+                        // its on-device copy is found again at playback.
+                        // Display only: the cache keeps YouTube's page, so a
+                        // later continuation still appends to the same list.
+                        if (publishedState is UiState.Success &&
+                            request.filter != SearchFilter.VIDEOS &&
+                            request.filter != SearchFilter.LIBRARY
+                        ) {
+                            val localRows = runCatching {
+                                dev.auden.offline.OfflineSearch.search(
+                                    getApplication(), request.query, request.filter,
+                                )
+                            }.getOrDefault(emptyList())
+                            val youtubeKeys = publishedState.data.map(::searchResultKey).toSet()
+                            val extra = localRows
+                                .distinctBy(::searchResultKey)
+                                .filter { searchResultKey(it) !in youtubeKeys }
+                                .take(LOCAL_SEARCH_MERGE_LIMIT)
+                            if (extra.isNotEmpty() && request.requestId == newestRequestId.get()) {
+                                UiState.Success(extra + publishedState.data)
+                            } else {
+                                publishedState
+                            }
+                        } else {
+                            publishedState
+                        }
+                    },
                     onFailure = { failure -> UiState.Error(failure.friendly()) },
                 )
             }
@@ -3114,6 +3149,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         /** Budget for a single-source search; a deliberate wait on one catalogue. */
         private const val SOURCE_SCOPE_SEARCH_TIMEOUT_MS = 35_000L
+
+        /** How many on-device rows an online search mixes in ahead of YouTube's page. */
+        private const val LOCAL_SEARCH_MERGE_LIMIT = 25
 
         /** Marks a search album row's page id as a source's own — see [runSourceSearch]. */
         private const val SOURCE_ALBUM_PAGE_PREFIX = "srcalbum:"
