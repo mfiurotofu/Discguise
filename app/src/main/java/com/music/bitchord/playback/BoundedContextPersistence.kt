@@ -480,6 +480,9 @@ object BoundedContextPersistence {
         val playbackSource: String? = null,
         val playbackSourceType: String? = null,
         val playbackSourceId: String? = null,
+        val recordLabel: String? = null,
+        val releaseYear: Int? = null,
+        val composer: String? = null,
     ) {
         fun toSong(): Song? {
             if (videoId.isBlank()) return null
@@ -514,6 +517,9 @@ object BoundedContextPersistence {
                 playbackSource = playbackSource,
                 playbackSourceType = sourceType,
                 playbackSourceId = playbackSourceId,
+                recordLabel = recordLabel,
+                releaseYear = releaseYear,
+                composer = composer,
             )
         }
 
@@ -544,6 +550,9 @@ object BoundedContextPersistence {
                 playbackSource = song.playbackSource,
                 playbackSourceType = song.playbackSourceType?.name,
                 playbackSourceId = song.playbackSourceId,
+                recordLabel = song.recordLabel,
+                releaseYear = song.releaseYear,
+                composer = song.composer,
             )
         }
     }
