@@ -1,6 +1,7 @@
 package com.music.bitchord.data.sources
 
 import com.music.bitchord.data.TrackLog
+import com.music.bitchord.data.model.AlbumDetailsData
 import com.music.bitchord.data.model.BrowseItem
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.Song
@@ -15,6 +16,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -27,6 +29,8 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
 import java.io.IOException
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -61,8 +65,9 @@ import kotlin.coroutines.resumeWithException
  * Auden's contract, so the budget is kept inside the source instead:
  * a search that has not landed within [SEARCH_TIMEOUT_MS] answers
  * empty rather than holding its caller up. The fork's album details
- * and favourites group are not ported — Auden's contract has neither
- * an album-details type nor library groups to hang them on.
+ * are ported with the contract type they needed (see [albumDetails]);
+ * its favourites group is not — Auden has no library-group display to
+ * hang it on yet, and the group waits for that port.
  */
 class InternetArchiveSource(
     override val config: SourceConfig,
@@ -199,6 +204,35 @@ class InternetArchiveSource(
         }
 
     /**
+     * What the Archive itself states about one item, for its album
+     * page: the date its metadata names, the publisher when it names
+     * one other than the creator, the item's own description with its
+     * markup taken out, and its subject tags. A field the metadata
+     * does not state stays unstated; an item that states nothing
+     * answers null, and its page shows its tracks alone. A versioned
+     * folder id (see [searchAlbums]) names the same item — the
+     * details are the item's, not the pressing's.
+     */
+    override suspend fun albumDetails(albumId: String): AlbumDetailsData? =
+        withContext(Dispatchers.IO) {
+            if (AppSettings.offlineForced.value) return@withContext null
+            val (identifier, _) = parseAlbumRef(albumId) ?: return@withContext null
+            val metadata = fetchJson(metadataUrl(identifier)) ?: return@withContext null
+            val block = metadata["metadata"]?.jsonObject ?: return@withContext null
+            val creator = (block.textOrArray("creator") ?: "").trim()
+            val details = AlbumDetailsData(
+                releaseDateEpochSeconds = releaseEpochOf(block),
+                label = block.textOrArray("publisher")?.trim()
+                    ?.takeIf { it.isNotBlank() && !it.equals(creator, ignoreCase = true) },
+                about = block.textOrArray("description")
+                    ?.let { plainText(it) }
+                    ?.takeIf { it.isNotBlank() },
+                tags = subjectsOf(block),
+            )
+            details.takeUnless { it.isEmpty }
+        }
+
+    /**
      * An album id as [searchAlbums] states it — an item identifier,
      * with "@<version>" riding on it when the row names one specific
      * version's folder — taken apart into the identifier and the
@@ -270,6 +304,69 @@ class InternetArchiveSource(
             title = block.textOrArray("title") ?: identifier,
             creator = block.textOrArray("creator").orEmpty(),
         )
+    }
+
+    /**
+     * The release moment an item's metadata states, as epoch seconds:
+     * its `date` when that parses as one (ISO day, or the bare year
+     * Archive items so often carry), else the year its `year` names.
+     * Null when the metadata states neither — never guessed from the
+     * upload date, which is when the file arrived, not when the music
+     * came out.
+     */
+    private fun releaseEpochOf(block: JsonObject): Long? {
+        block.textOrArray("date")?.trim()?.takeIf { it.isNotEmpty() }?.let { raw ->
+            runCatching { LocalDate.parse(raw.take(10)) }.getOrNull()
+                ?.let { return it.atStartOfDay(ZoneOffset.UTC).toEpochSecond() }
+            raw.take(4).toIntOrNull()?.let { year ->
+                return LocalDate.of(year, 1, 1).atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+            }
+        }
+        return block.textOrArray("year")?.trim()?.take(4)?.toIntOrNull()?.let { year ->
+            LocalDate.of(year, 1, 1).atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+        }
+    }
+
+    /**
+     * [raw] as readable prose: the markup Archive descriptions carry
+     * (links, emphasis, the occasional table) comes out, the text
+     * stays. A tag never survives into what the reader sees; line
+     * breaks do, as the spacing the writer put there.
+     */
+    private fun plainText(raw: String): String = raw
+        .replace(Regex("(?i)<br\\s*/?>"), "\n")
+        .replace(Regex("(?i)</p>\\s*<p>"), "\n\n")
+        .replace(Regex("<[^>]+>"), "")
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace(Regex("[ \\t]+"), " ")
+        .replace(Regex("\\n{3,}"), "\n\n")
+        .trim()
+
+    /**
+     * An item's subjects as its tags: split on the Archive's own
+     * separators, location filings dropped (the page's own place tags
+     * are not the music's), de-duplicated and capped at [MAX_TAGS].
+     */
+    private fun subjectsOf(block: JsonObject): List<String> {
+        val raw: List<String> = when (val element = block["subject"]) {
+            is kotlinx.serialization.json.JsonArray ->
+                element.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            is JsonPrimitive -> listOfNotNull(element.contentOrNull)
+            else -> emptyList()
+        }
+        return raw.asSequence()
+            .flatMap { it.split(';', '\n') }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .filterNot { it.contains("http", ignoreCase = true) }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+            .take(MAX_TAGS)
+            .toList()
     }
 
     private suspend fun fetchItemTracks(item: ArchiveItem, limit: Int, version: Version): List<Song> {
@@ -557,6 +654,9 @@ class InternetArchiveSource(
         const val SEARCH_TIMEOUT_MS = 30_000L
         const val MAX_ITEMS = 5
         const val MAX_TRACKS_PER_ITEM = 100
+
+        /** Subject tags kept for an album page. */
+        const val MAX_TAGS = 12
         const val MAX_JSON_BYTES = 4 * 1024 * 1024
         const val USER_AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
         val SEARCH_URL = "https://archive.org/advancedsearch.php".toHttpUrlOrNull()!!

@@ -721,6 +721,15 @@ data class DetailPage(
      * ever shows for an album or an artist page.
      */
     val description: String? = null,
+    /**
+     * What a source itself publishes about this release — its date, its
+     * label, its own description and credits, its tags — when the page
+     * was opened from a source's catalogue rather than YouTube's. Asked
+     * beside the tracks (MusicSource.albumDetails on the app side) and
+     * filled in when it lands; the About section draws the facts under
+     * the blurb.
+     */
+    val albumDetails: AlbumDetailsData? = null,
     /** "1.2M subscribers" off an artist page's header — see [ArtistPage.subscriberCountText]. */
     val subscriberCountText: String? = null,
     /** "3.4M monthly listeners" off an artist page's header. */
@@ -732,6 +741,32 @@ data class DetailPage(
      */
     val subscription: SubscriptionState? = null,
 )
+
+/**
+ * One album as the service itself describes it: the facts the
+ * release's own page publishes — one it does not publish stays null
+ * (or empty, for [tags]), nothing is invented to fill the space.
+ * Carried beside the tracks rather than on them: these are the
+ * release's facts, not any one recording's, and the album page shows
+ * them above its track list.
+ */
+data class AlbumDetailsData(
+    /** When the release came out, seconds since the epoch, as the service states it. */
+    val releaseDateEpochSeconds: Long? = null,
+    /** The label the release names, when it names one other than its artist. */
+    val label: String? = null,
+    /** The release's own description text, when it carries one. */
+    val about: String? = null,
+    /** The release's own credits text, when it carries one. */
+    val credits: String? = null,
+    /** The tags the release files itself under, location tags excluded. */
+    val tags: List<String> = emptyList(),
+) {
+    /** True when the service published nothing this page could show. */
+    val isEmpty: Boolean
+        get() = releaseDateEpochSeconds == null && label.isNullOrBlank() &&
+            about.isNullOrBlank() && credits.isNullOrBlank() && tags.isEmpty()
+}
 
 /**
  * Whether an album or playlist is in the library, and the id that changes that.
