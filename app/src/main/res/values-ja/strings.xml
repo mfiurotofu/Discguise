@@ -2014,6 +2014,7 @@
     <string name="setup_import_body">取り込み元を選んで、移行する内容を指定します。後から再開することも、スキップすることもできます。</string>
     <string name="setup_transfer_pending">一致する曲が見つからなかった曲は%1$d件、読み取れなかった項目は%2$d件です。後からもう一度移行できます。</string>
     <string name="setup_start_fresh">新しく始める</string>
+    <string name="setup_skip">あとで</string>
     <string name="setup_phone_music">このスマートフォンの音楽</string>
     <string name="setup_phone_music_sub">デバイス上の音楽ファイルを検索できるようAudenに許可します</string>
     <string name="setup_spotify">Spotify</string>
