@@ -15,11 +15,10 @@ import kotlinx.serialization.json.JsonPrimitive
  * without knowing which it is looking at.
  *
  * Brought over from the MusicBeatSP fork for Discguise, with the table
- * cut down to the kinds this build has ported so far. Auden's
- * [AddonSetting] carries only the machine-read half of the fork's
- * schema — key, default, options; the label and type a form would draw
- * are the editor's own words when one is built, as they already are for
- * the addon quality picker.
+ * cut down to the kinds this build has ported so far. The schema carries
+ * the fork's full shape — key, default, options, and the label and type
+ * the form draws — and the sources screen's editor renders one field
+ * per entry from it, the same form an addon's manifest settings get.
  *
  * Only public values belong in this table at this stage. Anything
  * secret — a token, a cookie, a key — is not a [SourceConfig.settings]
@@ -47,6 +46,8 @@ object SourceUserSettings {
         "INTERNET_ARCHIVE" to listOf(
             AddonSetting(
                 key = "version_preference",
+                label = "Preferred version",
+                type = "select",
                 options = listOf(
                     AddonSettingOption(value = JsonPrimitive("lossless")),
                     AddonSettingOption(value = JsonPrimitive("lightweight")),
