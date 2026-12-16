@@ -1,5 +1,7 @@
 # Discguise — Codex への引き継ぎ（Masao の決定事項と仕事の一覧）
 
+**進め方の追加指示（Masao、2026-12-17）: 止まらず、やれる所まで全部やってよい。** 工程ごとに許可を取る必要はない。同居できない物・判断が要る物が出たら、その物だけを個別に報告して、残りは続けること。
+
 Discguise（mfiurotofu/Discguise、Auden のフォーク）の今後の実装を引き継ぐ。土台は `discguise/foundation` ブランチ = Auden v2.3.0 タグ（54b73c7c）＋ a641db08（MusicSource へ searchAlbums/albumTracks 既定メソッド）＋ 6dc54c75（Internet Archive ソース移植、版フォルダ分け込み）。ビルド・単体テスト確認済み（既存失敗7件は未変更ツリーでも同一）。
 
 ## Masao の決定（前提として扱うこと）
