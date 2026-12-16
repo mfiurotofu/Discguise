@@ -635,6 +635,13 @@ object AppSettings {
     /** A DJ button in the middle of the navigation bar. */
     val showDjTab = MutableStateFlow(true)
 
+    /**
+     * The addon-server feature as a whole. Off, no addon takes part in search,
+     * playback or downloads — see [com.music.bitchord.data.sources.SourceRegistry.enabledConfigs].
+     * The addons' configs are kept, so switching back on restores them as they were.
+     */
+    val addonsEnabled = MutableStateFlow(true)
+
     /** The Statistics banner at the top of the Library: off until asked for. */
     val showLibraryStats = MutableStateFlow(false)
 
@@ -1365,6 +1372,7 @@ object AppSettings {
         betaUpdates.value = prefs.getBoolean(KEY_BETA_UPDATES, '-' in com.music.bitchord.BuildConfig.VERSION_NAME)
         com.music.bitchord.ui.components.GlassTint.on = glassAccentTint.value
         showDjTab.value = prefs.getBoolean(KEY_SHOW_DJ_TAB, true)
+        addonsEnabled.value = prefs.getBoolean(KEY_ADDONS_ENABLED, true)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
         recentSources.value = runCatching {
             val array = org.json.JSONArray(prefs.getString(KEY_RECENT_SOURCES, "[]"))
@@ -2176,6 +2184,11 @@ object AppSettings {
     fun setShowDjTab(value: Boolean) {
         showDjTab.value = value
         prefs.edit().putBoolean(KEY_SHOW_DJ_TAB, value).apply()
+    }
+
+    fun setAddonsEnabled(value: Boolean) {
+        addonsEnabled.value = value
+        prefs.edit().putBoolean(KEY_ADDONS_ENABLED, value).apply()
     }
 
     fun setAccentColor(choice: com.music.bitchord.ui.components.AccentChoice) {
@@ -3169,6 +3182,7 @@ object AppSettings {
     private const val WELCOME_ID = "rebrand-2"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_SHOW_DJ_TAB = "show_dj_tab"
+    private const val KEY_ADDONS_ENABLED = "addons_enabled"
     private const val KEY_SHOW_LIBRARY_STATS = "show_library_stats"
     private const val KEY_RECENT_SOURCES = "recent_sources"
     /** Kept well past the dozen Recents shows, so "My playlists" can be ordered by when each was last played. */

@@ -354,9 +354,17 @@ object SourceRegistry {
         publish(configs.value.map { if (it.id == configId) it.copy(bitchordAuth = false) else it })
     }
 
-    /** The common eligibility gate used by playback and download source walks. */
+    /**
+     * The common eligibility gate used by playback and download source walks.
+     *
+     * The addon feature switch lives here too: with
+     * [AppSettings.addonsEnabled] off, every addon is left out of every walk
+     * that starts from this gate — search, playback and downloads alike. The
+     * configs themselves are untouched, so the switch costs nothing to undo.
+     */
     internal fun enabledConfigs(configs: List<SourceConfig>): List<SourceConfig> =
         configs.filter { it.enabled && it.isComplete }
+            .filterNot { it.kind == SourceKind.ADDON && !AppSettings.addonsEnabled.value }
 
     /**
      * [active], minus the sources the ceiling on the connection in hand does
@@ -388,6 +396,10 @@ object SourceRegistry {
         ceiling: AudioQuality = AppSettings.effectiveAudioQuality,
     ): Boolean {
         val kind = configId?.let { config(it)?.kind } ?: return true
+        // A stream resolved before the addon feature was switched off is not
+        // permitted either: off means off for streams already in hand, not
+        // just for ones resolved afterwards.
+        if (kind == SourceKind.ADDON && !AppSettings.addonsEnabled.value) return false
         return ceiling.permits(kind)
     }
 
