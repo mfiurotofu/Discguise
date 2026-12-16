@@ -2853,7 +2853,7 @@ private fun BitChordApp(
     // The Search tab's Library source reads the Local Music folder, so it asks
     // for the same permission opening that folder does.
     val onSearchSourceChange: (SearchSource) -> Unit = { source ->
-        if (source == SearchSource.LIBRARY && !LocalMediaRepository.hasStoragePermission(context)) {
+        if (source == SearchSource.Library && !LocalMediaRepository.hasStoragePermission(context)) {
             mediaPermissionLauncher.launch(mediaPermission)
         }
         viewModel.setSearchSource(source)
@@ -4597,19 +4597,36 @@ private fun BitChordApp(
                                 // The settings page's own two-state selector, so the
                                 // app has one look for "pick one of these".
                                 sourceSwitcher = {
+                                    // The fixed three, then every enabled source
+                                    // on its own: the list is built from the
+                                    // registry as it stands, so a source that is
+                                    // switched off leaves the scopes with it.
+                                    val sourceConfigs by SourceRegistry.configs.collectAsStateWithLifecycle()
+                                    val youtubeLabel = stringResource(R.string.search_source_youtube)
+                                    val libraryLabel = stringResource(R.string.library)
+                                    val addonsLabel = stringResource(R.string.search_source_addons)
+                                    val sourceScopes = remember(sourceConfigs, youtubeLabel, libraryLabel, addonsLabel) {
+                                        listOf(
+                                            youtubeLabel to SearchSource.Youtube,
+                                            libraryLabel to SearchSource.Library,
+                                            addonsLabel to SearchSource.Addons,
+                                        ) + SourceRegistry.active()
+                                            .filter { it.kind != SourceKind.YOUTUBE && it.kind != SourceKind.ADDON }
+                                            .map { it.displayName to SearchSource.Source(it.configId) }
+                                    }
                                     SegmentedControl(
-                                        options = listOf(
-                                            stringResource(R.string.search_source_youtube),
-                                            stringResource(R.string.library),
-                                            stringResource(R.string.search_source_addons),
-                                        ),
-                                        selectedIndex = searchSource.ordinal,
-                                        onSelect = { index -> onSearchSourceChange(SearchSource.entries[index]) },
+                                        options = sourceScopes.map { it.first },
+                                        selectedIndex = sourceScopes.indexOfFirst { it.second == searchSource }
+                                            .coerceAtLeast(0),
+                                        onSelect = { index ->
+                                            sourceScopes.getOrNull(index)?.second?.let(onSearchSourceChange)
+                                        },
                                     )
                                 },
-                                searchingLibrary = searchSource == SearchSource.LIBRARY,
+                                searchingLibrary = searchSource == SearchSource.Library,
                                 libraryResults = libraryResults,
-                                searchingAddons = searchSource == SearchSource.ADDONS,
+                                searchingAddons = searchSource == SearchSource.Addons,
+                                searchingSource = searchSource is SearchSource.Source,
                                 addonResults = addonResults,
                                 isBlocked = { song ->
                                     val configId = SourceRegistry.parseTrackKey(song.videoId)?.first
@@ -4629,7 +4646,7 @@ private fun BitChordApp(
                                     playFrom(
                                         songs,
                                         index,
-                                        if (searchSource == SearchSource.ADDONS) {
+                                        if (searchSource == SearchSource.Addons) {
                                             QueueSource(
                                                 context.getString(R.string.search_source_addons),
                                                 PlaybackSourceType.BROWSE,
@@ -5020,9 +5037,9 @@ private fun BitChordApp(
                                 onSubmit = viewModel::submitSearch,
                                 focusRequester = searchFieldFocus,
                                 placeholder = org.jetbrains.compose.resources.stringResource(
-                                    if (searchSource == SearchSource.LIBRARY) {
+                                    if (searchSource == SearchSource.Library) {
                                         SharedRes.string.search_library_hint
-                                    } else if (searchSource == SearchSource.ADDONS) {
+                                    } else if (searchSource == SearchSource.Addons) {
                                         SharedRes.string.search_addons_hint
                                     } else {
                                         SharedRes.string.search_hint
