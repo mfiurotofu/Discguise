@@ -936,11 +936,11 @@
         <item quantity="other">%1$d 曲</item>
     </plurals>
 
-    <string name="add_addon">アドオンを追加</string>
+    <string name="add_addon">アドオンサーバーを追加</string>
 
-    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを Auden に指定します</string>
+    <string name="add_addon_detail">自分で運用しているアドオンサーバーや、リンクを受け取ったサーバーを登録します</string>
 
-    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。Auden が検索および再生できる曲を読み取ります。</string>
+    <string name="addon_url_description">アドオンサーバーの URL（ルートまたは manifest.json）を貼り付けます。Auden が検索および再生できる曲を読み取ります。</string>
 
     <string name="automix_mode_balanced">バランス</string>
 
@@ -1083,7 +1083,7 @@
     <string name="square_video_thumbnails">動画のサムネイルを正方形にする</string>
     <string name="square_video_thumbnails_subtitle">プレーヤーを含むすべての画面でミュージックビデオを正方形で表示します</string>
     <string name="prefer_music_only">Replace music videos with tracks</string>
-    <string name="prefer_music_only_subtitle">Play the audio track instead of the video. Installed addons are tried first, then the YouTube Music audio version; the next queue track is prepared ahead of time.</string>
+    <string name="prefer_music_only_subtitle">動画の代わりに音声を再生します。登録済みのアドオンサーバー、YouTube Music の順に音声を探し、キューの次の曲を先読みします。</string>
     <string name="smart_version_alignment">スマート音声同期</string>
     <string name="smart_version_alignment_subtitle">波形を解析して、対応する再生位置を正確に合わせます</string>
 
@@ -1266,8 +1266,8 @@
 
 
     <string name="source_needs_lossless_output">ロスレス出力が必要 · ロスレス対応のデバイスを使用してください</string>
-    <string name="source_needs_update">このアドオンは古いバージョンです。引き続き使用できますが、最新のBitChordアドオンドキュメントに沿って更新するよう開発者に依頼してください。</string>
-    <string name="source_outdated">古いアドオン</string>
+    <string name="source_needs_update">このアドオンサーバーは古いバージョンです。引き続き使用できますが、最新のBitChordのアドオン仕様書に沿って更新するよう開発者に依頼してください。</string>
+    <string name="source_outdated">古いアドオンサーバー</string>
     <string name="source_needs_lossless_bt_codec">ロスレス出力が必要 · Bluetoothは%1$sです。ロスレス対応のデバイスを使用してください</string>
 <string name="bt_codec_upgrade_title">%1$s に切り替え</string>
 <string name="bt_codec_upgrade_detail">ヘッドホンは %1$s に対応していますが、スマートフォンは %2$s を使用しています。タップして開発者向けオプションを開き、Bluetooth オーディオ コーデックを %1$s に設定してください。</string>
@@ -1277,7 +1277,7 @@
     <string name="source_downloads_on">ダウンロード可</string>
     <string name="source_downloads_off">ストリーミングのみ</string>
     <string name="lossless_output_permission">Bluetoothコーデックを確認</string>
-    <string name="lossless_output_permission_detail">付近のデバイスを許可すると、LDACまたはLHDCのヘッドホンでロスレス専用アドオンを使えます</string>
+    <string name="lossless_output_permission_detail">付近のデバイスを許可すると、LDACまたはLHDCのヘッドホンでロスレス専用アドオンサーバーを使えます</string>
     <string name="cached_songs">キャッシュ済みの曲</string>
     <string name="cached_songs_subtitle">曲キャッシュ内のYouTubeとJioSaavnの曲</string>
     <string name="cached_songs_empty">キャッシュ済みの曲はまだありません。YouTubeやJioSaavnで再生した曲がここに表示されます。</string>
@@ -1329,8 +1329,8 @@
     <string name="artist_signatures_url_hint">https://signatures.example.com</string>
     <string name="artist_signatures_unconfigured">未設定 — APIのURLを設定するにはタップしてください</string>
     <string name="artist_signatures_test_failed">そのURLでAPIに到達できませんでした</string>
-    <string name="search_source_addons">アドオン</string>
-    <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>
+    <string name="search_source_addons">アドオンサーバー</string>
+    <string name="search_addons_none">有効なアドオンサーバーがありません。設定 → ソースで追加してください。</string>
     <string name="app_icon">アプリアイコン</string>
     <string name="app_icon_default">デフォルト</string>
     <string name="show_queue_history">キューの履歴を表示</string>
@@ -2071,19 +2071,19 @@
     <string name="source_not_available_in_build">このビルドでは利用できません</string>
     <string name="source_server_no_response">サーバーから応答がありません</string>
     <string name="source_server_answered">サーバーから %1$s が返されました</string>
-    <string name="source_addon_url_required">アドオンのURLが必要です</string>
+    <string name="source_addon_url_required">アドオンサーバーのURLが必要です</string>
     <string name="source_no_manifest_search_works">マニフェストなし・検索は利用可能</string>
     <string name="source_module_url_required">モジュール一覧のURLが必要です</string>
     <string name="source_module_index_empty">一覧から応答がありましたがモジュールがありません。URLを確認してください</string>
     <string name="source_auth_unavailable">BitChordがこのデバイスを確認できませんでした</string>
-    <string name="source_addon_unreachable">アドオンに接続できませんでした</string>
+    <string name="source_addon_unreachable">アドオンサーバーに接続できませんでした</string>
     <string name="source_module_index_unreachable">モジュール一覧に接続できませんでした</string>
     <plurals name="source_module_count">
         <item quantity="one">%1$d個のモジュール</item>
         <item quantity="other">%1$d個のモジュール</item>
     </plurals>
     <string name="tester_code_title">テスターコード</string>
-    <string name="tester_code_message">BitChordテスター向け。ブートローダーのロックを解除したスマートフォンでもアドオンを認証できます。</string>
+    <string name="tester_code_message">BitChordテスター向け。ブートローダーのロックを解除したスマートフォンでもアドオンサーバーを認証できます。</string>
     <string name="tester_code_message_saved">このスマートフォンにはテスターコードが保存されています。新しいコードを入力して置き換えるか、削除してください。</string>
     <string name="tester_code_saved">テスターコードを保存しました</string>
     <string name="tester_code_removed">テスターコードを削除しました</string>
@@ -2114,7 +2114,7 @@
     <string name="delete_download_warning">ダウンロード済みファイルをこのデバイスから削除します。</string>
     <string name="lyrics_blur_amount">歌詞のぼかしの強さ</string>
     <string name="assume_lossless_output">ロスレス出力とみなす</string>
-    <string name="assume_lossless_output_detail">ロスレス出力が検出されなくてもロスレス専用アドオンを利用します。音声が非ロスレス経路で再生される場合があります。</string>
+    <string name="assume_lossless_output_detail">ロスレス出力が検出されなくてもロスレス専用アドオンサーバーを利用します。音声が非ロスレス経路で再生される場合があります。</string>
     <string name="local_playlist_synced">%1$d曲 · %2$s</string>
     <string name="synced_with">%1$sと同期済み</string>
     <string name="yt_sync">YouTube Musicにエクスポート</string>
@@ -2133,7 +2133,7 @@
     <string name="account_channel_choose_in_youtube">YouTube Musicで選択</string>
     <string name="settings_developer">開発者</string>
     <string name="settings_credit_services">YouTube Musicと「一緒に聴く」のバックエンド</string>
-    <string name="source_addon">アドオン</string>
+    <string name="source_addon">アドオンサーバー</string>
     <string name="source_custom_module">カスタムモジュール</string>
     <string name="source_module">モジュールの配布元</string>
     <string name="source_quality_lossless">ロスレス</string>

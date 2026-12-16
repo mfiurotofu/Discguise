@@ -218,9 +218,9 @@
     <string name="watch_output_subtitle">ウォッチのスピーカーまたはヘッドホンで再生</string>
     <string name="previously_played">前に再生した曲</string>
     <string name="voice_search">音声検索</string>
-    <string name="search_addons_hint">アドオンを検索</string>
-    <string name="search_addons_empty">有効なアドオンをまとめて検索できます。曲はアドオンから直接再生されます。</string>
-    <string name="search_addons_no_results">「%1$s」に一致するアドオンはありません。</string>
+    <string name="search_addons_hint">アドオンサーバーで曲を検索</string>
+    <string name="search_addons_empty">有効なアドオンサーバーをまとめて検索できます。曲はアドオンサーバーから直接再生されます。</string>
+    <string name="search_addons_no_results">アドオンサーバーに「%1$s」と一致する曲はありません。</string>
     <string name="sign_in_with_google">Googleでログイン</string>
     <string name="dj_loading">セットを選曲中…</string>
     <string name="dj_listen">聴く</string>
