@@ -55,6 +55,20 @@ object SourceUserSettings {
                 default = JsonPrimitive("lossless"),
             ),
         ),
+        // Jamendo's API refuses every call without a registered
+        // client_id, and none is bundled with the app: the id is the
+        // listener's own, typed here and read by JamendoSource out of
+        // SourceConfig.settings, the way the fork carried it. It is an
+        // identifier the listener registers for the asking, not a
+        // credential for an account — a setting that is a real secret
+        // goes to the secrets store (SourceSecrets), never here.
+        "JAMENDO" to listOf(
+            AddonSetting(
+                key = "client_id",
+                label = "Jamendo client_id",
+                type = "text",
+            ),
+        ),
     )
 
     /** The settings [kind] asks the user for, or none. */

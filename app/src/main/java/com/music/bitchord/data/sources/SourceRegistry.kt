@@ -645,6 +645,7 @@ object SourceRegistry {
         SourceKind.MONOCHROME -> MonochromeSource(config)
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
         SourceKind.INTERNET_ARCHIVE -> InternetArchiveSource(config)
+        SourceKind.JAMENDO -> JamendoSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
 
@@ -694,6 +695,7 @@ object SourceRegistry {
             SourceKind.MONOCHROME.takeIf { monochromeAvailable },
             SourceKind.JIOSAAVN,
             SourceKind.INTERNET_ARCHIVE,
+            SourceKind.JAMENDO,
             SourceKind.YOUTUBE,
         )
 
