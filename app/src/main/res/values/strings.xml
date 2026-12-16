@@ -1340,6 +1340,7 @@
     <string name="source_lossy">Lossy</string>
     <string name="source_monochrome" translatable="false">Monochrome</string>
     <string name="source_jiosaavn" translatable="false">JioSaavn</string>
+    <string name="source_internet_archive" translatable="false">Internet Archive</string>
     <string name="source_youtube_music" translatable="false">YouTube Music</string>
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
     <string name="onboarding_title">Millions of songs, stream on Auden</string>
