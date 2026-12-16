@@ -1,5 +1,6 @@
 package com.music.bitchord.data.sources
 
+import com.music.bitchord.data.model.AlbumDetailsData
 import com.music.bitchord.data.model.BrowseItem
 import com.music.bitchord.data.model.Song
 import java.util.Locale
@@ -170,6 +171,17 @@ interface MusicSource {
      * than throwing the failure at the screen.
      */
     suspend fun albumTracks(albumId: String): List<Song> = emptyList()
+
+    /**
+     * What the service itself publishes about one album — its release
+     * date, the label it names, its own description and credits, its
+     * tags — for a row from [searchAlbums], asked when the album is
+     * opened, beside [albumTracks]. A source that publishes nothing
+     * album-shaped, or will not hand it out right now, keeps the
+     * default null; the album then shows its tracks alone, exactly as
+     * before.
+     */
+    suspend fun albumDetails(albumId: String): AlbumDetailsData? = null
 
     /**
      * @param trackId this source's own id for the track, as issued by [search].
