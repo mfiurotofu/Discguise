@@ -1899,6 +1899,9 @@
     <string name="yt_sync_sign_in">エクスポートするにはYouTube Musicにログインしてください</string>
     <string name="dj_nav_tab">DJ</string>
     <string name="dj_nav_setting">ナビゲーションバーにDJを表示</string>
+    <string name="dj_feature">DJ機能</string>
+    <string name="dj_feature_on">DJボタン・メニュー・画面が使えます</string>
+    <string name="dj_feature_off">オフの間、DJボタン・メニュー・画面は一切出ません</string>
     <string name="dj_nav_setting_subtitle">バーの中央にDJボタンを表示します</string>
     <string name="dj_theme_mix">いろいろな曲</string>
     <string name="dj_home_subtitle">再生した曲、保存した曲、最近聴いていない曲からDJがセットを作ります</string>

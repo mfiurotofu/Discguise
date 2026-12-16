@@ -1551,6 +1551,9 @@
     <string name="dj_theme_favorites">Your favorites</string>
     <string name="dj_nav_tab">DJ</string>
     <string name="dj_nav_setting">DJ in the navigation bar</string>
+    <string name="dj_feature">DJ feature</string>
+    <string name="dj_feature_on">The DJ button, menu and screen are available</string>
+    <string name="dj_feature_off">Off: no DJ button, menu or screen anywhere</string>
     <string name="dj_nav_setting_subtitle">A DJ button in the middle of the bar</string>
     <string name="dj_title">Auden DJ</string>
     <string name="dj_subtitle">Themed sets from your own music, with a voice in between</string>

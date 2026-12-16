@@ -1595,9 +1595,14 @@ private fun BitChordApp(
     }
     // Straight into the DJ's player, which waits for the first words: no notice, no menu to get past.
     val startDj: () -> Unit = startDj@{
+        if (!AppSettings.djEnabled.value) return@startDj
         showNowPlaying = true
         DjSession.start(context, "")
     }
+    // The feature switch, watched so turning it off mid-session folds the
+    // session away: stop() hands the player back and its songs play on.
+    val djEnabledSetting by AppSettings.djEnabled.collectAsStateWithLifecycle()
+    LaunchedEffect(djEnabledSetting) { if (!djEnabledSetting) DjSession.stop() }
     // A start that could not happen says so on the strip the app already answers with.
     LaunchedEffect(djStarted.problem) {
         val message = when (djStarted.problem) {
@@ -3196,6 +3201,7 @@ private fun BitChordApp(
         // The DJ's own player while it is on and speaking, or choosing: its line, its waveform, and the way
         // to ask for more. While a song of the set plays, the player is the usual one, without a queue.
         val djRunning by DjSession.state.collectAsStateWithLifecycle()
+        val djFeatureOn by AppSettings.djEnabled.collectAsStateWithLifecycle()
         val djScreen = djRunning.pending || (djRunning.running && displayedSong.isDjClip)
         val openDjMenu: () -> Unit = {
             djMenuAnchor = MenuAnchor.consume()
@@ -3331,8 +3337,8 @@ private fun BitChordApp(
             // ids have been resolved.
             // The DJ's button only exists while the DJ is on, where it takes the queue's place; otherwise
             // this player has no trace of the DJ.
-            onOpenDj = if (djRunning.active) openDjMenu else null,
-            onDjSurprise = if (djRunning.active) djSurprise else null,
+            onOpenDj = if (djRunning.active && djFeatureOn) openDjMenu else null,
+            onDjSurprise = if (djRunning.active && djFeatureOn) djSurprise else null,
             onOpenMenu = {
                 menuFromPlayer = true
                 songMenuOrigin = null
@@ -5430,8 +5436,10 @@ private fun BitChordApp(
                 // its four tabs as it always has, so the bars are handed this list with the DJ slotted in at
                 // the middle and the selection and the taps translated across.
                 val showDjTabSetting by AppSettings.showDjTab.collectAsStateWithLifecycle()
+                val djFeatureOnNav by AppSettings.djEnabled.collectAsStateWithLifecycle()
                 // The DJ stays offline: it works from the library, or from the device alone.
-                val showDjTab = showDjTabSetting
+                // The feature switch outranks the tab switch: off, there is no slot to fill.
+                val showDjTab = showDjTabSetting && djFeatureOnNav
                 val djLabel = stringResource(R.string.dj_nav_tab)
                 // Explore needs the internet and has nothing to show without it: its tab leaves the bar while offline. The
                 // rest of the app keeps counting its four tabs; [shownTabs] says which of them the bar draws, in order.
@@ -6294,8 +6302,9 @@ private fun BitChordApp(
                         com.music.bitchord.ui.components.SongInfoAlert(hazeState)
                     }
                     // The DJ's: the same glass, hung off the DJ's button.
+                    val djFeatureOnMenu by AppSettings.djEnabled.collectAsStateWithLifecycle()
                     IosMenuPopover(
-                        item = if (djMenuUp) Unit else null,
+                        item = if (djMenuUp && djFeatureOnMenu) Unit else null,
                         anchor = djMenuAnchor,
                         onDismiss = { djMenuUp = false },
                         backdrop = if (playerLiveCanvas) livePlayerBackdrop else playerBackdrop,

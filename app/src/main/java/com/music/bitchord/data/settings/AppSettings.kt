@@ -602,6 +602,13 @@ object AppSettings {
      */
     val addonsEnabled = MutableStateFlow(true)
 
+    /**
+     * The DJ feature as a whole, apart from [showDjTab] (which only ever
+     * governed the navigation-bar button). Off, no DJ session can start and
+     * no DJ button, menu or screen is drawn — see DjSession.start's guard.
+     */
+    val djEnabled = MutableStateFlow(true)
+
     /** The Statistics banner at the top of the Library: off until asked for. */
     val showLibraryStats = MutableStateFlow(false)
 
@@ -1308,6 +1315,7 @@ object AppSettings {
         glassOpacity.value = prefs.getFloat(KEY_GLASS_OPACITY, 0.9f).coerceIn(0f, 1.5f)
         showDjTab.value = prefs.getBoolean(KEY_SHOW_DJ_TAB, true)
         addonsEnabled.value = prefs.getBoolean(KEY_ADDONS_ENABLED, true)
+        djEnabled.value = prefs.getBoolean(KEY_DJ_ENABLED, true)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
         recentSources.value = runCatching {
             val array = org.json.JSONArray(prefs.getString(KEY_RECENT_SOURCES, "[]"))
@@ -2024,6 +2032,11 @@ object AppSettings {
     fun setAddonsEnabled(value: Boolean) {
         addonsEnabled.value = value
         prefs.edit().putBoolean(KEY_ADDONS_ENABLED, value).apply()
+    }
+
+    fun setDjEnabled(value: Boolean) {
+        djEnabled.value = value
+        prefs.edit().putBoolean(KEY_DJ_ENABLED, value).apply()
     }
 
     fun setAccentColor(choice: com.music.bitchord.ui.components.AccentChoice) {
@@ -2966,6 +2979,7 @@ object AppSettings {
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_SHOW_DJ_TAB = "show_dj_tab"
     private const val KEY_ADDONS_ENABLED = "addons_enabled"
+    private const val KEY_DJ_ENABLED = "dj_enabled"
     private const val KEY_SHOW_LIBRARY_STATS = "show_library_stats"
     private const val KEY_RECENT_SOURCES = "recent_sources"
     /** Kept well past the dozen Recents shows, so "My playlists" can be ordered by when each was last played. */
