@@ -2870,4 +2870,11 @@
     <string name="source_proxy_summary_direct">การเชื่อมต่อโดยตรง</string>
     <string name="source_proxy_summary_inherit">กำลังใช้พร็อกซีของแอป</string>
     <string name="source_proxy_test">ทดสอบพร็อกซีของแหล่งนี้</string>
+    <string name="addons_feature">Addon servers</string>
+    <string name="addons_feature_on">Addon servers take part in search, playback and downloads</string>
+    <string name="addons_feature_off">Off: addon servers take no part in search, playback or downloads. Their settings are kept.</string>
+    <string name="dj_feature">DJ feature</string>
+    <string name="dj_feature_on">The DJ button, menu and screen are available</string>
+    <string name="dj_feature_off">Off: no DJ button, menu or screen anywhere</string>
+    <string name="setup_skip">Skip for now</string>
 </resources>
