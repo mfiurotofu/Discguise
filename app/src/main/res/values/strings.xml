@@ -2170,6 +2170,7 @@
     <string name="setup_import_body">Pick a source and choose what to bring. You can come back here or skip it.</string>
     <string name="setup_transfer_pending">%1$d songs found no match and %2$d items could not be read. You can transfer them again later.</string>
     <string name="setup_start_fresh">Start fresh</string>
+    <string name="setup_skip">Skip for now</string>
     <string name="setup_phone_music">Music on this phone</string>
     <string name="setup_phone_music_sub">Allow Auden to find audio files on your device</string>
     <string name="setup_spotify">Spotify</string>
