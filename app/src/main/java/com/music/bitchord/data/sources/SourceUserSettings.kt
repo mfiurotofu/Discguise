@@ -1,0 +1,68 @@
+package com.music.bitchord.data.sources
+
+import com.music.bitchord.data.sources.addon.AddonSetting
+import com.music.bitchord.data.sources.addon.AddonSettingOption
+import kotlinx.serialization.json.JsonPrimitive
+
+/**
+ * The user-fillable settings a built-in source declares, by kind.
+ *
+ * An addon declares its settings in its manifest; a built-in source has no
+ * manifest to declare with, so its schema lives here instead — in the same
+ * [AddonSetting] shape, stored in the same [SourceConfig.settings] map,
+ * under the same key discipline: the key is the source's own name for the
+ * value. One shape for both is what lets a source editor render either
+ * without knowing which it is looking at.
+ *
+ * Brought over from the MusicBeatSP fork for Discguise, with the table
+ * cut down to the kinds this build has ported so far. Auden's
+ * [AddonSetting] carries only the machine-read half of the fork's
+ * schema — key, default, options; the label and type a form would draw
+ * are the editor's own words when one is built, as they already are for
+ * the addon quality picker.
+ *
+ * Only public values belong in this table at this stage. Anything
+ * secret — a token, a cookie, a key — is not a [SourceConfig.settings]
+ * entry: the config travels with exports and equality checks, and the
+ * Discguise review (musicbeatsp-fork Issue #2) puts secrets in a
+ * dedicated secure store instead. A kind that gains one declares it
+ * there, not here.
+ *
+ * Keyed by kind *name* rather than by kind, as in the fork: the kinds
+ * that need this first are added by the same change that teaches their
+ * sources to read [SourceConfig.settings], and name-keying lets this
+ * table exist ahead of them.
+ */
+object SourceUserSettings {
+
+    private val SCHEMAS: Map<String, List<AddonSetting>> = mapOf(
+        // An Archive item often carries each song twice over, the
+        // uploader's lossless files and the Archive's own lightweight
+        // derivatives, and which of the two the source hands out as
+        // the plain version is the listener's call, not the source's.
+        // The `default` states it the way an addon's select does — an
+        // unset value reads as the declared default, lossless; the
+        // version not preferred is still offered, as a folder of its
+        // own on the item's album rows. See InternetArchiveSource.
+        "INTERNET_ARCHIVE" to listOf(
+            AddonSetting(
+                key = "version_preference",
+                options = listOf(
+                    AddonSettingOption(value = JsonPrimitive("lossless")),
+                    AddonSettingOption(value = JsonPrimitive("lightweight")),
+                ),
+                default = JsonPrimitive("lossless"),
+            ),
+        ),
+    )
+
+    /** The settings [kind] asks the user for, or none. */
+    fun schemaFor(kind: SourceKind): List<AddonSetting> = SCHEMAS[kind.name].orEmpty()
+
+    /**
+     * Whether the sources screen should offer this kind an editor: servers
+     * for their address, built-ins for their declared settings.
+     */
+    fun isEditable(kind: SourceKind): Boolean =
+        kind.needsServer || schemaFor(kind).isNotEmpty()
+}

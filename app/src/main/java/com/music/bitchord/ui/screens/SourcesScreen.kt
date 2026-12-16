@@ -927,6 +927,7 @@ private fun SourceRow(
                 SourceKind.MODULE -> SfIcons.Extension
                 SourceKind.MONOCHROME -> SfIcons.GraphicEq
                 SourceKind.JIOSAAVN -> SfIcons.GraphicEq // or some other icon
+                SourceKind.INTERNET_ARCHIVE -> SfIcons.GraphicEq
                 SourceKind.YOUTUBE -> SfIcons.PlayCircle
             },
             contentDescription = null,
@@ -1152,6 +1153,7 @@ private fun SourceKind.localizedLabelRes(): Int = when (this) {
     SourceKind.MODULE -> R.string.source_module
     SourceKind.MONOCHROME -> R.string.source_monochrome
     SourceKind.JIOSAAVN -> R.string.source_jiosaavn
+    SourceKind.INTERNET_ARCHIVE -> R.string.source_internet_archive
     SourceKind.YOUTUBE -> R.string.source_youtube_music
 }
 
