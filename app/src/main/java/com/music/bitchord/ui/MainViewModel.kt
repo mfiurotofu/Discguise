@@ -126,7 +126,14 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
-enum class SearchSource { YOUTUBE, LIBRARY, ADDONS }
+sealed interface SearchSource {
+    data object Youtube : SearchSource
+    data object Library : SearchSource
+    data object Addons : SearchSource
+
+    /** One enabled source on its own, named by its config id. */
+    data class Source(val configId: String) : SearchSource
+}
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -370,7 +377,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val typeaheadResults: StateFlow<List<SearchResult>> = _typeaheadResults.asStateFlow()
 
     /** Where the Search tab looks — see [setSearchSource]. */
-    private val _searchSource = MutableStateFlow(SearchSource.YOUTUBE)
+    private val _searchSource = MutableStateFlow<SearchSource>(SearchSource.Youtube)
     val searchSource: StateFlow<SearchSource> = _searchSource.asStateFlow()
 
     /**
@@ -382,6 +389,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _addonResults = MutableStateFlow<UiState<List<Song>>?>(null)
     val addonResults: StateFlow<UiState<List<Song>>?> = _addonResults.asStateFlow()
     private var addonSearchJob: Job? = null
+    private var sourceSearchJob: Job? = null
 
     /** The words typed into the Addons search before, newest first. */
     val addonSearchHistory: StateFlow<List<String>> = SearchHistory.addonRecent
@@ -2559,6 +2567,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _results.value = null
             addonSearchJob?.cancel()
             _addonResults.value = null
+            sourceSearchJob?.cancel()
             // The list is about to switch from search results to recent
             // searches (or the empty state) — without this it can keep
             // whatever scroll offset the results list was left at, landing
@@ -2570,7 +2579,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         searchSubmitted = false
         // The Library source answers from the device on every keystroke (see
         // [libraryResults]); YouTube's completions have nothing to add to it.
-        if (_searchSource.value != SearchSource.YOUTUBE) return
+        if (_searchSource.value != SearchSource.Youtube) return
         // While typing, surface text completions — the pipeline already feeds
         // them through [suggestRequests] and publishes results via typeahead.
         suggestRequests.tryEmit(newValue)
@@ -2582,13 +2591,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun submitSearch() {
         val q = _query.value.trim()
-        if (q.isEmpty() || _searchSource.value == SearchSource.LIBRARY) return
+        if (q.isEmpty() || _searchSource.value == SearchSource.Library) return
         searchSubmitted = true
         _suggestions.value = emptyList()
         _typeaheadResults.value = emptyList()
-        if (_searchSource.value == SearchSource.ADDONS) {
-            runAddonSearch(q)
-            return
+        when (val scope = _searchSource.value) {
+            SearchSource.Addons -> {
+                runAddonSearch(q)
+                return
+            }
+            is SearchSource.Source -> {
+                runSourceSearch(scope.configId, q)
+                return
+            }
+            else -> Unit
         }
         // Anonymous like every other search: a search is a catalogue read, and
         // the signed call existed only to write the term into the account's
@@ -2633,6 +2649,55 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * Asks one source, on its own, for [q]: its album rows first, then its
+     * tracks, published through the same results the YouTube search uses so
+     * the page needs no second shape of answer. Album rows carry a page id
+     * ([sourceAlbumPageId]) that [openDetail] routes back to the source's
+     * [MusicSource.albumTracks] — the catalogue's own ids mean nothing to
+     * YouTube's browse, which is where an unmarked row would land.
+     *
+     * The budget is a deliberate wait, not the fan-out's: a single source
+     * was picked on purpose, and an album-first catalogue answers its album
+     * rows out of the same metadata its track search needs (the Archive's
+     * own ceiling is 30s, inside this one).
+     */
+    private fun runSourceSearch(configId: String, q: String) {
+        SearchHistory.recordAddonQuery(q)
+        sourceSearchJob?.cancel()
+        _searchScrollReset.value += 1
+        val source = SourceRegistry.instance(configId)
+        if (source == null) {
+            _results.value = UiState.Error(text(R.string.no_results))
+            return
+        }
+        _results.value = UiState.Loading
+        sourceSearchJob = viewModelScope.launch {
+            val albums = async {
+                runCatching {
+                    withTimeoutOrNull(SOURCE_SCOPE_SEARCH_TIMEOUT_MS) {
+                        source.searchAlbums(q, SOURCE_SEARCH_LIMIT)
+                    }
+                }.getOrNull().orEmpty()
+            }
+            val tracks = async {
+                runCatching {
+                    withTimeoutOrNull(SOURCE_SCOPE_SEARCH_TIMEOUT_MS) {
+                        source.search(q, SOURCE_SEARCH_LIMIT)
+                    }
+                }.getOrNull().orEmpty()
+            }
+            val rows = albums.await().map { item ->
+                SearchResult.Browse(item.copy(browseId = sourceAlbumPageId(configId, item.browseId)))
+            } + tracks.await().map { SearchResult.Track(it) }
+            _results.value = if (rows.isEmpty()) {
+                UiState.Error(text(R.string.no_results))
+            } else {
+                UiState.Success(rows)
+            }
+        }
+    }
+
+    /**
      * Points the Search tab at YouTube Music or at the Local Music folder.
      *
      * The query carries over: whatever is in the field is answered again by
@@ -2646,9 +2711,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _typeaheadResults.value = emptyList()
         _searchScrollReset.value += 1
         when (source) {
-            SearchSource.LIBRARY -> loadLibrarySongs()
-            SearchSource.YOUTUBE -> submitSearch()
-            SearchSource.ADDONS -> if (_query.value.isNotBlank()) submitSearch()
+            SearchSource.Library -> loadLibrarySongs()
+            SearchSource.Youtube -> submitSearch()
+            SearchSource.Addons, is SearchSource.Source -> if (_query.value.isNotBlank()) submitSearch()
         }
     }
 
@@ -3048,6 +3113,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         /** Per-addon budget for the Addons search tab; a slow addon is left out, not waited on. */
         private const val ADDON_SEARCH_TIMEOUT_MS = 12_000L
+
+        /** Budget for a single-source search; a deliberate wait on one catalogue. */
+        private const val SOURCE_SCOPE_SEARCH_TIMEOUT_MS = 35_000L
+
+        /** Marks a search album row's page id as a source's own — see [runSourceSearch]. */
+        private const val SOURCE_ALBUM_PAGE_PREFIX = "srcalbum:"
+
+        /** The page id under which a source's album row opens. */
+        private fun sourceAlbumPageId(configId: String, albumId: String) =
+            "$SOURCE_ALBUM_PAGE_PREFIX$configId::$albumId"
         private const val ADDON_SEARCH_LIMIT = 20
 
         /** How many Spotify tracks are looked up on YouTube Music at once. */
@@ -3194,6 +3269,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ) return
         if (browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
             openSpotifyPage(browseId, title, subtitle, thumbnailUrl)
+            return
+        }
+        if (browseId.startsWith(SOURCE_ALBUM_PAGE_PREFIX)) {
+            openSourceAlbumPage(browseId, title, subtitle, thumbnailUrl)
             return
         }
         val resolved = browseTypeOf(browseId, type)
@@ -3440,6 +3519,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * then arrive in order and swap the rows in place, so the page is usable
      * before the last song has been found.
      */
+    /**
+     * A source's album page: the tracks come from the source's own
+     * [MusicSource.albumTracks], the one read [searchAlbums] promised when
+     * it handed out the row. An album the source will not hand out right
+     * now answers with the same empty page a YouTube album with no tracks
+     * gets, not with a failure aimed at the screen.
+     */
+    private fun openSourceAlbumPage(browseId: String, title: String, subtitle: String, thumbnailUrl: String?) {
+        val rest = browseId.removePrefix(SOURCE_ALBUM_PAGE_PREFIX)
+        val configId = rest.substringBefore("::")
+        val albumId = rest.substringAfter("::", "")
+        _detailStack.value += DetailPage(
+            browseId = browseId,
+            title = title,
+            subtitle = subtitle,
+            thumbnailUrl = thumbnailUrl,
+            songs = UiState.Loading,
+            type = BrowseType.ALBUM,
+        )
+        viewModelScope.launch {
+            val source = SourceRegistry.instance(configId)
+            val state: UiState<List<Song>> = if (source == null || albumId.isEmpty()) {
+                UiState.Error(text(R.string.no_tracks_here))
+            } else {
+                runCatching { source.albumTracks(albumId) }.fold(
+                    onSuccess = { songs ->
+                        if (songs.isEmpty()) UiState.Error(text(R.string.no_tracks_here))
+                        else UiState.Success(songs)
+                    },
+                    onFailure = { UiState.Error(it.friendly()) },
+                )
+            }
+            _detailStack.value = _detailStack.value.map {
+                if (it.browseId == browseId) it.copy(songs = state) else it
+            }
+        }
+    }
+
     private fun openSpotifyPage(browseId: String, title: String, subtitle: String, thumbnailUrl: String?) {
         _detailStack.value += DetailPage(
             browseId = browseId,
