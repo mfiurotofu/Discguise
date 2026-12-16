@@ -125,23 +125,72 @@ data class AddonManifest(
 }
 
 /**
- * One declared setting, reduced to the two things this app does with it.
+ * One declared setting: what gets sent when it has a value, and the form
+ * the source editor draws for it.
  *
- * [default] is what gets sent, and [options] is what a `quality` request is
- * matched against and what its picker lists — see [AddonClient.settingsFor]. The
- * rest of the schema is a form description: a type, a label, a help line,
- * bounds. The reference host renders a form from those; this app draws only the
- * one picker, in its own words, and carrying fields nothing reads would make the
- * class look like it presents a UI it has no part in.
+ * [default] is what gets sent until the listener states otherwise, and
+ * [options] is what a `quality` request is matched against and what its
+ * picker lists — see [AddonClient.settingsFor]. The rest of the schema —
+ * [type], [label] — is the form description the source editor renders one
+ * field per setting from: an addon declares them in its manifest, a
+ * built-in source in
+ * [SourceUserSettings][com.music.bitchord.data.sources.SourceUserSettings],
+ * and the editor reads the one shape for both. A help line and bounds are
+ * still not carried; nothing reads them.
+ *
+ * Brought to the MusicBeatSP fork's shape for Discguise: the fork's editor
+ * has rendered from these fields all along, and Auden's carried only the
+ * machine-read half until the editor port landed.
  */
 @Serializable
 data class AddonSetting(
     @SerialName("key") val key: String = "",
     @SerialName("default") val default: JsonElement? = null,
     @SerialName("options") val options: List<AddonSettingOption> = emptyList(),
+    /** How the editor presents the field: `text`, `password`, `select` or `switch`. */
+    @SerialName("type") val type: String = "",
+    /** The name the editor shows for the field, when the declaration states one. */
+    @SerialName("label") val label: String = "",
 ) {
     /** [default] as the string that would go in a query parameter, or null. */
     val defaultValue: String? get() = default?.asQueryValue()
+
+    /** What the editor calls this setting: its label, or its key when it states none. */
+    val displayLabel: String get() = label.ifBlank { key }
+
+    /** Whether the editor offers [options] as the field's choices. */
+    val isSelect: Boolean get() = type.equals("select", ignoreCase = true) || options.isNotEmpty()
+
+    /**
+     * Whether the editor renders this field as an on/off switch rather
+     * than a text box: a setting whose whole value is a choice between
+     * two states, stored as the strings "on" and "off". Declared with
+     * `type: "switch"`; a declared default states which side an unset
+     * value reads as.
+     */
+    val isSwitch: Boolean
+        get() = type.equals("switch", ignoreCase = true)
+
+    /**
+     * Whether the editor masks this field.
+     *
+     * The declared type is believed first. Failing that, a key that names a
+     * credential — a token, a cookie, a password — is masked anyway: a
+     * declaration that names `discogs_token` without a type has still said
+     * what the value is, and the mask exists to keep exactly that value
+     * from being read over a shoulder. Masking is presentation only: a
+     * value that must not travel with the config does not belong in the
+     * settings map at all — see
+     * [SourceSecrets][com.music.bitchord.data.sources.SourceSecrets].
+     */
+    val isSecret: Boolean
+        get() = type.equals("password", ignoreCase = true) ||
+            SECRET_KEY_WORDS.any { it in key.lowercase() }
+
+    companion object {
+        private val SECRET_KEY_WORDS =
+            listOf("token", "secret", "password", "passwd", "cookie", "api_key", "apikey", "auth")
+    }
 }
 
 /** One choice in a select. Only the value travels; the label is the host's to draw. */

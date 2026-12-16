@@ -84,9 +84,12 @@ import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.sources.AddonSource
 import com.music.bitchord.data.sources.SourceConfig
 import com.music.bitchord.data.sources.SourceHealth
+import com.music.bitchord.data.sources.SourceUserSettings
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.ui.components.AddonEditorAlert
+import com.music.bitchord.ui.components.EditorField
+import com.music.bitchord.ui.components.ServerEditorAlert
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -262,10 +265,15 @@ fun SourcesScreen(
                         needsUpdate = config.needsAddonUpdate,
                         onMetered = metered == true,
                         ceiling = ceiling,
-                        // Anything the user configured is theirs to edit or
-                        // delete. JioSaavn and YouTube have no address to
-                        // change, so a tap on them would open an empty editor.
-                        onClick = if (config.kind.needsServer) ({ onEditSource(config) }) else null,
+                        // Anything the user configured is theirs to edit; the
+                        // built-in YouTube source has no address to change. A
+                        // built-in with declared user settings (the Archive,
+                        // Jamendo) is editable for those, address or no address.
+                        onClick = if (SourceUserSettings.isEditable(config.kind)) {
+                            { onEditSource(config) }
+                        } else {
+                            null
+                        },
                         onEditProxy = if (config.kind.isUserAdded) ({ onEditSourceProxy(config) }) else null,
                         onChooseQuality = { onChooseSourceQuality(config) },
                         onExplainOutdated = { onExplainOutdatedAddon(config) },
@@ -1263,6 +1271,21 @@ internal fun SourceEditorAlert(
 ) {
     val context = LocalContext.current
     val isNew = SourceRegistry.config(config.id) == null
+
+    // A built-in kind with declared user settings has no address to identify
+    // and no manifest to read — its fields are the whole editor, and they
+    // live in a variant of their own below.
+    if (!config.kind.needsServer && SourceUserSettings.schemaFor(config.kind).isNotEmpty()) {
+        SourceSettingsAlert(
+            hazeState = hazeState,
+            config = config,
+            onDismiss = onDismiss,
+            onSaved = onSaved,
+            scope = scope,
+        )
+        return
+    }
+
     var baseUrl by remember { mutableStateOf(config.baseUrl) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -1362,6 +1385,102 @@ internal fun SourceEditorAlert(
         onTest = { run(thenSave = false) },
         onSave = { run(thenSave = true) },
         onRemove = if (isNew) null else onDelete,
+        onDismiss = onDismiss,
+    )
+}
+
+/**
+ * Edit a built-in source's declared user settings — the Archive's
+ * preferred version is the first, Jamendo's `client_id` the next.
+ *
+ * No address field and no identification: the kind is already known, and
+ * the schema in [SourceUserSettings] is the whole form. Test asks the
+ * source itself whether the values work — [SourceRegistry.probeCandidate]
+ * runs its health check — which for an API-key source is the difference
+ * between "typed something" and "typed the right thing". Nothing here
+ * can be removed: a built-in is seeded, and [SourceRegistry.remove]
+ * refuses it.
+ *
+ * Ported from the MusicBeatSP fork's editor of the same name.
+ */
+@Composable
+private fun SourceSettingsAlert(
+    hazeState: HazeState,
+    config: SourceConfig,
+    onDismiss: () -> Unit,
+    onSaved: () -> Unit,
+    scope: kotlinx.coroutines.CoroutineScope,
+) {
+    val isNew = SourceRegistry.config(config.id) == null
+    val schema = SourceUserSettings.schemaFor(config.kind)
+    val values = remember {
+        mutableStateMapOf<String, String>().apply { putAll(config.settings) }
+    }
+    var busy by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var statusIsGood by remember { mutableStateOf(false) }
+    val connected = stringResource(R.string.connected)
+
+    /**
+     * The config as it would be stored: declared keys only, blanks dropped —
+     * an emptied field means "not configured", not "configured as empty".
+     */
+    fun candidate(): SourceConfig = config.copy(
+        settings = values.filterValues { it.isNotBlank() }
+            .filterKeys { key -> schema.any { it.key == key } },
+    )
+
+    ServerEditorAlert(
+        hazeState = hazeState,
+        title = config.displayName,
+        description = config.kind.detail,
+        fields = schema.map { setting ->
+            val options = setting.options.mapNotNull { it.stringValue }
+            EditorField(
+                // A switch field with nothing stored reads as its declared
+                // default; a stored value appears only once it is moved.
+                value = if (setting.isSwitch) {
+                    values[setting.key] ?: setting.defaultValue ?: "on"
+                } else {
+                    values[setting.key].orEmpty()
+                },
+                onChange = { values[setting.key] = it; status = null },
+                // A select states its choices in the placeholder, the
+                // addon editor's way: the value is one of them, typed.
+                placeholder = if (setting.isSelect && options.isNotEmpty()) {
+                    "${setting.displayLabel} (${options.joinToString(" / ")})"
+                } else {
+                    setting.displayLabel
+                },
+                isPassword = setting.isSecret,
+                isSwitch = setting.isSwitch,
+            )
+        },
+        status = status,
+        statusIsGood = statusIsGood,
+        testing = busy,
+        canSubmit = true,
+        onTest = {
+            busy = true
+            status = null
+            scope.launch {
+                val health = withContext(Dispatchers.IO) {
+                    runCatching { SourceRegistry.probeCandidate(candidate()) }
+                        .getOrElse { SourceHealth.Unreachable(it.message ?: "Failed") }
+                }
+                statusIsGood = health.isOk
+                status = when (health) {
+                    is SourceHealth.Ok -> connected
+                    is SourceHealth.Rejected -> health.reason
+                    is SourceHealth.Unreachable -> health.reason
+                }
+                busy = false
+            }
+        },
+        onSave = {
+            if (isNew) SourceRegistry.add(candidate()) else SourceRegistry.update(candidate())
+            onSaved()
+        },
         onDismiss = onDismiss,
     )
 }
