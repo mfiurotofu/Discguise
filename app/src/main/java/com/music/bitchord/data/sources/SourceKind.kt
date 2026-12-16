@@ -175,6 +175,24 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /**
+     * Jamendo's Creative Commons catalogue, over its official API. The
+     * API refuses every call without a registered client_id and none
+     * is bundled with the app, so the one thing this kind asks for is
+     * the listener's own, as a user setting (see [SourceUserSettings]).
+     *
+     * Ported from the MusicBeatSP fork for Discguise.
+     */
+    JAMENDO(
+        label = "Jamendo",
+        detail = "Search Jamendo's Creative Commons catalogue through its official API. " +
+            "Requires your own Jamendo client_id; none is bundled.",
+        labels = listOf("Creative Commons", "API key required"),
+        needsServer = false,
+        canServeLossless = false,
+        rank = 2,
+    ),
+
     JIOSAAVN(
         label = "JioSaavn",
         detail = "Optional JioSaavn streams up to 320kbps AAC/MP4. Catalogue matching can select the wrong song.",
