@@ -2744,4 +2744,11 @@
     <string name="lyrics_own_change">사용 중 · 탭하여 파일 변경</string>
     <string name="lyrics_own_remove">내 가사 삭제</string>
     <string name="lyrics_own_unreadable">이 파일에서 가사를 읽을 수 없습니다</string>
+    <string name="addons_feature">Addon servers</string>
+    <string name="addons_feature_on">Addon servers take part in search, playback and downloads</string>
+    <string name="addons_feature_off">Off: addon servers take no part in search, playback or downloads. Their settings are kept.</string>
+    <string name="dj_feature">DJ feature</string>
+    <string name="dj_feature_on">The DJ button, menu and screen are available</string>
+    <string name="dj_feature_off">Off: no DJ button, menu or screen anywhere</string>
+    <string name="setup_skip">Skip for now</string>
 </resources>
