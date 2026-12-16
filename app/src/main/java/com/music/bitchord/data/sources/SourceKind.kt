@@ -155,6 +155,26 @@ enum class SourceKind(
         askedAtHigh = true,
     ),
 
+    /**
+     * The Internet Archive's audio collections, the Live Music Archive
+     * among them. Keyless and read-only: a search names items, each
+     * item's own metadata names the files it publishes, and a file
+     * plays from the item's own download URL. Nothing is configured —
+     * the one choice it offers, which pressing of a song is the plain
+     * one, is a user setting (see [SourceUserSettings]).
+     *
+     * Ported from the MusicBeatSP fork for Discguise.
+     */
+    INTERNET_ARCHIVE(
+        label = "Internet Archive",
+        detail = "Search the Internet Archive's audio collections, including the Live Music Archive, " +
+            "and play the files each item publishes.",
+        labels = listOf("Archive", "Live recordings"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 2,
+    ),
+
     JIOSAAVN(
         label = "JioSaavn",
         detail = "Optional JioSaavn streams up to 320kbps AAC/MP4. Catalogue matching can select the wrong song.",

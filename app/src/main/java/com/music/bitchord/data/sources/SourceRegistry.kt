@@ -80,6 +80,16 @@ data class SourceConfig(
      * the manifest is next read.
      */
     val bitchordAuth: Boolean? = null,
+    /**
+     * Values for the user settings this kind declares — see
+     * [SourceUserSettings]. An empty map until the listener sets one;
+     * a source reads its declared default for a key it does not find,
+     * so a config stored before a setting existed behaves as that
+     * setting's default rather than as a missing answer. Public values
+     * only: a secret does not belong in a map that travels with the
+     * config — see [SourceUserSettings].
+     */
+    val settings: Map<String, String> = emptyMap(),
 ) {
     /** The entry of [qualityOptions] in force: the pick while the addon still lists it, else its first. */
     val activeQuality: AddonQualityOption?
@@ -622,6 +632,7 @@ object SourceRegistry {
         SourceKind.MODULE -> ModuleSource(config)
         SourceKind.MONOCHROME -> MonochromeSource(config)
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
+        SourceKind.INTERNET_ARCHIVE -> InternetArchiveSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
 
@@ -667,7 +678,12 @@ object SourceRegistry {
             .toString()
 
     private fun builtInKinds(monochromeAvailable: Boolean): List<SourceKind> =
-        listOfNotNull(SourceKind.MONOCHROME.takeIf { monochromeAvailable }, SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
+        listOfNotNull(
+            SourceKind.MONOCHROME.takeIf { monochromeAvailable },
+            SourceKind.JIOSAAVN,
+            SourceKind.INTERNET_ARCHIVE,
+            SourceKind.YOUTUBE,
+        )
 
     private const val KEY_SOURCES = "sources"
     /** One-shot migration: existing users must explicitly opt in again. */
