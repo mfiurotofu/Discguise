@@ -1713,7 +1713,14 @@ private fun BitChordApp(
     // The feature switch, watched so turning it off mid-session folds the
     // session away: stop() hands the player back and its songs play on.
     val djEnabledSetting by AppSettings.djEnabled.collectAsStateWithLifecycle()
-    LaunchedEffect(djEnabledSetting) { if (!djEnabledSetting) DjSession.stop() }
+    LaunchedEffect(djEnabledSetting) {
+        if (!djEnabledSetting) {
+            DjSession.stop()
+            // The DJ's own page goes with the feature: left open it would go on offering
+            // sets that nothing can start, so it is folded away with the session.
+            if (route == AppRoute.Dj) navigator.clear()
+        }
+    }
     // A start that could not happen says so on the strip the app already answers with.
     LaunchedEffect(djStarted.problem) {
         val message = when (djStarted.problem) {
@@ -4526,9 +4533,15 @@ private fun BitChordApp(
                                 },
                                 onItemLongPress = onShelfLongPress,
                                 onRetry = viewModel::loadHome,
-                                onOpenDj = {
-                                    // The DJ opens straight into its player, on a surprise: no menu to get past.
-                                    if (DjSession.state.value.active) showNowPlaying = true else startDj()
+                                // Home carries the DJ's card only while the feature is on: off, the
+                                // callback is null and HomeScreen leaves the card out altogether.
+                                onOpenDj = if (djEnabledSetting) {
+                                    {
+                                        // The DJ opens straight into its player, on a surprise: no menu to get past.
+                                        if (DjSession.state.value.active) showNowPlaying = true else startDj()
+                                    }
+                                } else {
+                                    null
                                 },
                                 refreshing = MainViewModel.Feed.HOME in refreshing,
                                 onRefresh = { viewModel.refresh(MainViewModel.Feed.HOME) },
