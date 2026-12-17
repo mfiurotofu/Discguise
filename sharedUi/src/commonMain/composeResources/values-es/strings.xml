@@ -351,4 +351,5 @@
     <string name="queue_history">Historial</string>
     <string name="keep_playing">Seguir reproduciendo</string>
     <string name="keep_playing_from">De %1$s</string>
+    <string name="queue_tidy">Tidy</string>
 </resources>

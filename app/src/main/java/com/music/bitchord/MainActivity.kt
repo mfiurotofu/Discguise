@@ -6552,6 +6552,8 @@ private fun BitChordApp(
                         // Audio Effects, opened from the player's ⋯ menu: the
                         // same window and the same frost as the song's info.
                         com.music.bitchord.ui.components.AudioEffectsHost(hazeState)
+                        // The queue tidy's window, on the same frost.
+                        com.music.bitchord.ui.components.QueueTidyHost(hazeState)
                     }
                     // The DJ's: the same glass, hung off the DJ's button.
                     val djFeatureOnMenu by AppSettings.djEnabled.collectAsStateWithLifecycle()

@@ -345,4 +345,5 @@
     <string name="queue_history">इतिहास</string>
     <string name="keep_playing">चलाना जारी रखें</string>
     <string name="keep_playing_from">%1$s से</string>
+    <string name="queue_tidy">Tidy</string>
 </resources>
