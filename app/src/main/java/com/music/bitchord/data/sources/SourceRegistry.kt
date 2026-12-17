@@ -443,6 +443,7 @@ object SourceRegistry {
         SourceKind.ADDON,
         SourceKind.INTERNET_ARCHIVE,
         SourceKind.BANDCAMP,
+        SourceKind.SOUNDCLOUD,
     )
 
     /**
@@ -749,6 +750,7 @@ object SourceRegistry {
         SourceKind.INTERNET_ARCHIVE -> InternetArchiveSource(config)
         SourceKind.JAMENDO -> JamendoSource(config)
         SourceKind.BANDCAMP -> BandcampSource(config, appContext)
+        SourceKind.SOUNDCLOUD -> SoundCloudSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
 
@@ -800,6 +802,7 @@ object SourceRegistry {
             SourceKind.INTERNET_ARCHIVE,
             SourceKind.JAMENDO,
             SourceKind.BANDCAMP,
+            SourceKind.SOUNDCLOUD,
             SourceKind.YOUTUBE,
         )
 
