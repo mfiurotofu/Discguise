@@ -4709,23 +4709,7 @@ private fun BitChordApp(
                                 // The settings page's own two-state selector, so the
                                 // app has one look for "pick one of these".
                                 sourceSwitcher = {
-                                    // The fixed three, then every enabled source
-                                    // on its own: the list is built from the
-                                    // registry as it stands, so a source that is
-                                    // switched off leaves the scopes with it.
-                                    val sourceConfigs by SourceRegistry.configs.collectAsStateWithLifecycle()
-                                    val youtubeLabel = stringResource(R.string.search_source_youtube)
-                                    val libraryLabel = stringResource(R.string.library)
-                                    val addonsLabel = stringResource(R.string.search_source_addons)
-                                    val sourceScopes = remember(sourceConfigs, youtubeLabel, libraryLabel, addonsLabel) {
-                                        listOf(
-                                            youtubeLabel to SearchSource.Youtube,
-                                            libraryLabel to SearchSource.Library,
-                                            addonsLabel to SearchSource.Addons,
-                                        ) + SourceRegistry.active()
-                                            .filter { it.kind != SourceKind.YOUTUBE && it.kind != SourceKind.ADDON }
-                                            .map { it.displayName to SearchSource.Source(it.configId) }
-                                    }
+                                    val sourceScopes = searchScopeOptions()
                                     SegmentedControl(
                                         options = sourceScopes.map { it.first },
                                         selectedIndex = sourceScopes.indexOfFirst { it.second == searchSource }
@@ -8431,6 +8415,32 @@ private val OnboardingDismissEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 
 private fun tween(durationMillis: Int) =
     androidx.compose.animation.core.tween<Float>(durationMillis)
+
+/**
+ * The search window's scopes: the fixed three, then one per enabled source
+ * that can be searched. Built from the registry as it stands, so a source
+ * that is switched off — or whose kind has no catalogue to search, the
+ * configuration-only kinds — leaves the scopes with it.
+ *
+ * A function of its own because BitChordApp sits at the JVM method-size
+ * limit: this construction used to live inline in it.
+ */
+@Composable
+private fun searchScopeOptions(): List<Pair<String, SearchSource>> {
+    val sourceConfigs by SourceRegistry.configs.collectAsStateWithLifecycle()
+    val youtubeLabel = stringResource(R.string.search_source_youtube)
+    val libraryLabel = stringResource(R.string.library)
+    val addonsLabel = stringResource(R.string.search_source_addons)
+    return remember(sourceConfigs, youtubeLabel, libraryLabel, addonsLabel) {
+        listOf(
+            youtubeLabel to SearchSource.Youtube,
+            libraryLabel to SearchSource.Library,
+            addonsLabel to SearchSource.Addons,
+        ) + SourceRegistry.active()
+            .filter { it.kind.searchable && it.kind != SourceKind.YOUTUBE && it.kind != SourceKind.ADDON }
+            .map { it.displayName to SearchSource.Source(it.configId) }
+    }
+}
 
 @Composable
 private fun LibrarySort.localizedLabel(): String = when (this) {

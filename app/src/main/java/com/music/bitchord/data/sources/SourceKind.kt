@@ -63,6 +63,16 @@ enum class SourceKind(
      * (see [SourceResolver.fitsHighRung]) instead of being left out wholesale.
      */
     val askedAtHigh: Boolean = false,
+    /**
+     * Whether this kind has a catalogue of its own that a search can ask.
+     *
+     * Most kinds do. A kind that exists to carry a feature's configuration
+     * rather than a catalogue — [METADATA] fills in facts about other
+     * sources' tracks, [NOW_PLAYING_POST] posts them — answers every search
+     * with nothing, so the search window does not offer it as a scope: a
+     * scope that can never return a row is a dead end wearing a label.
+     */
+    val searchable: Boolean = true,
 ) {
     /**
      * An addon server the user pointed at themselves.
@@ -324,6 +334,7 @@ enum class SourceKind(
         labels = listOf("Enrichment"),
         needsServer = false,
         canServeLossless = false,
+        searchable = false,
         rank = 2,
     ),
 
@@ -336,6 +347,7 @@ enum class SourceKind(
         labels = listOf("Posting"),
         needsServer = false,
         canServeLossless = false,
+        searchable = false,
         rank = 2,
     ),
 
