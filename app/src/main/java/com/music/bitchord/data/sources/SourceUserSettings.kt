@@ -54,6 +54,17 @@ object SourceUserSettings {
                 ),
                 default = JsonPrimitive("lossless"),
             ),
+            // The listener's Archive screen name, for the favourites
+            // group: the Archive publishes a listener's favourites as
+            // the public collection `fav-<screen name>`, so the name —
+            // a public string, not a credential — is all the group
+            // needs. Unset, the source offers no group. See
+            // InternetArchiveSource.libraryGroups.
+            AddonSetting(
+                key = "screen_name",
+                label = "Archive screen name",
+                type = "text",
+            ),
         ),
         // Jamendo's API refuses every call without a registered
         // client_id, and none is bundled with the app: the id is the

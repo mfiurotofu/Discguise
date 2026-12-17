@@ -95,6 +95,33 @@ sealed interface SourceHealth {
 }
 
 /**
+ * One named collection inside a source's own library: a playlist the
+ * listener made there, the favourites list the service keeps for them, or
+ * something of that shape.
+ *
+ * A group is a *view*, not a shelf: the library screen lists groups beside
+ * the local playlists, but their tracks are fetched only when one is opened
+ * ([MusicSource.libraryGroupTracks]) and never join the flat library the
+ * Songs / Albums / Artists views are built from. Membership is the service's
+ * own, in the service's own order — the same recording may legitimately
+ * appear in several groups, so no recording dedup is applied across them.
+ *
+ * Brought over from the MusicBeatSP fork for Discguise, with the contract
+ * it recorded there.
+ */
+data class LibraryGroup(
+    /** The source's own id for the group, as understood by [MusicSource.libraryGroupTracks]. */
+    val id: String,
+    val title: String,
+    /** Owner name or a source-side note, when the source states one. */
+    val subtitle: String? = null,
+    val artworkUrl: String? = null,
+    val kind: Kind = Kind.PLAYLIST,
+) {
+    enum class Kind { PLAYLIST, FAVORITES, COLLECTION }
+}
+
+/**
  * One place tracks can come from.
  *
  * Deliberately small: a source is asked to search its own catalogue and to turn
@@ -182,6 +209,22 @@ interface MusicSource {
      * before.
      */
     suspend fun albumDetails(albumId: String): AlbumDetailsData? = null
+
+    /**
+     * Named collections in this source's own library — see [LibraryGroup].
+     * Metadata only: this is asked when the library screen is composed, so
+     * it must stay cheap (a listing call or two, never a per-group track
+     * fetch). Sources without collections keep the default empty result.
+     */
+    suspend fun libraryGroups(): List<LibraryGroup> = emptyList()
+
+    /**
+     * Tracks inside one group from [libraryGroups], in the source's own
+     * order. Called lazily, only when the listener opens the group. A group
+     * whose tracks the service will not hand out (a rate limit, say) answers
+     * empty rather than throwing the failure at the screen.
+     */
+    suspend fun libraryGroupTracks(groupId: String): List<Song> = emptyList()
 
     /**
      * @param trackId this source's own id for the track, as issued by [search].
