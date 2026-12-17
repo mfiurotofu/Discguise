@@ -782,6 +782,7 @@ object SourceRegistry {
         SourceKind.JAMENDO -> JamendoSource(config)
         SourceKind.BANDCAMP -> BandcampSource(config, appContext)
         SourceKind.SOUNDCLOUD -> SoundCloudSource(config)
+        SourceKind.JELLYFIN -> JellyfinMusicSource(config, appContext)
         SourceKind.METADATA -> MetadataSource(config, appContext)
         SourceKind.NOW_PLAYING_POST -> NowPlayingPostSource(config, appContext)
         SourceKind.YOUTUBE -> YouTubeSource(config)
@@ -828,6 +829,41 @@ object SourceRegistry {
             .build()
             .toString()
 
+    /**
+     * The artwork address for one of a server source's images.
+     *
+     * An indirection, not the image's own URL: the image sits behind
+     * the server's authentication, and the credential that unlocks it
+     * must not be written into a track's stored artwork address. The
+     * address names only the owning config and the image;
+     * [RemoteServerArtworkFetcher] resolves it at load time through
+     * [loadRemoteServerArtwork].
+     */
+    fun remoteServerArtworkUri(configId: String, imageId: String): String =
+        Uri.Builder()
+            .scheme("bitchord")
+            .authority("server-art")
+            .appendQueryParameter("s", configId)
+            .appendQueryParameter("i", imageId)
+            .build()
+            .toString()
+
+    /** The bytes behind a [remoteServerArtworkUri], fetched through the owning source. */
+    suspend fun loadRemoteServerArtwork(uri: Uri): ByteArray? {
+        if (uri.scheme != "bitchord" || uri.authority != "server-art") return null
+        val configId = uri.getQueryParameter("s") ?: return null
+        val imageId = uri.getQueryParameter("i") ?: return null
+        val source = instance(configId) as? RemoteServerArtworkProvider ?: return null
+        return try {
+            source.artwork(imageId)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            TrackLog.w(TAG, "Could not load server artwork (${error.javaClass.simpleName})")
+            null
+        }
+    }
+
     private fun builtInKinds(monochromeAvailable: Boolean): List<SourceKind> =
         listOfNotNull(
             SourceKind.MONOCHROME.takeIf { monochromeAvailable },
@@ -836,6 +872,7 @@ object SourceRegistry {
             SourceKind.JAMENDO,
             SourceKind.BANDCAMP,
             SourceKind.SOUNDCLOUD,
+            SourceKind.JELLYFIN,
             SourceKind.METADATA,
             SourceKind.NOW_PLAYING_POST,
             SourceKind.YOUTUBE,

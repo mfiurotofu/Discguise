@@ -963,6 +963,7 @@ private fun SourceRow(
                 SourceKind.JAMENDO -> SfIcons.GraphicEq
                 SourceKind.BANDCAMP -> SfIcons.GraphicEq
                 SourceKind.SOUNDCLOUD -> SfIcons.GraphicEq
+                SourceKind.JELLYFIN -> SfIcons.GraphicEq
                 SourceKind.METADATA -> SfIcons.GraphicEq
                 SourceKind.NOW_PLAYING_POST -> SfIcons.GraphicEq
                 SourceKind.YOUTUBE -> SfIcons.PlayCircle
@@ -1194,6 +1195,7 @@ private fun SourceKind.localizedLabelRes(): Int = when (this) {
     SourceKind.JAMENDO -> R.string.source_jamendo
     SourceKind.BANDCAMP -> R.string.source_bandcamp
     SourceKind.SOUNDCLOUD -> R.string.source_soundcloud
+    SourceKind.JELLYFIN -> R.string.source_jellyfin
     SourceKind.METADATA -> R.string.source_metadata
     SourceKind.NOW_PLAYING_POST -> R.string.source_now_playing
     SourceKind.YOUTUBE -> R.string.source_youtube_music

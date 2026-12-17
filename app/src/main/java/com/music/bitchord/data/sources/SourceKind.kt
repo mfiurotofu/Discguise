@@ -236,6 +236,26 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /**
+     * A Jellyfin server the listener runs or holds an account on. The
+     * address and user name are user settings (see
+     * [SourceUserSettings]) rather than this kind's server URL — which
+     * is why [needsServer] stays false: an unconfigured instance is
+     * inert, not incomplete. The password is a secret and lives in
+     * the secrets store, bound to the address it was saved for (see
+     * [RemoteServerCredentialsStore]).
+     *
+     * Ported from the MusicBeatSP fork for Discguise.
+     */
+    JELLYFIN(
+        label = "Jellyfin",
+        detail = "Search and play music from a Jellyfin server you configure.",
+        labels = listOf("Server library", "Direct play"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 2,
+    ),
+
     METADATA(
         label = "Metadata",
         detail = "Fills in the facts other sources leave blank \u2014 durations, years, " +
