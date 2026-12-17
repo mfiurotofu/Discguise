@@ -1,5 +1,7 @@
 package com.music.bitchord.data.sources
 
+import android.content.Context
+
 import com.music.bitchord.data.sources.addon.AddonSetting
 import com.music.bitchord.data.sources.addon.AddonSettingOption
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,12 +22,14 @@ import kotlinx.serialization.json.JsonPrimitive
  * the form draws — and the sources screen's editor renders one field
  * per entry from it, the same form an addon's manifest settings get.
  *
- * Only public values belong in this table at this stage. Anything
- * secret — a token, a cookie, a key — is not a [SourceConfig.settings]
- * entry: the config travels with exports and equality checks, and the
- * Discguise review (musicbeatsp-fork Issue #2) puts secrets in a
- * dedicated secure store instead. A kind that gains one declares it
- * there, not here.
+ * A field declared with type "password" is a label in this table
+ * only: its value never enters [SourceConfig.settings]. The sources
+ * screen's editor routes password fields to the dedicated secrets
+ * store ([SourceSecrets]) — the config travels with exports and
+ * equality checks, and the Discguise review (musicbeatsp-fork
+ * Issue #2) puts secrets in that store — and a reader that needs the
+ * values asks for [effectiveSettings]: the stored map with each
+ * secret-typed key's value overlaid from the store.
  *
  * Keyed by kind *name* rather than by kind, as in the fork: the kinds
  * that need this first are added by the same change that teaches their
@@ -108,6 +112,30 @@ object SourceUserSettings {
                 type = "text",
             ),
         ),
+        // The metadata layer's keys. Declared here as password fields,
+        // which is a label and a routing instruction, not a storage
+        // place: the values live in SourceSecrets (see the note at the
+        // head of this file), and MetadataEnricher reads them through
+        // effectiveSettings. Deezer and MusicBrainz need no key at
+        // all, and TheAudioDB works on its shared free key, so every
+        // field here is optional — each one only arms its stage.
+        "METADATA" to listOf(
+            AddonSetting(
+                key = "discogs_token",
+                label = "Discogs personal access token",
+                type = "password",
+            ),
+            AddonSetting(
+                key = "theaudiodb_api_key",
+                label = "TheAudioDB Premium key (optional \u2014 the free key is used otherwise)",
+                type = "password",
+            ),
+            AddonSetting(
+                key = "lastfm_api_key",
+                label = "Last.fm API key",
+                type = "password",
+            ),
+        ),
     )
 
     /** The settings [kind] asks the user for, or none. */
@@ -119,4 +147,28 @@ object SourceUserSettings {
      */
     fun isEditable(kind: SourceKind): Boolean =
         kind.needsServer || schemaFor(kind).isNotEmpty()
+
+    /**
+     * The settings a reader should act on for [config]: its stored map
+     * with every secret-typed key's value taken from the secrets store
+     * ([SourceSecrets]). A secret-typed key found in the stored map is
+     * dropped, never read: the map travels with the config, and a value
+     * that matters does not travel. [context] may be null only where no
+     * store can be opened (tests); secret keys then read as unset.
+     */
+    fun effectiveSettings(context: Context?, config: SourceConfig): Map<String, String> {
+        val schema = schemaFor(config.kind)
+        if (schema.none { it.isSecret }) return config.settings
+        val out = config.settings.toMutableMap()
+        for (field in schema) {
+            if (!field.isSecret) continue
+            out.remove(field.key)
+            if (context != null) {
+                SourceSecrets.get(context, config.id, field.key)
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { out[field.key] = it }
+            }
+        }
+        return out
+    }
 }
