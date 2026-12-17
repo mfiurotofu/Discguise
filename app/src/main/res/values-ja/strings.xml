@@ -2970,4 +2970,8 @@
     <string name="radio_onsen_refresh">更新</string>
     <string name="search_music_placeholder">音楽を検索</string>
     <string name="search_clear_search">検索をクリア</string>
+    <string name="m3u_archive_export_title">プレイリストを M3U ZIP で書き出す</string>
+    <string name="m3u_archive_export_subtitle">すべてのプレイリストを M3U ファイルとして1つの ZIP に保存します。端末内に音源のない曲はスキップされます。</string>
+    <string name="m3u_archive_export_result">%1$d 件のプレイリストを含め、%2$d 曲を書き出し、%3$d 曲をスキップしました。</string>
+    <string name="m3u_archive_export_failed">M3U ZIP を作成できませんでした: %1$s</string>
 </resources>
