@@ -345,4 +345,5 @@
     <string name="queue_history">Riwayat</string>
     <string name="keep_playing">Lanjutkan pemutaran</string>
     <string name="keep_playing_from">Dari %1$s</string>
+    <string name="queue_tidy">Tidy</string>
 </resources>

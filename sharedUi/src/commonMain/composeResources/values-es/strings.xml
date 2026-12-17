@@ -356,4 +356,5 @@
     <string name="search_type_album">Álbum</string>
     <string name="search_type_playlist">Lista</string>
     <string name="search_type_other">Perfil</string>
+    <string name="queue_tidy">Tidy</string>
 </resources>

@@ -13,7 +13,9 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.download.Downloads
+import com.music.bitchord.data.model.QueueEntryIdentity
 import com.music.bitchord.playback.moveQueueEntryToUser
+import com.music.bitchord.playback.removeQueueItemsWithUndo
 
 /** The shared pages' settings and downloads, answered from the phone's own stores. */
 object AndroidAppUiHost : AppUiHost {
@@ -38,6 +40,9 @@ object AndroidAppUiHost : AppUiHost {
 
     override suspend fun moveQueueEntryToUser(index: Int, song: Song): Boolean =
         com.music.bitchord.playback.PlayerBinding.controller?.moveQueueEntryToUser(index, song) ?: false
+
+    override suspend fun removeQueueEntriesWithUndo(identities: List<QueueEntryIdentity>): Boolean =
+        com.music.bitchord.playback.PlayerBinding.controller?.removeQueueItemsWithUndo(identities) ?: false
 
     @Composable
     override fun QueueUndoNotice() {
