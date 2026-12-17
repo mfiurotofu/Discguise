@@ -256,6 +256,24 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /**
+     * A Navidrome server, or any server speaking the same
+     * OpenSubsonic API. Configured exactly as [JELLYFIN] is — address
+     * and user name as user settings, the password a secret in the
+     * secrets store — and read through the same base
+     * ([RemoteMusicServerSource]).
+     *
+     * Ported from the MusicBeatSP fork for Discguise.
+     */
+    NAVIDROME(
+        label = "Navidrome / OpenSubsonic",
+        detail = "Search and play from Navidrome and compatible OpenSubsonic servers.",
+        labels = listOf("Navidrome", "OpenSubsonic", "Direct stream"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 2,
+    ),
+
     METADATA(
         label = "Metadata",
         detail = "Fills in the facts other sources leave blank \u2014 durations, years, " +
