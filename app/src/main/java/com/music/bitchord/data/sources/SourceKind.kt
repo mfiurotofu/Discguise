@@ -274,6 +274,24 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /**
+     * Khinsider's public soundtrack pages, read as the site publishes
+     * them: search names album pages, and each track page publishes
+     * its own MP3 or FLAC link. Nothing is configured and nothing is
+     * logged into. Seeded off — it reads a third-party site's pages,
+     * so the listener turns it on, the way the fork seeded it.
+     *
+     * Ported from the MusicBeatSP fork for Discguise.
+     */
+    KHINSIDER(
+        label = "Khinsider",
+        detail = "Search public soundtrack listings and play the MP3 or FLAC links published on each track page.",
+        labels = listOf("Soundtracks", "MP3", "FLAC"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 2,
+    ),
+
     METADATA(
         label = "Metadata",
         detail = "Fills in the facts other sources leave blank \u2014 durations, years, " +
