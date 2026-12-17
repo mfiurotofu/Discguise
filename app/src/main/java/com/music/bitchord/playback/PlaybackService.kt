@@ -299,6 +299,9 @@ const val ACTION_QUEUE_MOVE_TO_USER = "com.music.bitchord.action.QUEUE_MOVE_TO_U
 const val EXTRA_QUEUE_MOVE_INDEX = "bitchord.queueMove.index"
 const val EXTRA_QUEUE_MOVE_ENTRY = "bitchord.queueMove.entry"
 const val EXTRA_QUEUE_MOVE_MEDIA = "bitchord.queueMove.media"
+const val EXTRA_QUEUE_MANY_MEDIA = "bitchord.queueMany.media"
+const val EXTRA_QUEUE_MANY_ENTRY = "bitchord.queueMany.entry"
+const val EXTRA_QUEUE_MANY_OCCURRENCE = "bitchord.queueMany.occurrence"
 
 /** A full first page for an explicitly requested station. */
 private const val INITIAL_STATION_TRACKS = 24
@@ -1066,6 +1069,7 @@ class PlaybackService : MediaLibraryService() {
     private val queueMoveToUserCommand = SessionCommand(ACTION_QUEUE_MOVE_TO_USER, Bundle.EMPTY)
     private val queueMoveMutex = Mutex()
     private val queueRemoveUndoCommand = SessionCommand(ACTION_QUEUE_REMOVE_WITH_UNDO, Bundle.EMPTY)
+    private val queueRemoveManyUndoCommand = SessionCommand(ACTION_QUEUE_REMOVE_MANY_WITH_UNDO, Bundle.EMPTY)
     private val queueClearUndoCommand = SessionCommand(ACTION_QUEUE_CLEAR_WITH_UNDO, Bundle.EMPTY)
     private val queueUndoCommand = SessionCommand(ACTION_QUEUE_UNDO, Bundle.EMPTY)
     private val partyStartCommand = SessionCommand(ACTION_PARTY_START, Bundle.EMPTY)
@@ -3408,6 +3412,72 @@ class PlaybackService : MediaLibraryService() {
             while (queueUndoEdit === edit) {
                 delay(100L)
                 // Anything else touching the queue, or the time running out, ends the offer.
+                if (!queueUndoStillValid(edit, raw)) {
+                    if (queueUndoEdit === edit) invalidateQueueUndo()
+                }
+            }
+        }
+        return true
+    }
+
+    /**
+     * Takes several queue rows out at once, each found by its entry identity
+     * (the queue tidy's removal), and records the inverse as ONE edit, so the
+     * queue's own undo brings them all back together. The playing row is never
+     * taken, and an identity no longer in the queue is skipped.
+     */
+    private suspend fun removeManyQueueWithUndo(args: Bundle): Boolean {
+        if (ListenTogether.state.value.controlsLocked) return false
+        val raw = player ?: return false
+        if (crossfade?.isTransitioning() == true || versionSwapJob?.isActive == true) return false
+        val media = args.getStringArray(EXTRA_QUEUE_MANY_MEDIA) ?: return false
+        val entries = args.getStringArray(EXTRA_QUEUE_MANY_ENTRY)
+        val occurrences = args.getIntArray(EXTRA_QUEUE_MANY_OCCURRENCE)
+        val before = (0 until raw.mediaItemCount).map(raw::getMediaItemAt)
+        val currentIndex = raw.currentMediaItemIndex
+        val indices = media.indices.mapNotNull { k ->
+            val wantEntry = entries?.getOrNull(k)
+            val wantOccurrence = occurrences?.getOrNull(k) ?: 0
+            var seen = -1
+            before.indices.firstOrNull { i ->
+                val item = before[i]
+                if (item.mediaId == media[k] && item.queueEntryId == wantEntry) {
+                    seen++
+                    seen == wantOccurrence
+                } else {
+                    false
+                }
+            }
+        }.filter { it != currentIndex }.distinct().sortedDescending()
+        if (indices.isEmpty()) return false
+        val window = boundedContextWindow?.snapshot()
+        val edits = boundedEditState
+        val position = raw.currentPosition.coerceAtLeast(0L)
+        invalidateQueueUndo()
+        indices.forEach { raw.removeMediaItem(it) }
+        val removedCount = before.size - raw.mediaItemCount
+        if (removedCount <= 0) return false
+        partySync?.onLocalIntent()
+        saveQueueSnapshotImmediately(raw)
+        boundedTopUpJob?.join()
+        delay(1L)
+        val edit = QueueUndoEdit(
+            token = java.util.UUID.randomUUID().toString(),
+            before = before,
+            currentIndex = currentIndex,
+            positionMs = position,
+            removedCurrent = false,
+            window = window,
+            edits = edits,
+            after = (0 until raw.mediaItemCount).map(raw::getMediaItemAt),
+            afterCurrent = raw.currentMediaItemIndex,
+            expiresAt = SystemClock.elapsedRealtime() + 4_500L,
+        )
+        queueUndoEdit = edit
+        QueueScreenUndo.publish(QueueUndoNotice(edit.token, getString(R.string.queue_tidy_removed, removedCount)))
+        queueUndoExpiryJob = scope.launch {
+            while (queueUndoEdit === edit) {
+                delay(100L)
                 if (!queueUndoStillValid(edit, raw)) {
                     if (queueUndoEdit === edit) invalidateQueueUndo()
                 }
@@ -10010,6 +10080,7 @@ class PlaybackService : MediaLibraryService() {
                 .add(queueDragCommand)
                 .add(queueMoveToUserCommand)
                 .add(queueRemoveUndoCommand)
+                .add(queueRemoveManyUndoCommand)
                 .add(queueClearUndoCommand)
                 .add(queueUndoCommand)
                 .add(partyStartCommand)
@@ -10045,12 +10116,15 @@ class PlaybackService : MediaLibraryService() {
                     }
                     if (customCommand.customAction == ACTION_PARTY_START) startPartyFromCar() else leavePartyFromCar()
                 }
-                ACTION_QUEUE_REMOVE_WITH_UNDO, ACTION_QUEUE_CLEAR_WITH_UNDO, ACTION_QUEUE_UNDO -> {
+                ACTION_QUEUE_REMOVE_WITH_UNDO, ACTION_QUEUE_CLEAR_WITH_UNDO, ACTION_QUEUE_UNDO,
+                ACTION_QUEUE_REMOVE_MANY_WITH_UNDO,
+                -> {
                     val editArgs = Bundle(args)
                     return scope.future {
                         queueMoveMutex.withLock {
                             val done = when (customCommand.customAction) {
                                 ACTION_QUEUE_UNDO -> undoQueueEdit(editArgs)
+                                ACTION_QUEUE_REMOVE_MANY_WITH_UNDO -> removeManyQueueWithUndo(editArgs)
                                 else -> removeQueueWithUndo(
                                     editArgs,
                                     customCommand.customAction == ACTION_QUEUE_CLEAR_WITH_UNDO,
