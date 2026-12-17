@@ -2862,4 +2862,38 @@
     <string name="fx_lock_off">This song only</string>
     <string name="fx_lock_desc">Always apply to this song</string>
     <string name="fx_chain_desc">Keep between songs</string>
+
+    <!-- Floating lyrics, ported from Griffin -->
+    <string name="floating_lyrics">Floating lyrics</string>
+    <string name="floating_lyrics_subtitle">Shows the current lyric line over other apps while a song plays. Drag to move, tap to open the app, hold to hide it until you next open the app</string>
+    <string name="floating_lyrics_needs_permission">On, but “Display over other apps” is not granted yet — tap to grant it</string>
+    <string name="floating_lyrics_locked">Lock floating lyrics</string>
+    <string name="floating_lyrics_locked_subtitle">Touches pass through to the app underneath and the bar can\'t be moved</string>
+    <string name="floating_settings">Floating lyrics: look, timing, position</string>
+    <string name="floating_lyrics_dismissed">Floating lyrics hidden. They come back after you next open Discguise</string>
+    <string name="floating_preview">Preview</string>
+    <string name="floating_preview_footer">Half light and half dark behind it, as the screens it floats over are.</string>
+    <string name="floating_preview_line">The words being sung now</string>
+    <string name="floating_preview_next">The next line</string>
+    <string name="floating_lyrics_size">Floating lyrics text size</string>
+    <string name="floating_lyrics_size_small">Small</string>
+    <string name="floating_lyrics_size_medium">Medium</string>
+    <string name="floating_lyrics_size_large">Large</string>
+    <string name="floating_lyrics_opacity">Floating lyrics background</string>
+    <string name="floating_lyrics_opacity_description">How solid the bar is. Lower shows more of the screen behind it.</string>
+    <string name="floating_next_line">Show the next line</string>
+    <string name="floating_next_line_detail">Smaller and dimmer, under the line being sung.</string>
+    <string name="floating_edge">Edge round the letters</string>
+    <string name="floating_edge_footer">With the background turned down, a shadow or an outline keeps the words readable over light screens.</string>
+    <string name="floating_edge_none">None</string>
+    <string name="floating_edge_shadow">Shadow</string>
+    <string name="floating_edge_outline">Outline</string>
+    <string name="floating_timing">Timing</string>
+    <string name="floating_offset">Floating lyrics only</string>
+    <string name="floating_offset_detail">On top of the player\'s lyrics offset (now %1$s). Plus shows the words later.</string>
+    <string name="floating_position">Position</string>
+    <string name="floating_pin">Pin in place</string>
+    <string name="floating_pin_detail">It can no longer be dragged; a tap still opens the app and a hold still hides it. Different from locking, which lets touches through.</string>
+    <string name="floating_reset_position">Move it back to the top</string>
+    <string name="floating_reset_position_done">Floating lyrics moved back to the top</string>
 </resources>
