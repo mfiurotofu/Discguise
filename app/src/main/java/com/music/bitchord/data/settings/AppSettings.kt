@@ -620,6 +620,9 @@ object AppSettings {
     /** The MilkDrop visualizer behind the player; off until enabled by the listener. */
     val milkDropVisualizerEnabled = MutableStateFlow(false)
 
+    /** Offline vocal/accompaniment WAV export for device-local tracks; off until enabled. */
+    val vocalSeparationEnabled = MutableStateFlow(false)
+
     /** The Statistics banner at the top of the Library: off until asked for. */
     val showLibraryStats = MutableStateFlow(false)
 
@@ -1330,6 +1333,7 @@ object AppSettings {
         addonsEnabled.value = prefs.getBoolean(KEY_ADDONS_ENABLED, true)
         djEnabled.value = prefs.getBoolean(KEY_DJ_ENABLED, true)
         milkDropVisualizerEnabled.value = prefs.getBoolean(KEY_MILKDROP_VISUALIZER, false)
+        vocalSeparationEnabled.value = prefs.getBoolean(KEY_VOCAL_SEPARATION_ENABLED, false)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
         recentSources.value = runCatching {
             val array = org.json.JSONArray(prefs.getString(KEY_RECENT_SOURCES, "[]"))
@@ -2066,6 +2070,11 @@ object AppSettings {
     fun setMilkDropVisualizerEnabled(value: Boolean) {
         milkDropVisualizerEnabled.value = value
         prefs.edit().putBoolean(KEY_MILKDROP_VISUALIZER, value).apply()
+    }
+
+    fun setVocalSeparationEnabled(value: Boolean) {
+        vocalSeparationEnabled.value = value
+        prefs.edit().putBoolean(KEY_VOCAL_SEPARATION_ENABLED, value).apply()
     }
 
     fun setAccentColor(choice: com.music.bitchord.ui.components.AccentChoice) {
@@ -3012,6 +3021,7 @@ object AppSettings {
     private const val KEY_ADDONS_ENABLED = "addons_enabled"
     private const val KEY_DJ_ENABLED = "dj_enabled"
     private const val KEY_MILKDROP_VISUALIZER = "milkdrop_visualizer_enabled"
+    private const val KEY_VOCAL_SEPARATION_ENABLED = "vocal_separation_enabled"
     private const val KEY_SHOW_LIBRARY_STATS = "show_library_stats"
     private const val KEY_RECENT_SOURCES = "recent_sources"
     /** Kept well past the dozen Recents shows, so "My playlists" can be ordered by when each was last played. */

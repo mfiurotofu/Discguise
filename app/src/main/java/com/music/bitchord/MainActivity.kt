@@ -82,6 +82,8 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import kotlinx.coroutines.Job
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -118,6 +120,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Surface
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import com.music.bitchord.ui.components.alertGlass
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -268,6 +271,7 @@ import com.music.bitchord.data.sources.TrackMatcher
 import com.music.bitchord.ui.screens.SpotifyCanvasAuthScreen
 import com.music.bitchord.data.spotify.SPOTIFY_PAGE_PREFIX
 import com.music.bitchord.playback.AudioCache
+import com.music.bitchord.playback.smart.VocalSeparationProcessor
 import com.music.bitchord.playback.LinkRequest
 import com.music.bitchord.playback.MusicLink
 import com.music.bitchord.playback.OriginalVersion
@@ -1026,6 +1030,9 @@ private fun BitChordApp(
     var showSpotifyLogin by remember { mutableStateOf(false) }
     var discordDialog by remember { mutableStateOf<DiscordDialog?>(null) }
     var songActions by remember { mutableStateOf<Song?>(null) }
+    var vocalSeparationProgress by remember { mutableFloatStateOf(0f) }
+    var vocalSeparationRunning by remember { mutableStateOf(false) }
+    var vocalSeparationJob by remember { mutableStateOf<Job?>(null) }
     // The app's multi-selection of songs, and the menu its bar's ⋮ opens: a song's menu, for all of them.
     val songSelection = AppSongSelection
     var selectionMenuOpen by remember { mutableStateOf(false) }
@@ -6133,6 +6140,40 @@ private fun BitChordApp(
                 } else {
                     null
                 },
+                onSeparateStems = if (
+                    AppSettings.vocalSeparationEnabled.value &&
+                    runCatching {
+                        song.localUri?.let { Uri.parse(it).scheme in setOf("content", "file") } == true
+                    }.getOrDefault(false)
+                ) {
+                    {
+                        songActions = null
+                        vocalSeparationProgress = 0f
+                        vocalSeparationRunning = true
+                        vocalSeparationJob?.cancel()
+                        vocalSeparationJob = scope.launch {
+                            try {
+                                VocalSeparationProcessor.separate(
+                                    context = context,
+                                    sourceUri = Uri.parse(song.localUri.orEmpty()),
+                                    title = song.title,
+                                ) { progress -> vocalSeparationProgress = progress }
+                                Toast.makeText(context, R.string.vocal_separation_saved, Toast.LENGTH_LONG).show()
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (failure: Exception) {
+                                val message = failure.localizedMessage
+                                    ?: context.getString(R.string.vocal_separation_failed)
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            } finally {
+                                vocalSeparationRunning = false
+                                vocalSeparationJob = null
+                            }
+                        }
+                    }
+                } else {
+                    null
+                },
                 onCopyLog = if (fromPlayer) {
                     {
                         songActions = null
@@ -6177,6 +6218,27 @@ private fun BitChordApp(
                 },
             )
         }
+        if (vocalSeparationRunning) {
+            AlertDialog(
+                onDismissRequest = { vocalSeparationJob?.cancel() },
+                title = { Text(stringResource(R.string.vocal_separation)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(R.string.vocal_separation_progress, (vocalSeparationProgress * 100).roundToInt()))
+                        LinearProgressIndicator(
+                            progress = { vocalSeparationProgress.coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { vocalSeparationJob?.cancel() }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                },
+            )
+        }
+
         // ---- Now Playing ----
         if (playerRaised) {
             val keepScreenOn by AppSettings.keepScreenOn.collectAsStateWithLifecycle()
