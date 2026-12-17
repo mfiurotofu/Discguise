@@ -234,6 +234,7 @@ import com.music.bitchord.ui.screens.SettingsChoicePage
 import com.music.bitchord.ui.components.SpotifyImportAlert
 import com.music.bitchord.ui.components.SpotifyMatchSheet
 import com.music.bitchord.ui.screens.WearOsScreen
+import com.music.bitchord.ui.screens.WorldRadioScreen
 import com.music.bitchord.ui.components.clearQueueWithUndo
 import com.music.bitchord.ui.components.removeQueueRowWithUndo
 import com.music.bitchord.ui.screens.DriveBackupAlertsHost
@@ -4011,6 +4012,14 @@ private fun BitChordApp(
                             )
                         } else if (pageRoute == AppRoute.WearOs) {
                             WearOsScreen(contentPadding = listPadding)
+                        } else if (pageRoute == AppRoute.WorldRadio) {
+                            WorldRadioScreen(
+                                controller = controller,
+                                currentSong = player.song,
+                                isPlaying = player.isPlaying,
+                                contentPadding = listPadding,
+                                networkUnavailable = offlineNow,
+                            )
                         } else if (pageRoute.isDriveRoute()) {
                             DriveBackupPages(pageRoute, navigator, listPadding)
                         } else if (pageRoute == AppRoute.ListenTogether && offlineNow) {
@@ -4111,6 +4120,7 @@ private fun BitChordApp(
                                 onSources = { navigator.push(AppRoute.Sources) },
                                 onListenTogether = { navigator.push(AppRoute.ListenTogether) },
                                 onWearOs = { navigator.push(AppRoute.WearOs) },
+                                onWorldRadio = { navigator.push(AppRoute.WorldRadio) },
                                 onDriveBackup = { navigator.push(AppRoute.DriveBackup) },
                                 onSpotifyCanvasAuth = { showSpotifyCanvasAuth = true },
                                 onAppLanguage = { showAppLanguage = true },
@@ -5097,6 +5107,7 @@ private fun BitChordApp(
                         AppRoute.Sources -> stringResource(R.string.sources)
                         AppRoute.ListenTogether -> stringResource(R.string.listen_together)
                         AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
+                        AppRoute.WorldRadio -> stringResource(R.string.radio_service_world_radio)
                         AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
                         AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
                         AppRoute.Equalizer -> stringResource(R.string.equalizer)

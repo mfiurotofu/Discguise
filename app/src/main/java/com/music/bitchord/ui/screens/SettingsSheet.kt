@@ -44,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Inventory2
@@ -283,6 +284,7 @@ fun SettingsScreen(
     onSources: () -> Unit,
     onListenTogether: () -> Unit,
     onWearOs: () -> Unit,
+    onWorldRadio: () -> Unit,
     onSpotifyCanvasAuth: () -> Unit,
     onAppLanguage: () -> Unit,
     onAccentColor: () -> Unit,
@@ -2419,6 +2421,22 @@ fun SettingsScreen(
         ) {
             row(stringResource(R.string.wear_os_section), "watch", "wear os", "galaxy watch", "pixel watch", "install") {
                 WearOsSettingsRow(onClick = onWearOs)
+            }
+        }
+
+        if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.radio_service_world_radio),
+            dividerStart = ROW_INSET,
+        ) {
+            val worldRadioTitle = stringResource(R.string.radio_service_world_radio)
+            row(worldRadioTitle, "radio", "internet radio", "world", "globe") {
+                SettingsRow(
+                    icon = Icons.Rounded.Radio,
+                    title = worldRadioTitle,
+                    subtitle = stringResource(R.string.world_radio_choose_city),
+                    onClick = onWorldRadio,
+                )
             }
         }
 

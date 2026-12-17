@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
@@ -592,6 +593,10 @@ fun MediaItem.toSong() = Song(
     queueTier = this.queueTier,
     queueEntryId = this.queueEntryId,
     radioName = mediaMetadata.extras?.getString(EXTRA_RADIO_NAME),
+    isLiveRadio = mediaMetadata.extras?.getBoolean(EXTRA_LIVE_RADIO) == true,
+    radioStreamUrl = mediaMetadata.extras?.getString(EXTRA_RADIO_STREAM_URL),
+    radioStreamIsHls = mediaMetadata.extras?.getBoolean(EXTRA_RADIO_STREAM_IS_HLS) ?: true,
+    radioStreamMimeType = mediaMetadata.extras?.getString(EXTRA_RADIO_STREAM_MIME_TYPE),
     playbackSource = mediaMetadata.extras?.getString(EXTRA_PLAYBACK_SOURCE),
     playbackSourceType = mediaMetadata.extras?.getString(EXTRA_PLAYBACK_SOURCE_TYPE)
         ?.let { runCatching { PlaybackSourceType.valueOf(it) }.getOrNull() },
@@ -667,6 +672,12 @@ private const val EXTRA_FROM_AUTOPLAY = "bitchord.fromAutoplay"
 
 /** @see Song.radioName */
 private const val EXTRA_RADIO_NAME = "bitchord.radioName"
+
+/** @see Song.isLiveRadio */
+private const val EXTRA_LIVE_RADIO = "bitchord.liveRadio"
+private const val EXTRA_RADIO_STREAM_URL = "bitchord.radioStreamUrl"
+private const val EXTRA_RADIO_STREAM_IS_HLS = "bitchord.radioStreamIsHls"
+private const val EXTRA_RADIO_STREAM_MIME_TYPE = "bitchord.radioStreamMimeType"
 
 /** @see Song.playbackSource */
 private const val EXTRA_PLAYBACK_SOURCE = "bitchord.playbackSource"
@@ -842,7 +853,7 @@ fun Song.toMediaItem(): MediaItem {
         // them at random when there are several. See [dev.auden.library.links.LocalLinks].
         ?: dev.auden.library.links.LocalLinks.pickUri(this)
         ?: Downloads.verifiedSavedUri(videoId)
-    val uriString = offlineUri ?: when {
+    val uriString = radioStreamUrl ?: offlineUri ?: when {
         videoId.startsWith("content://") || videoId.startsWith("file://") -> videoId
         // Title, artist and runtime ride along in the URI because they are what
         // a cross-source match is made on, and the resolver runs on ExoPlayer's
@@ -876,6 +887,13 @@ fun Song.toMediaItem(): MediaItem {
     return MediaItem.Builder()
         .setMediaId(videoId)
         .setUri(playbackUri)
+        .setMimeType(
+            if (isLiveRadio) {
+                if (radioStreamIsHls) MimeTypes.APPLICATION_M3U8 else radioStreamMimeType
+            } else {
+                null
+            },
+        )
     .setMediaMetadata(
         MediaMetadata.Builder()
             .setTitle(title)
@@ -933,6 +951,10 @@ fun Song.toMediaItem(): MediaItem {
                             EXTRA_QUEUE_ENTRY_ID to queueEntryId,
                             EXTRA_FROM_AUTOPLAY to fromAutoplay,
                             EXTRA_RADIO_NAME to radioName,
+                            EXTRA_LIVE_RADIO to isLiveRadio,
+                            EXTRA_RADIO_STREAM_URL to radioStreamUrl,
+                            EXTRA_RADIO_STREAM_IS_HLS to radioStreamIsHls,
+                            EXTRA_RADIO_STREAM_MIME_TYPE to radioStreamMimeType,
                             EXTRA_PLAYBACK_SOURCE to playbackSource,
                             EXTRA_PLAYBACK_SOURCE_TYPE to playbackSourceType?.name,
                             EXTRA_PLAYBACK_SOURCE_ID to playbackSourceId,

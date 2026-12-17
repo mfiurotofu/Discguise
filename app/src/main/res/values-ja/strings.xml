@@ -2954,4 +2954,20 @@
     <string name="convolution_eq_importing">読み込み中…</string>
     <string name="convolution_eq_remove">取り除く</string>
     <string name="convolution_eq_import_failed">このファイルを読み込めませんでした。8–192 kHz、最大 16,384 フレームのモノラル／ステレオ PCM16/24/32 または float32 WAV を選んでください。</string>
+    <string name="radio_service_world_radio">インターネットラジオ</string>
+    <string name="world_radio_choose_city">地球儀で都市を選ぶか、名前で検索してください。</string>
+    <string name="world_radio_search_city">都市を検索</string>
+    <string name="world_radio_map_error">オフラインの地球儀マップを読み込めませんでした。</string>
+    <string name="world_radio_city_country">%1$s · %2$s</string>
+    <string name="world_radio_station_count">%1$d 局</string>
+    <string name="world_radio_select_city_hint">地球儀をドラッグで回し、都市をタップするとその街の局が見つかります。</string>
+    <string name="world_radio_load_error">この都市の局を読み込めませんでした。</string>
+    <string name="world_radio_no_stations">この都市で再生できる安全な局が見つかりませんでした。</string>
+    <string name="world_radio_station_artist">%1$s、%2$s · インターネットラジオ</string>
+    <string name="radio_offline_unavailable">オフラインモード中はラジオを利用できません。</string>
+    <string name="radio_play_failed">この局を開始できませんでした。接続を確認してもう一度お試しください。</string>
+    <string name="radio_now_playing">再生中</string>
+    <string name="radio_onsen_refresh">更新</string>
+    <string name="search_music_placeholder">音楽を検索</string>
+    <string name="search_clear_search">検索をクリア</string>
 </resources>
