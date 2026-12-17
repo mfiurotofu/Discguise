@@ -346,4 +346,5 @@
     <string name="queue_history">기록</string>
     <string name="keep_playing">계속 재생</string>
     <string name="keep_playing_from">%1$s에서</string>
+    <string name="queue_tidy">겹친 곡 정리</string>
 </resources>

@@ -345,4 +345,5 @@
     <string name="queue_history">履歴</string>
     <string name="keep_playing">続けて再生</string>
     <string name="keep_playing_from">%1$s から</string>
+    <string name="queue_tidy">整理</string>
 </resources>

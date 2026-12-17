@@ -15,6 +15,7 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.playback.PlaybackPosition
 import com.music.bitchord.sharedui.resources.*
 import com.music.bitchord.ui.LyricsProviderState
+import com.music.bitchord.ui.AppUi
 import com.music.bitchord.ui.haptics.rememberHaptics
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -154,6 +155,7 @@ fun QueueSidePanel(
         controlsLocked = rememberControlsLocked(),
         onJumpTo = onJumpTo,
         onRemove = onRemove,
+        onRemoveEntries = { entries -> AppUi.host.removeQueueEntriesWithUndo(entries) },
         onMove = onMove,
         onClear = onClear,
         modifier = modifier,

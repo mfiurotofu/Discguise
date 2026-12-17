@@ -3027,4 +3027,16 @@
     <string name="floating_reset_position">上の初期位置に戻す</string>
     <string name="floating_reset_position_done">フローティング歌詞を上に戻しました</string>
     <string name="queue_tidy_removed">キューから%1$d曲を外しました</string>
+    <string name="queue_tidy_title">同じ曲が重なっています</string>
+    <string name="queue_tidy_looking_rules">キューを調べています…</string>
+    <string name="queue_tidy_none_rules">アプリの規則では、重なっている曲はありません。別言語版・カバー・ライブ・リミックスは別の曲として扱います。</string>
+    <string name="queue_tidy_summary">%1$d組の曲が重なっています。チェックした方を外します。</string>
+    <string name="queue_tidy_keep">残す</string>
+    <string name="queue_tidy_remove">外す</string>
+    <string name="queue_tidy_playing">再生中</string>
+    <string name="queue_tidy_remember">同じ曲として覚える</string>
+    <string name="queue_tidy_remember_footer">これからはラジオと自動再生が、もう一方を入れなくなります。</string>
+    <string name="queue_tidy_remove_button">%1$d曲を外す</string>
+    <string name="queue_tidy_auto">ラジオの曲を自動で整理</string>
+    <string name="queue_tidy_auto_subtitle">ラジオや自動再生が曲を入れたとき、すでにキューにある曲の別の版があれば外します。</string>
 </resources>

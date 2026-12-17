@@ -409,6 +409,7 @@ fun SettingsScreen(
     val showQueueHistory by AppSettings.showQueueHistory.collectAsStateWithLifecycle()
     val swipeToPlayNext by AppSettings.swipeToPlayNext.collectAsStateWithLifecycle()
     val dontRepeatSuggestions by AppSettings.dontRepeatSuggestions.collectAsStateWithLifecycle()
+    val queueTidyAuto by AppSettings.queueTidyAuto.collectAsStateWithLifecycle()
     val preferMusicOnly by AppSettings.preferMusicOnly.collectAsStateWithLifecycle()
     val hideRecents by AppSettings.hideRecents.collectAsStateWithLifecycle()
     val hideHomeVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
@@ -1313,6 +1314,20 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setDontRepeatSuggestions(!dontRepeatSuggestions) },
+                )
+            }
+            val queueTidyAutoTitle = stringResource(R.string.queue_tidy_auto)
+            row(queueTidyAutoTitle, "radio", "tidy", "duplicates") {
+                SettingsRow(
+                    title = queueTidyAutoTitle,
+                    subtitle = stringResource(R.string.queue_tidy_auto_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = queueTidyAuto,
+                            onCheckedChange = AppSettings::setQueueTidyAuto,
+                        )
+                    },
+                    onClick = { AppSettings.setQueueTidyAuto(!queueTidyAuto) },
                 )
             }
             val showQueueHistoryTitle = stringResource(R.string.show_queue_history)
