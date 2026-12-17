@@ -2970,4 +2970,19 @@
     <string name="dlna_renderer">DLNA / UPnP Renderer</string>
     <string name="dlna_renderer_subtitle">Allow devices on your local network to control playback on this phone. Uses a foreground service and is off by default.</string>
     <string name="dlna_renderer_active_notification">Ready for playback requests on your local network</string>
+    <string name="audio_effects">Efectos de audio</string>
+    <string name="fx_speed">Velocidad</string>
+    <string name="fx_normal">Normal</string>
+    <string name="fx_pitch_shifted">Tono cambiado</string>
+    <string name="fx_reverb">Reverberación</string>
+    <string name="fx_muffle">Apagado</string>
+    <string name="fx_circle">8D</string>
+    <string name="fx_reset">Restablecer</string>
+    <string name="fx_not_on_output">La salida bit-perfect suena sin estos efectos.</string>
+    <string name="fx_always_song">Siempre para esta canción</string>
+    <string name="fx_always_song_and_next">Siempre para esta canción y las siguientes</string>
+    <string name="fx_lock_on">Mantener en las siguientes</string>
+    <string name="fx_lock_off">Solo esta canción</string>
+    <string name="fx_lock_desc">Aplicar siempre a esta canción</string>
+    <string name="fx_chain_desc">Mantener entre canciones</string>
 </resources>

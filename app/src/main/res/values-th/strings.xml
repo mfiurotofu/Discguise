@@ -2982,4 +2982,19 @@
     <string name="dlna_renderer">DLNA / UPnP Renderer</string>
     <string name="dlna_renderer_subtitle">Allow devices on your local network to control playback on this phone. Uses a foreground service and is off by default.</string>
     <string name="dlna_renderer_active_notification">Ready for playback requests on your local network</string>
+    <string name="audio_effects">เอฟเฟกต์เสียง</string>
+    <string name="fx_speed">ความเร็ว</string>
+    <string name="fx_normal">ปกติ</string>
+    <string name="fx_pitch_shifted">เปลี่ยนระดับเสียง</string>
+    <string name="fx_reverb">รีเวิร์บ</string>
+    <string name="fx_muffle">เสียงอู้อี้</string>
+    <string name="fx_circle">8D</string>
+    <string name="fx_reset">รีเซ็ต</string>
+    <string name="fx_not_on_output">เอาต์พุตแบบบิตเพอร์เฟกต์จะเล่นโดยไม่มีเอฟเฟกต์เหล่านี้</string>
+    <string name="fx_always_song">ใช้กับเพลงนี้เสมอ</string>
+    <string name="fx_always_song_and_next">ใช้กับเพลงนี้และเพลงถัดไปเสมอ</string>
+    <string name="fx_lock_on">ใช้ต่อกับเพลงถัดไป</string>
+    <string name="fx_lock_off">เฉพาะเพลงนี้</string>
+    <string name="fx_lock_desc">ใช้กับเพลงนี้ทุกครั้ง</string>
+    <string name="fx_chain_desc">คงไว้ระหว่างเพลง</string>
 </resources>
