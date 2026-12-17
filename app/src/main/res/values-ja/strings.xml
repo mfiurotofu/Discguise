@@ -2903,4 +2903,15 @@
     <string name="element_cover_animated_desc">ジャケットのループ動画</string>
     <string name="element_cover_square_desc">動画を正方形で表示</string>
     <string name="element_bg_video_desc">プレーヤー背面のループ動画</string>
+    <string name="source_now_playing" translatable="false">Now Playing</string>
+    <string name="post_now_playing">#NowPlayingを投稿</string>
+    <string name="share_now_playing">再生中の曲を共有</string>
+    <string name="now_playing_share_failed">再生中の曲の共有画像を作成できませんでした</string>
+    <string name="lyrics_unknown_title">不明な曲名</string>
+    <string name="now_playing_posted">#NowPlayingを投稿しました</string>
+    <string name="now_playing_post_failed">#NowPlayingを投稿できませんでした</string>
+    <string name="now_playing_post_not_configured">投稿するには、ソースでBlueskyかXを設定してください</string>
+    <string name="now_playing_post_outcome">%1$s：%2$s</string>
+    <string name="now_playing_post_ok_word">投稿しました</string>
+    <string name="now_playing_post_ng_word">失敗しました</string>
 </resources>

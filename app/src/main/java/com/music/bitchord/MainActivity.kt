@@ -363,6 +363,7 @@ import com.music.bitchord.ui.components.backdrop.backdrops.snapshotBackdropSourc
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.data.sources.SourceConfig
 import com.music.bitchord.data.sources.SourceKind
+import com.music.bitchord.data.posting.NowPlayingPostService
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.sources.LibraryGroup
 import com.music.bitchord.ui.components.ChoiceAlert
@@ -6133,6 +6134,21 @@ private fun BitChordApp(
                 // the same guard, so a finished download — which keeps its
                 // video id — shares its link, while a device-only file hides it.
                 onShare = share.takeIf { song.videoId.isNotBlank() },
+                // Posting announces the track actually playing, so it
+                // is offered only for a menu the player opened. The
+                // outcome sentence is the service's own — see
+                // NowPlayingPostService.postFromButton.
+                onPostNowPlaying = if (fromPlayer) {
+                    {
+                        songActions = null
+                        scope.launch {
+                            val outcome = NowPlayingPostService.postFromButton(context, song)
+                            Toast.makeText(context, outcome, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                } else {
+                    null
+                },
                 onCopyLog = if (fromPlayer) {
                     {
                         songActions = null

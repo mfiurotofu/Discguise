@@ -2842,4 +2842,15 @@
     <string name="dj_feature_on">The DJ button, menu and screen are available</string>
     <string name="dj_feature_off">Off: no DJ button, menu or screen anywhere</string>
     <string name="setup_skip">Skip for now</string>
+    <string name="source_now_playing" translatable="false">Now Playing</string>
+    <string name="post_now_playing">Post #NowPlaying</string>
+    <string name="share_now_playing">Share Now Playing</string>
+    <string name="now_playing_share_failed">Could not create the Now Playing image</string>
+    <string name="lyrics_unknown_title">Unknown title</string>
+    <string name="now_playing_posted">Posted #NowPlaying</string>
+    <string name="now_playing_post_failed">Could not post #NowPlaying</string>
+    <string name="now_playing_post_not_configured">Set up Bluesky or X under Sources to post</string>
+    <string name="now_playing_post_outcome">%1$s: %2$s</string>
+    <string name="now_playing_post_ok_word">posted</string>
+    <string name="now_playing_post_ng_word">failed</string>
 </resources>
