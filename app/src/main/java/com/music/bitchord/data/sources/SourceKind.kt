@@ -251,6 +251,18 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    NOW_PLAYING_POST(
+        label = "Now Playing",
+        detail = "Posts what you're listening to with its poster card: to Bluesky " +
+            "automatically once a track has played, and to Bluesky and X together " +
+            "when you tap Post in the player's actions. Your Bluesky app password " +
+            "and X developer keys live only in the app's encrypted secrets store.",
+        labels = listOf("Posting"),
+        needsServer = false,
+        canServeLossless = false,
+        rank = 2,
+    ),
+
     JIOSAAVN(
         label = "JioSaavn",
         detail = "Optional JioSaavn streams up to 320kbps AAC/MP4. Catalogue matching can select the wrong song.",

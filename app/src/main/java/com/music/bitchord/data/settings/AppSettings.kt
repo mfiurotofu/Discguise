@@ -438,6 +438,8 @@ object AppSettings {
     /** Offline mode: the DJ works from the music on the device alone. */
     val offlineDj = MutableStateFlow(false)
 
+    /** When the last automatic #NowPlaying post was launched, epoch millis; 0 is never. */
+    val lastNowPlayingAutoPostMs = MutableStateFlow(0L)
 
     /**
      * Widens stereo output via [com.music.bitchord.playback.SpatialAudioProcessor],
@@ -1296,6 +1298,7 @@ object AppSettings {
         directSourceStream.value = prefs.getBoolean(KEY_DIRECT_SOURCE_STREAM, false)
         youtubePremiumAudio.value = prefs.getBoolean(KEY_YOUTUBE_PREMIUM_AUDIO, false)
         offlineForced.value = prefs.getBoolean(KEY_OFFLINE_FORCED, false)
+        lastNowPlayingAutoPostMs.value = prefs.getLong(KEY_LAST_NOW_PLAYING_AUTO_POST, 0L)
         // The offline mode's options start from their defaults once, whatever was chosen while they were being tried:
         // streaming off, lyrics on, offline Top Picks off, offline DJ only off.
         if (!prefs.getBoolean(KEY_OFFLINE_DEFAULTS_SET, false)) {
@@ -1739,6 +1742,11 @@ object AppSettings {
     fun setOfflineForced(value: Boolean) {
         offlineForced.value = value
         prefs.edit().putBoolean(KEY_OFFLINE_FORCED, value).apply()
+    }
+
+    fun setLastNowPlayingAutoPost(value: Long) {
+        lastNowPlayingAutoPostMs.value = value
+        prefs.edit().putLong(KEY_LAST_NOW_PLAYING_AUTO_POST, value).apply()
     }
 
     fun setYoutubePremiumAudio(value: Boolean) {
@@ -3128,6 +3136,7 @@ object AppSettings {
     private const val KEY_DIRECT_SOURCE_STREAM = "direct_source_stream"
     private const val KEY_YOUTUBE_PREMIUM_AUDIO = "youtube_premium_audio"
     private const val KEY_OFFLINE_FORCED = "offline_forced"
+    private const val KEY_LAST_NOW_PLAYING_AUTO_POST = "last_now_playing_auto_post"
     private const val KEY_OFFLINE_DEFAULTS_SET = "offline_defaults_set"
     private const val KEY_OFFLINE_STREAMING = "offline_streaming"
     private const val KEY_OFFLINE_LYRICS = "offline_lyrics"

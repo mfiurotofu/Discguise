@@ -2934,4 +2934,15 @@
     <string name="lyrics_own_change">使用中 · タップしてファイルを変更</string>
     <string name="lyrics_own_remove">自分の歌詞を削除</string>
     <string name="lyrics_own_unreadable">そのファイルから歌詞を読み取れませんでした</string>
+    <string name="source_now_playing" translatable="false">Now Playing</string>
+    <string name="post_now_playing">#NowPlayingを投稿</string>
+    <string name="share_now_playing">再生中の曲を共有</string>
+    <string name="now_playing_share_failed">再生中の曲の共有画像を作成できませんでした</string>
+    <string name="lyrics_unknown_title">不明な曲名</string>
+    <string name="now_playing_posted">#NowPlayingを投稿しました</string>
+    <string name="now_playing_post_failed">#NowPlayingを投稿できませんでした</string>
+    <string name="now_playing_post_not_configured">投稿するには、ソースでBlueskyかXを設定してください</string>
+    <string name="now_playing_post_outcome">%1$s：%2$s</string>
+    <string name="now_playing_post_ok_word">投稿しました</string>
+    <string name="now_playing_post_ng_word">失敗しました</string>
 </resources>

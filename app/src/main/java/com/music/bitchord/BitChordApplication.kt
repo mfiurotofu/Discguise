@@ -42,6 +42,8 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.SearchHistory
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.stats.ArtistFacts
+import com.music.bitchord.data.posting.NowPlayingPostService
+import com.music.bitchord.data.stats.ListeningRecorder
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.download.PlaylistSync
@@ -269,6 +271,18 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // PlaybackService because the Replay page reads it from the UI side and
         // both live in this process — one owner, one directory.
         traced("onCreate.ListeningStats") { ListeningStats.init(this) }
+        // Now Playing auto-posts stand on the recorder's played-time
+        // accumulation: the posting service states its threshold —
+        // from the posting row's settings — and hears when a post
+        // falls due, deciding the rest (the minimum interval, the
+        // post itself) for itself.
+        NowPlayingPostService.attach(this)
+        ListeningRecorder.autoPostThreshold = { lengthMs ->
+            NowPlayingPostService.autoPostThresholdMs(lengthMs)
+        }
+        ListeningRecorder.onAutoPostDue = { song ->
+            NowPlayingPostService.onAutoPostDue(this, song)
+        }
         // After AppSettings, whose switch decides whether half of it runs.
         ArtistFacts.init(this)
         dev.auden.offline.ArtistPhotoStore.init(this)
