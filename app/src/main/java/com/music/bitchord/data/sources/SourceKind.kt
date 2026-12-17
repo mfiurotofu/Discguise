@@ -215,6 +215,27 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /**
+     * SoundCloud's public catalogue over the api-v2 endpoints its own
+     * web player uses. The client_id those endpoints demand is
+     * extracted at runtime from SoundCloud's own pages — never
+     * bundled. The one thing it asks for is the listener's profile, a
+     * public identifier, as a user setting (see [SourceUserSettings]):
+     * their likes and own playlists then appear in the library.
+     *
+     * Ported from the MusicBeatSP fork for Discguise.
+     */
+    SOUNDCLOUD(
+        label = "SoundCloud",
+        detail = "Search SoundCloud's public catalogue through the endpoints its web " +
+            "player uses. Your likes and playlists appear in the library when you " +
+            "name your SoundCloud profile.",
+        labels = listOf("MP3 / HLS", "Likes"),
+        needsServer = false,
+        canServeLossless = false,
+        rank = 2,
+    ),
+
     JIOSAAVN(
         label = "JioSaavn",
         detail = "Optional JioSaavn streams up to 320kbps AAC/MP4. Catalogue matching can select the wrong song.",
