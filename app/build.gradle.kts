@@ -367,6 +367,7 @@ val newPipeExtractorStripped = tasks.register<org.gradle.api.tasks.bundling.Jar>
 
 dependencies {
     implementation(project(":shared"))
+    implementation("io.github.kyant0:taglib:1.0.6") // ReplayGain tag reading, as in the fork
     // Auden library database.
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")
