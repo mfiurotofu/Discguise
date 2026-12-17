@@ -211,6 +211,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
@@ -383,6 +384,23 @@ fun SettingsScreen(
     val downloadTemplate by AppSettings.downloadTemplate.collectAsStateWithLifecycle()
     val downloadConcurrency by AppSettings.downloadConcurrency.collectAsStateWithLifecycle()
     val lyricsExtras by AppSettings.lyricsDownloadExtras.collectAsStateWithLifecycle()
+    val floatingLyrics by AppSettings.floatingLyrics.collectAsStateWithLifecycle()
+    val floatingLyricsLocked by AppSettings.floatingLyricsLocked.collectAsStateWithLifecycle()
+    // Read again each time the sheet comes back to the front, which is how a
+    // grant made in the system's own screen shows up here.
+    val settingsLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow
+        .collectAsStateWithLifecycle()
+    val canDrawOverlays = remember(settingsLifecycle) {
+        Settings.canDrawOverlays(context)
+    }
+    val openOverlayPermission: () -> Unit = {
+        runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
     val wifiOnlyDownloads by AppSettings.wifiOnlyDownloads.collectAsStateWithLifecycle()
     val exportDownloads by AppSettings.exportDownloads.collectAsStateWithLifecycle()
     val syncDownloadedPlaylists by AppSettings.syncDownloadedPlaylists.collectAsStateWithLifecycle()
@@ -440,6 +458,7 @@ fun SettingsScreen(
     var pickingDownloadLayout by remember { mutableStateOf(false) }
     var managingDownloads by remember { mutableStateOf(false) }
     var pickingLyricsExtras by remember { mutableStateOf(false) }
+    var showFloatingLyricsSettings by remember { mutableStateOf(false) }
     // The folder the listener opened for lyrics and covers; re-read after the picker or "stop using".
     var libraryFolderRevision by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val libraryFolderPicker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -1378,6 +1397,70 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setConnectEnabled(!connectEnabled) },
                 )
+            }
+        }
+
+        if (shows(SettingsCategory.PLAYBACK)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.settings_block_lyrics),
+            dividerStart = ROW_INSET,
+        ) {
+            val floatingLyricsTitle = stringResource(R.string.floating_lyrics)
+            row(floatingLyricsTitle, "lyrics", "floating", "overlay", "over other apps") {
+                SettingsRow(
+                    icon = Icons.Rounded.Lyrics,
+                    title = floatingLyricsTitle,
+                    subtitle = stringResource(
+                        if (floatingLyrics && !canDrawOverlays) {
+                            R.string.floating_lyrics_needs_permission
+                        } else {
+                            R.string.floating_lyrics_subtitle
+                        },
+                    ),
+                    trailing = {
+                        IosSwitch(
+                            checked = floatingLyrics && canDrawOverlays,
+                            onCheckedChange = { on ->
+                                AppSettings.setFloatingLyrics(on)
+                                if (on && !canDrawOverlays) openOverlayPermission()
+                            },
+                        )
+                    },
+                    onClick = {
+                        if (floatingLyrics && !canDrawOverlays) {
+                            openOverlayPermission()
+                        } else {
+                            val on = !floatingLyrics
+                            AppSettings.setFloatingLyrics(on)
+                            if (on && !canDrawOverlays) openOverlayPermission()
+                        }
+                    },
+                )
+            }
+            if (floatingLyrics) {
+                val floatingLyricsLockedTitle = stringResource(R.string.floating_lyrics_locked)
+                row(floatingLyricsLockedTitle, "lyrics", "floating", "lock", "pass through") {
+                    SettingsRow(
+                        title = floatingLyricsLockedTitle,
+                        subtitle = stringResource(R.string.floating_lyrics_locked_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = floatingLyricsLocked,
+                                onCheckedChange = AppSettings::setFloatingLyricsLocked,
+                            )
+                        },
+                        onClick = { AppSettings.setFloatingLyricsLocked(!floatingLyricsLocked) },
+                    )
+                }
+                val floatingSettingsTitle = stringResource(R.string.floating_settings)
+                row(floatingSettingsTitle, "lyrics", "floating", "size", "opacity", "edge", "offset", "pin", "next line") {
+                    SettingsRow(
+                        title = floatingSettingsTitle,
+                        subtitleContent = { com.music.bitchord.ui.components.FloatingSettingsSubtitle() },
+                        trailing = { Chevron() },
+                        onClick = { showFloatingLyricsSettings = true },
+                    )
+                }
             }
         }
 
@@ -2637,6 +2720,30 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (showFloatingLyricsSettings) {
+        ModalBottomSheet(
+            onDismissRequest = { showFloatingLyricsSettings = false },
+            containerColor = MaterialTheme.colorScheme.background,
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(R.string.floating_lyrics),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(horizontal = 22.dp),
+                )
+                Text(
+                    stringResource(R.string.floating_settings),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp),
+                )
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
+            }
+            com.music.bitchord.ui.components.FloatingLyricsSheetContent()
         }
     }
 
