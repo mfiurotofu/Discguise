@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -175,6 +176,13 @@ fun SongActionsMenu(
      * own menu, where posting what is playing means something.
      */
     onPostNowPlaying: (() -> Unit)? = null,
+    /**
+     * Exports vocals and accompaniment WAVs for a device-local track —
+     * see [com.music.bitchord.playback.smart.VocalSeparationProcessor].
+     * Null hides the row; the caller passes one only when the feature is
+     * enabled and the song is a device file.
+     */
+    onSeparateStems: (() -> Unit)? = null,
     /**
      * Copies what the app logged while starting this track. Null everywhere
      * except the player, where "this track" means something.
@@ -416,13 +424,21 @@ fun SongActionsMenu(
         // The player's own, kept in a menu of their own: the sleep timer, the Automix summary, the lyrics' timing and
         // the log, about the track playing right now rather than the song as a thing in a library.
         if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null ||
-            onPostNowPlaying != null
+            onPostNowPlaying != null || onSeparateStems != null
         ) {
             if (startsGroup()) IosMenuSeparator()
             onPostNowPlaying?.let {
                 ActionRow(
                     icon = Icons.AutoMirrored.Rounded.Send,
                     label = stringResource(R.string.post_now_playing),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onSeparateStems?.let {
+                ActionRow(
+                    icon = Icons.Rounded.GraphicEq,
+                    label = stringResource(R.string.vocal_separation),
                     accent = palette.accent,
                     onClick = it,
                 )

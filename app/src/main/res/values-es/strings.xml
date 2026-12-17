@@ -2916,4 +2916,9 @@
     <string name="lossless_verified_toast">%1$s is verified.</string>
     <string name="milkdrop_visualizer">MilkDrop Visualizer</string>
     <string name="milkdrop_visualizer_subtitle">Show a live, audio-reactive radial visualizer behind the player controls. Off by default.</string>
+    <string name="vocal_separation">Vocal separation</string>
+    <string name="vocal_separation_subtitle">Enable offline vocal and accompaniment export for local tracks. Uses the existing Open-Unmix model and may take time and storage.</string>
+    <string name="vocal_separation_progress">Separating stems… %1$d%%</string>
+    <string name="vocal_separation_saved">Vocal and instrumental WAV files were saved.</string>
+    <string name="vocal_separation_failed">Vocal separation failed.</string>
 </resources>
