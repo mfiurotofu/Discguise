@@ -400,6 +400,17 @@ suspend fun MediaController.removeQueueItemWithUndo(index: Int, song: Song): Boo
         ),
     )
 
+/** Takes several queue rows out at once, by identity, with one Undo for the whole edit. */
+suspend fun MediaController.removeQueueItemsWithUndo(identities: List<QueueEntryIdentity>): Boolean =
+    acknowledgedQueueEdit(
+        ACTION_QUEUE_REMOVE_MANY_WITH_UNDO,
+        bundleOf(
+            EXTRA_QUEUE_MANY_MEDIA to identities.map { it.mediaId }.toTypedArray(),
+            EXTRA_QUEUE_MANY_ENTRY to identities.map { it.queueEntryId }.toTypedArray(),
+            EXTRA_QUEUE_MANY_OCCURRENCE to identities.map { it.occurrence }.toIntArray(),
+        ),
+    )
+
 suspend fun MediaController.clearUserQueueWithUndo(): Boolean =
     acknowledgedQueueEdit(ACTION_QUEUE_CLEAR_WITH_UNDO, Bundle.EMPTY)
 

@@ -3037,4 +3037,5 @@
     <string name="floating_pin_detail">It can no longer be dragged; a tap still opens the app and a hold still hides it. Different from locking, which lets touches through.</string>
     <string name="floating_reset_position">Move it back to the top</string>
     <string name="floating_reset_position_done">Floating lyrics moved back to the top</string>
+    <string name="queue_tidy_removed">Removed %1$d songs from the queue</string>
 </resources>
