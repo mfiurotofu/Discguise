@@ -2827,4 +2827,20 @@
     <string name="convolution_eq_importing">Loading…</string>
     <string name="convolution_eq_remove">Remove</string>
     <string name="convolution_eq_import_failed">Could not load this file. Choose a mono/stereo PCM16/24/32 or float32 WAV with 8–192 kHz sample rate and at most 16,384 frames.</string>
+    <string name="radio_service_world_radio">Internet Radio</string>
+    <string name="world_radio_choose_city">Choose a city on the globe or search by name.</string>
+    <string name="world_radio_search_city">Search cities</string>
+    <string name="world_radio_map_error">Could not load the offline globe map.</string>
+    <string name="world_radio_city_country">%1$s · %2$s</string>
+    <string name="world_radio_station_count">%1$d stations</string>
+    <string name="world_radio_select_city_hint">Drag the globe to rotate it, then tap a city to find its stations.</string>
+    <string name="world_radio_load_error">Could not load stations for this city.</string>
+    <string name="world_radio_no_stations">No secure, playable stations were found for this city.</string>
+    <string name="world_radio_station_artist">%1$s, %2$s · Internet Radio</string>
+    <string name="radio_offline_unavailable">Radio is unavailable while offline mode is enabled.</string>
+    <string name="radio_play_failed">Could not start this radio station. Check your connection and try again.</string>
+    <string name="radio_now_playing">Now playing</string>
+    <string name="radio_onsen_refresh">Refresh</string>
+    <string name="search_music_placeholder">Search music</string>
+    <string name="search_clear_search">Clear search</string>
 </resources>

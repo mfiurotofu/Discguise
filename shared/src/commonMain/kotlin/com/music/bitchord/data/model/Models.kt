@@ -84,6 +84,13 @@ data class Song(
      * across skips and queue edits without holding UI-only session state.
      */
     val radioName: String? = null,
+    /** A live radio station rather than a track: no duration, no stats, no loudness figure. */
+    val isLiveRadio: Boolean = false,
+    /** The station's own stream URL, played directly rather than resolved. */
+    val radioStreamUrl: String? = null,
+    /** Whether [radioStreamUrl] is an HLS playlist; direct streams are sniffed or use [radioStreamMimeType]. */
+    val radioStreamIsHls: Boolean = true,
+    val radioStreamMimeType: String? = null,
     /**
      * Explicit content or file URI for local device tracks or downloaded audio.
      */
