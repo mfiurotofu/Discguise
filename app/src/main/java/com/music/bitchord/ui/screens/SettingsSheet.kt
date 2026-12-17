@@ -330,6 +330,8 @@ fun SettingsScreen(
     val replayGainPreampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
     val replayGainPreventClipping by AppSettings.replayGainPreventClipping.collectAsStateWithLifecycle()
     val replayGainScanState by ReplayGainScanner.state.collectAsStateWithLifecycle()
+    val convolutionEqEnabled by AppSettings.convolutionEqEnabled.collectAsStateWithLifecycle()
+    val convolutionEqImpulseName by AppSettings.convolutionEqImpulseName.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
     val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
     // A property of the hardware, so it is read once rather than remembered
@@ -467,6 +469,23 @@ fun SettingsScreen(
         ActivityResultContracts.StartActivityForResult(),
     ) {
         showPerformanceConfirmation = true
+    }
+    val convolutionImpulsePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            val imported = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.music.bitchord.playback.ConvolutionImpulseFile.import(context, uri)
+                }
+            }
+            imported.onSuccess { result ->
+                AppSettings.setConvolutionEqImpulseName(result.displayName)
+            }.onFailure {
+                Toast.makeText(context, context.getString(R.string.convolution_eq_import_failed), Toast.LENGTH_LONG).show()
+            }
+        }
     }
     val localMusicFolderPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
@@ -1034,6 +1053,45 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setReplayGainEnabled(!replayGainEnabled) },
                 )
+            }
+            val convolutionTitle = stringResource(R.string.convolution_eq)
+            row(convolutionTitle, "convolution", "fir", "impulse", "eq") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = convolutionTitle,
+                    subtitle = stringResource(R.string.convolution_eq_description),
+                    trailing = {
+                        IosSwitch(
+                            checked = convolutionEqEnabled,
+                            onCheckedChange = AppSettings::setConvolutionEqEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setConvolutionEqEnabled(!convolutionEqEnabled) },
+                )
+            }
+            val impulseTitle = stringResource(R.string.convolution_eq_import)
+            row(impulseTitle, "convolution", "impulse", "wav", divided = false) {
+                SettingsRow(
+                    title = impulseTitle,
+                    subtitle = if (convolutionEqImpulseName.isBlank()) {
+                        stringResource(R.string.convolution_eq_no_impulse)
+                    } else {
+                        stringResource(R.string.convolution_eq_selected, convolutionEqImpulseName)
+                    },
+                    onClick = { convolutionImpulsePicker.launch(arrayOf("audio/*")) },
+                )
+            }
+            if (convolutionEqImpulseName.isNotBlank()) {
+                val removeImpulseTitle = stringResource(R.string.convolution_eq_remove)
+                row(removeImpulseTitle, "convolution", "impulse", "remove", divided = false) {
+                    SettingsRow(
+                        title = removeImpulseTitle,
+                        onClick = {
+                            com.music.bitchord.playback.ConvolutionImpulseFile.delete(context)
+                            AppSettings.setConvolutionEqImpulseName("")
+                        },
+                    )
+                }
             }
             if (replayGainEnabled) {
                 val albumGainTitle = stringResource(R.string.album_gain)

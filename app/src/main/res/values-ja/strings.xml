@@ -2945,4 +2945,13 @@
     <string name="replaygain_scan_cancelled">解析を中止しました</string>
     <string name="replaygain_scan_no_tracks">アクセスできる端末内の曲が見つかりませんでした。</string>
     <string name="replaygain_scan_failed">解析を開始できませんでした。端末内の音源へのアクセスを確認してください。</string>
+    <string name="convolution_eq">畳み込み EQ (FIR)</string>
+    <string name="convolution_eq_description">デコードしたモノラル／ステレオ PCM に、選んだ WAV インパルス応答を畳み込みます。既定はオフで、ビットパーフェクト時はバイパスされます。</string>
+    <string name="convolution_eq_search_subtitle">FIR 音響補正用の WAV インパルス応答を読み込みます（既定はオフ）。</string>
+    <string name="convolution_eq_no_impulse">インパルス応答が選ばれていません</string>
+    <string name="convolution_eq_selected">インパルス応答: %1$s</string>
+    <string name="convolution_eq_import">WAV を選ぶ</string>
+    <string name="convolution_eq_importing">読み込み中…</string>
+    <string name="convolution_eq_remove">取り除く</string>
+    <string name="convolution_eq_import_failed">このファイルを読み込めませんでした。8–192 kHz、最大 16,384 フレームのモノラル／ステレオ PCM16/24/32 または float32 WAV を選んでください。</string>
 </resources>
