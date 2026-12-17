@@ -29,6 +29,12 @@ interface AppUiHost {
      */
     suspend fun moveQueueEntryToUser(index: Int, song: com.music.bitchord.data.model.Song): Boolean = false
 
+    /**
+     * Takes several queue rows out at once, by entry identity, in one edit with one undo — the queue
+     * tidy's removal. False where the host can't.
+     */
+    suspend fun removeQueueEntriesWithUndo(identities: List<com.music.bitchord.data.model.QueueEntryIdentity>): Boolean = false
+
     /** The Undo notice of a queue removal, drawn over the foot of the queue; nothing where there is none. */
     @Composable
     fun QueueUndoNotice() {}

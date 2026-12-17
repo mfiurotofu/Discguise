@@ -284,6 +284,8 @@ internal fun InlineQueue(
     controlsLocked: Boolean,
     onJumpTo: (Int) -> Unit,
     onRemove: (Int) -> Unit,
+    /** Several rows out at once, by identity, in one edit with one undo — the tidy button's removal. Null where the host can't. */
+    onRemoveEntries: (suspend (List<com.music.bitchord.data.model.QueueEntryIdentity>) -> Unit)? = null,
     onMove: (Int, Int) -> Unit,
     onClear: () -> Unit,
     /** Null where the host can't move a row into Next in queue: swipes then only remove. */
@@ -651,7 +653,28 @@ internal fun InlineQueue(
                             title = stringResource(Res.string.next_in_queue),
                             modifier = Modifier.padding(top = 16.dp, bottom = 6.dp).then(queueMotion()),
                         ) {
-                            QueueClearButton(MaterialTheme.typography.labelLarge, controlsLocked, onClear)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                // The same recording queued twice, found and offered for removal; see QueueTidy.
+                                val tidy = com.music.bitchord.playback.QueueTidy.open
+                                val latestQueue by rememberUpdatedState(queue)
+                                val latestRemoveEntries by rememberUpdatedState(onRemoveEntries)
+                                if (tidy != null && latestRemoveEntries != null && queue.size - currentIndex > 2) {
+                                    Text(
+                                        text = stringResource(Res.string.queue_tidy),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = Color.White.copy(alpha = if (controlsLocked) 0.25f else 0.75f),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(percent = 50))
+                                            .clickable(enabled = !controlsLocked) {
+                                                tidy(queue, currentIndex, { latestQueue }, { entries -> latestRemoveEntries?.invoke(entries) })
+                                            }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
+                                QueueClearButton(MaterialTheme.typography.labelLarge, controlsLocked, onClear)
+                            }
                         }
                     }
                     queueSection(tracks.user, QueueSection.USER, drag, controlsLocked, onJumpTo, onRemove,
