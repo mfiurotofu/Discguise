@@ -1,6 +1,23 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.icons.SfIcons
+import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.music.bitchord.data.sources.lossless.LosslessProvider
+import com.music.bitchord.data.sources.lossless.ZarzSession
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import android.content.Intent
 import android.content.Context
 import android.content.pm.PackageManager
@@ -161,6 +178,8 @@ fun SourcesScreen(
 
     /** Last known reachability per source, filled in as the probes come back. */
     val health = remember { mutableStateMapOf<String, SourceHealth>() }
+    /** A Zarz provider whose row was switched on before its one-time verification. */
+    var pendingVerification by remember { mutableStateOf<SourceConfig?>(null) }
     val losslessOutput by LosslessOutput.state.collectAsStateWithLifecycle()
 
     // Every source that has a server to reach is probed, so an addon gets a
@@ -288,6 +307,10 @@ fun SourcesScreen(
                             ({ enabled ->
                                 if (config.kind == SourceKind.JIOSAAVN && enabled && !config.enabled) {
                                     onConfirmJioSaavn()
+                                } else if (enabled && config.kind.isZarzProvider &&
+                                    ZarzSession.sessionFor(config.kind)?.verified?.value != true
+                                ) {
+                                    pendingVerification = config
                                 } else {
                                     SourceRegistry.setEnabled(config.id, enabled)
                                 }
@@ -448,6 +471,14 @@ fun SourcesScreen(
         Spacer(Modifier.height(32.dp))
     }
 
+    pendingVerification?.let { pending ->
+        LosslessProvider.forKind(pending.kind)?.let { provider ->
+            ZarzVerificationDialog(provider) { verified ->
+                if (verified) SourceRegistry.setEnabled(pending.id, true)
+                pendingVerification = null
+            }
+        }
+    }
 }
 
 
@@ -966,6 +997,8 @@ private fun SourceRow(
                 SourceKind.JELLYFIN -> SfIcons.GraphicEq
                 SourceKind.NAVIDROME -> SfIcons.GraphicEq
                 SourceKind.KHINSIDER -> SfIcons.GraphicEq
+                SourceKind.TIDAL -> SfIcons.GraphicEq
+                SourceKind.QOBUZ -> SfIcons.GraphicEq
                 SourceKind.METADATA -> SfIcons.GraphicEq
                 SourceKind.NOW_PLAYING_POST -> SfIcons.GraphicEq
                 SourceKind.YOUTUBE -> SfIcons.PlayCircle
@@ -1200,6 +1233,8 @@ private fun SourceKind.localizedLabelRes(): Int = when (this) {
     SourceKind.JELLYFIN -> R.string.source_jellyfin
     SourceKind.NAVIDROME -> R.string.source_navidrome
     SourceKind.KHINSIDER -> R.string.source_khinsider
+    SourceKind.TIDAL -> R.string.source_tidal
+    SourceKind.QOBUZ -> R.string.source_qobuz
     SourceKind.METADATA -> R.string.source_metadata
     SourceKind.NOW_PLAYING_POST -> R.string.source_now_playing
     SourceKind.YOUTUBE -> R.string.source_youtube_music
@@ -1225,7 +1260,13 @@ private fun SourceKind.localizedLabels(): List<String> = labels.map { label ->
 /** The second line of a row: what this source is, or what is wrong with it. */
 @Composable
 private fun SourceConfig.statusLine(health: SourceHealth?): String = when {
+    kind.isZarzProvider && ZarzSession.sessionFor(kind)?.verified?.value != true ->
+        stringResource(R.string.lossless_verify_required, kind.label)
     !isComplete -> stringResource(R.string.source_setup_required)
+    kind.isZarzProvider -> listOf(
+        stringResource(R.string.connected),
+        kind.localizedLabels().take(3).joinToString(" · "),
+    ).joinToString(" · ")
     kind == SourceKind.JIOSAAVN -> stringResource(R.string.jiosaavn_mismatch_warning)
     // Downloads are a line of their own under this one — see [SourceRow].
     health is SourceHealth.Ok -> listOfNotNull(
@@ -1656,3 +1697,115 @@ private fun SourceSettingsAlert(
         onDismiss = onDismiss,
     )
 }
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun ZarzVerificationDialog(
+    provider: LosslessProvider,
+    onDone: (verified: Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var challengeUrl by remember(provider) { mutableStateOf<String?>(null) }
+    var finishing by remember(provider) { mutableStateOf(false) }
+
+    fun fail(message: String?) {
+        if (message != null) Toast.makeText(context, "${provider.kind.label}: $message", Toast.LENGTH_LONG).show()
+        onDone(false)
+    }
+
+    LaunchedEffect(provider) {
+        runCatching { provider.session.verificationUrl() }
+            .onSuccess { url -> if (url.isBlank()) onDone(true) else challengeUrl = url }
+            .onFailure { fail(it.message ?: context.getString(R.string.lossless_verify_failed)) }
+    }
+
+    fun intercept(target: String): Boolean {
+        val grant = ZarzSession.grantFrom(target)
+        if (grant != null) {
+            if (!finishing) {
+                finishing = true
+                scope.launch {
+                    runCatching { provider.session.completeGrant(grant) }
+                        .onSuccess {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.lossless_verified_toast, provider.kind.label),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                            onDone(true)
+                        }
+                        .onFailure { fail(it.message ?: context.getString(R.string.lossless_verify_failed)) }
+                }
+            }
+            return true
+        }
+        // The only top-level page the broker may open is its own HTTPS challenge.
+        // This keeps the verification WebView from becoming an arbitrary browser.
+        val parsed = target.toHttpUrlOrNull()
+        return parsed == null || !parsed.isHttps ||
+            (parsed.host != "zarz.moe" && !parsed.host.endsWith(".zarz.moe"))
+    }
+
+    Dialog(
+        onDismissRequest = { if (!finishing) onDone(false) },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.lossless_verify_title, provider.kind.label),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { if (!finishing) onDone(false) }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+                val currentUrl = challengeUrl
+                if (currentUrl == null || finishing) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { viewContext ->
+                            WebView(viewContext).apply {
+                                layoutParams = ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                )
+                                settings.javaScriptEnabled = true
+                                settings.domStorageEnabled = true
+                                settings.allowFileAccess = false
+                                settings.allowContentAccess = false
+                                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                                settings.safeBrowsingEnabled = true
+                                webViewClient = object : WebViewClient() {
+                                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                                        intercept(request.url.toString())
+
+                                    @Suppress("DEPRECATION")
+                                    override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean =
+                                        intercept(url)
+
+                                    override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                                        if (intercept(url)) view.stopLoading()
+                                    }
+                                }
+                                loadUrl(currentUrl)
+                            }
+                        },
+                        onRelease = { webView -> webView.destroy() },
+                    )
+                }
+            }
+        }
+    }
+}
+

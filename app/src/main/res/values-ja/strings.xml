@@ -2915,4 +2915,10 @@
     <string name="now_playing_post_ok_word">投稿しました</string>
     <string name="now_playing_post_ng_word">失敗しました</string>
     <string name="addon_settings_loaded">このアドオンには設定があります。必要な項目を入力して、もう一度保存してください</string>
+    <string name="source_tidal">Tidal</string>
+    <string name="source_qobuz">Qobuz</string>
+    <string name="lossless_verify_required">%1$s の認証をすると、検索とロスレス再生が有効になります。</string>
+    <string name="lossless_verify_title">%1$s の認証</string>
+    <string name="lossless_verify_failed">認証を完了できませんでした。</string>
+    <string name="lossless_verified_toast">%1$s の認証が完了しました。</string>
 </resources>
