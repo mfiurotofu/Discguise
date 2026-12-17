@@ -138,6 +138,25 @@ object SourceUserSettings {
                 type = "password",
             ),
         ),
+        // Navidrome and compatible OpenSubsonic servers take the
+        // same three fields, under the same rules as Jellyfin's.
+        "NAVIDROME" to listOf(
+            AddonSetting(
+                key = "server_url",
+                label = "Server URL (https://…)",
+                type = "text",
+            ),
+            AddonSetting(
+                key = "username",
+                label = "User name",
+                type = "text",
+            ),
+            AddonSetting(
+                key = "password",
+                label = "Password",
+                type = "password",
+            ),
+        ),
         // The metadata layer's keys. Declared here as password fields,
         // which is a label and a routing instruction, not a storage
         // place: the values live in SourceSecrets (see the note at the
