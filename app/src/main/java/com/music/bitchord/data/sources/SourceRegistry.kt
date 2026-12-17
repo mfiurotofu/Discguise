@@ -17,6 +17,7 @@ import com.music.bitchord.data.settings.permits
 import com.music.bitchord.data.sources.addon.AddonAuth
 import com.music.bitchord.data.sources.addon.AddonClient
 import com.music.bitchord.data.sources.addon.AddonException
+import com.music.bitchord.data.sources.addon.AddonSetting
 import com.music.bitchord.data.sources.addon.AddonQualityOption
 import com.music.bitchord.data.sources.addon.AddonUrlCodec
 import com.music.bitchord.data.sources.addon.DetectedFormat
@@ -741,6 +742,34 @@ object SourceRegistry {
      * correcting.
      */
     suspend fun probeCandidate(config: SourceConfig): SourceHealth = build(config).health()
+
+    /**
+     * The values one addon is asked with: its stored settings map,
+     * overlaid with the secrets store for every password-typed key its
+     * manifest declares in [declared]. Read live by
+     * [AddonClient][com.music.bitchord.data.sources.addon.AddonClient]
+     * on every request, so a value edited on the sources screen rides
+     * the next request without any cached instance being rebuilt —
+     * the config id is the identity, and this read is the only
+     * generation there is. A password-typed key found in the stored
+     * map is dropped, never read: the map travels with the config,
+     * and a value that matters does not travel.
+     */
+    internal fun addonSettingsFor(configId: String, declared: List<AddonSetting>): Map<String, String> {
+        val stored = config(configId) ?: return emptyMap()
+        val out = stored.settings.toMutableMap()
+        for (setting in declared) {
+            if (!setting.isSecret) continue
+            out.remove(setting.key)
+            val ctx = appContext
+            if (ctx != null) {
+                SourceSecrets.get(ctx, configId, setting.key)
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { out[setting.key] = it }
+            }
+        }
+        return out
+    }
 
     private fun build(config: SourceConfig): MusicSource = when (config.kind) {
         SourceKind.ADDON -> AddonSource(config)
