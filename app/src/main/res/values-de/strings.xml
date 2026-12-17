@@ -2950,4 +2950,13 @@
     <string name="replaygain_scan_cancelled">Scan cancelled</string>
     <string name="replaygain_scan_no_tracks">No accessible local tracks were found.</string>
     <string name="replaygain_scan_failed">The scan could not start. Check access to local audio files.</string>
+    <string name="convolution_eq">Convolution EQ (FIR)</string>
+    <string name="convolution_eq_description">Convolve decoded mono or stereo PCM with a selected WAV impulse response. Starts off and is bypassed in bit-perfect mode.</string>
+    <string name="convolution_eq_search_subtitle">Load a WAV impulse response for FIR acoustic correction (off by default).</string>
+    <string name="convolution_eq_no_impulse">No impulse response selected</string>
+    <string name="convolution_eq_selected">Impulse response: %1$s</string>
+    <string name="convolution_eq_import">Choose WAV</string>
+    <string name="convolution_eq_importing">Loading…</string>
+    <string name="convolution_eq_remove">Remove</string>
+    <string name="convolution_eq_import_failed">Could not load this file. Choose a mono/stereo PCM16/24/32 or float32 WAV with 8–192 kHz sample rate and at most 16,384 frames.</string>
 </resources>
