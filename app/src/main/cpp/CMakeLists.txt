@@ -150,3 +150,10 @@ if(BCHORD_BUILD_NATIVE_TESTS)
     target_compile_options(usb_stream_test PRIVATE -std=c++17 -Wall -Wextra)
     add_test(NAME usb_stream_test COMMAND usb_stream_test)
 endif()
+
+# Partitioned FIR convolution for the convolution EQ stage; its own
+# library because the processor loads it by this name.
+add_library(bitchord_convolution SHARED jni/convolution_jni.cpp)
+target_compile_options(bitchord_convolution PRIVATE -O3 -fvisibility=hidden -Wall -Wextra)
+target_link_libraries(bitchord_convolution PRIVATE ${log-lib})
+target_link_options(bitchord_convolution PRIVATE "-Wl,-z,max-page-size=16384")
