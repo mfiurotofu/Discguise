@@ -171,6 +171,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _tasteShelves = MutableStateFlow<List<HomeShelf>>(emptyList())
     private var tasteJob: Job? = null
 
+    /** Shelves of albums the configured sources file under the starter tags, for Home's tail. */
+    private val _sourceTagHomeShelves = MutableStateFlow<List<HomeShelf>>(emptyList())
+    private var sourceTagHomeJob: Job? = null
+
     /**
      * Builds [_tasteShelves]: recommendations seeded by what the listener has played here (radio and artist cards
      * asked of the catalogue as nobody), whether or not an account is connected — Home is built from the device's
@@ -185,6 +189,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _tasteShelves.value = shelves
             // Without the catalogue's feed there is nothing else to wait for: Home is what was just built.
             if (!remoteFeedEnabled && _home.value !is UiState.Success) _home.value = UiState.Success(emptyList())
+        }
+    }
+
+    /**
+     * Builds [_sourceTagHomeShelves]: for each of the starter tags, the
+     * shelves the configured sources answer with (see [sourceTagShelves]).
+     * The tags are the MusicBeatSP fork's search-front starter set —
+     * Bandcamp publishes no canonical list to read at runtime, so a
+     * staple set is named in code, and any other tag stays reachable
+     * from the album pages that name it and from Explore's genres.
+     */
+    private fun loadSourceTagHomeShelves() {
+        sourceTagHomeJob = viewModelScope.launch {
+            val shelves = coroutineScope {
+                HOME_TAG_STARTERS.map { tag -> async { sourceTagShelves(tag) } }.awaitAll().flatten()
+            }
+            if (shelves.isNotEmpty()) _sourceTagHomeShelves.value = shelves
         }
     }
 
@@ -210,11 +231,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val homeComposed: StateFlow<UiState<List<HomeShelf>>> = combine(
         combine(_home, _tasteShelves, _localHomeLoaded, _homeRecents, _listeningDepth) { feed, taste, loaded, recents, depth -> HomeInputs(feed, taste, loaded, recents, depth) },
-        _localHomeShelves,
+        combine(_localHomeShelves, _sourceTagHomeShelves) { local, tag -> local to tag },
         AppSettings.homeLocalShelves,
         AppSettings.homeLocalWeight,
         AppSettings.meteredConnection,
-    ) { inputs, local, kinds, weight, metered ->
+    ) { inputs, localPair, kinds, weight, metered ->
+        val (local, tagShelves) = localPair
         val remote = inputs.feed
         if (!inputs.loaded && remote is UiState.Loading) return@combine UiState.Loading
         val settings = dev.auden.home.HomeSettings(
@@ -234,7 +256,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             online = metered != null,
         )
         // What was played lately leads, as it was played; then the feed and the device's own shelves.
-        val all = listOfNotNull(inputs.recents) + composed
+        val all = listOfNotNull(inputs.recents) + composed + tagShelves
         when {
             all.isNotEmpty() -> UiState.Success(all)
             remote is UiState.Error -> remote
@@ -253,6 +275,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _localHomeLoaded.value = true
             // The taste shelves wait for the first look at the device's own listening.
             if (_tasteShelves.value.isEmpty() && tasteJob?.isActive != true) loadTasteShelves()
+            if (_sourceTagHomeShelves.value.isEmpty() && sourceTagHomeJob?.isActive != true) loadSourceTagHomeShelves()
         }
     }
 
@@ -2179,16 +2202,59 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Shelves of albums the configured sources file under [tag], one
+     * shelf per source that answers. The word arrives as YouTube
+     * Music's genre list or an album page displays it; each source
+     * reads it in its own catalogue's form (see
+     * [MusicSource.tagAlbums]), and a source with nothing filed under
+     * it — or one that will not answer right now — contributes no
+     * shelf: the asks run in parallel under their own budget and every
+     * failure is held inside its own source, so a dead catalogue never
+     * takes the shelves that did land down with it. Rows open through
+     * the same source album page a search row opens.
+     */
+    private suspend fun sourceTagShelves(tag: String): List<HomeShelf> =
+        coroutineScope {
+            val sources = runCatching { SourceRegistry.active() }.getOrNull().orEmpty()
+            sources.map { source ->
+                async {
+                    val albums = withTimeoutOrNull(SOURCE_TAG_TIMEOUT_MS) {
+                        runCatching { source.tagAlbums(tag) }.getOrNull()
+                    }.orEmpty()
+                    if (albums.isEmpty()) null
+                    else HomeShelf(
+                        title = "${source.displayName} · $tag",
+                        items = albums.map { album ->
+                            ShelfItem(
+                                title = album.title,
+                                subtitle = album.subtitle,
+                                thumbnailUrl = album.thumbnailUrl,
+                                videoId = null,
+                                browseId = sourceAlbumPageId(source.configId, album.browseId),
+                            )
+                        },
+                    )
+                }
+            }.awaitAll().filterNotNull()
+        }
+
     fun openMoodGenre(item: MoodGenre) {
         _selectedMoodGenre.value = item
         _moodGenreShelves.value = UiState.Loading
         viewModelScope.launch {
-            _moodGenreShelves.value = YtMusicRepository.moodGenreShelves(item.browseId, item.params).fold(
+            val ytShelves = async { YtMusicRepository.moodGenreShelves(item.browseId, item.params) }
+            val tagged = async { sourceTagShelves(item.title) }
+            val tagShelves = tagged.await()
+            _moodGenreShelves.value = ytShelves.await().fold(
                 onSuccess = { shelves ->
-                    if (shelves.isEmpty()) UiState.Error(text(R.string.nothing_to_explore))
-                    else UiState.Success(shelves)
+                    if (shelves.isEmpty() && tagShelves.isEmpty()) UiState.Error(text(R.string.nothing_to_explore))
+                    else UiState.Success(shelves + tagShelves)
                 },
-                onFailure = { UiState.Error(it.friendly()) },
+                onFailure = { error ->
+                    if (tagShelves.isNotEmpty()) UiState.Success(tagShelves)
+                    else UiState.Error(error.friendly())
+                },
             )
         }
     }
@@ -3217,6 +3283,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         /** Budget for a single-source search; a deliberate wait on one catalogue. */
         private const val SOURCE_SCOPE_SEARCH_TIMEOUT_MS = 35_000L
+
+        /** Budget for one source's tag answer on Explore and Home; a slow catalogue is left out, not waited on. */
+        private const val SOURCE_TAG_TIMEOUT_MS = 20_000L
+
+        /** The starter tags Home asks the sources about: the fork's search-front set, first five. */
+        private val HOME_TAG_STARTERS = listOf("electronic", "ambient", "jazz", "rock", "folk")
 
         /** How many on-device rows an online search mixes in ahead of YouTube's page. */
         private const val LOCAL_SEARCH_MERGE_LIMIT = 25
