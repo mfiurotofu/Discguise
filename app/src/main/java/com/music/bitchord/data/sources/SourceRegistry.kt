@@ -185,6 +185,8 @@ object SourceRegistry {
 
     fun init(context: Context) {
         appContext = context.applicationContext
+        // The metadata layer's on-disk cache lives with the registry's lifetime.
+        MetadataEnricher.init(context)
         MonochromeServer.register()
         // Same repair and degradation as AuthStore; see EncryptedPrefs.
         prefs = EncryptedPrefs.open(context, "bitchord_sources", "bitchord_sources_plain")
@@ -751,6 +753,7 @@ object SourceRegistry {
         SourceKind.JAMENDO -> JamendoSource(config)
         SourceKind.BANDCAMP -> BandcampSource(config, appContext)
         SourceKind.SOUNDCLOUD -> SoundCloudSource(config)
+        SourceKind.METADATA -> MetadataSource(config, appContext)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
 
@@ -803,6 +806,7 @@ object SourceRegistry {
             SourceKind.JAMENDO,
             SourceKind.BANDCAMP,
             SourceKind.SOUNDCLOUD,
+            SourceKind.METADATA,
             SourceKind.YOUTUBE,
         )
 

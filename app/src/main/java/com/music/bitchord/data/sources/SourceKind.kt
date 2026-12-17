@@ -236,6 +236,21 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    METADATA(
+        label = "Metadata",
+        detail = "Fills in the facts other sources leave blank \u2014 durations, years, " +
+            "labels, artist biographies \u2014 by asking public catalogues. Deezer and " +
+            "MusicBrainz need no key; TheAudioDB works unconfigured and takes a " +
+            "Premium key if you have one; Discogs and Last.fm join when you add " +
+            "their keys. Keys are kept in the encrypted secrets store, apart from " +
+            "this source's settings. Nothing is searched from here; this row is " +
+            "the layer's on/off switch and its keys.",
+        labels = listOf("Enrichment"),
+        needsServer = false,
+        canServeLossless = false,
+        rank = 2,
+    ),
+
     JIOSAAVN(
         label = "JioSaavn",
         detail = "Optional JioSaavn streams up to 320kbps AAC/MP4. Catalogue matching can select the wrong song.",

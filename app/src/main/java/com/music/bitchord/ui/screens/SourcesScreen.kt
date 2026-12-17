@@ -87,6 +87,7 @@ import com.music.bitchord.data.sources.SourceHealth
 import com.music.bitchord.data.sources.SourceUserSettings
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
+import com.music.bitchord.data.sources.SourceSecrets
 import com.music.bitchord.ui.components.AddonEditorAlert
 import com.music.bitchord.ui.components.EditorField
 import com.music.bitchord.ui.components.ServerEditorAlert
@@ -960,6 +961,7 @@ private fun SourceRow(
                 SourceKind.JAMENDO -> SfIcons.GraphicEq
                 SourceKind.BANDCAMP -> SfIcons.GraphicEq
                 SourceKind.SOUNDCLOUD -> SfIcons.GraphicEq
+                SourceKind.METADATA -> SfIcons.GraphicEq
                 SourceKind.YOUTUBE -> SfIcons.PlayCircle
             },
             contentDescription = null,
@@ -1189,6 +1191,7 @@ private fun SourceKind.localizedLabelRes(): Int = when (this) {
     SourceKind.JAMENDO -> R.string.source_jamendo
     SourceKind.BANDCAMP -> R.string.source_bandcamp
     SourceKind.SOUNDCLOUD -> R.string.source_soundcloud
+    SourceKind.METADATA -> R.string.source_metadata
     SourceKind.YOUTUBE -> R.string.source_youtube_music
 }
 
@@ -1417,10 +1420,20 @@ private fun SourceSettingsAlert(
     onSaved: () -> Unit,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
+    val context = LocalContext.current
     val isNew = SourceRegistry.config(config.id) == null
     val schema = SourceUserSettings.schemaFor(config.kind)
     val values = remember {
-        mutableStateMapOf<String, String>().apply { putAll(config.settings) }
+        mutableStateMapOf<String, String>().apply {
+            putAll(config.settings)
+            // Secret-typed values are not in the config to load: they
+            // live in the secrets store, and the form shows what is
+            // stored there. See SourceSecrets.
+            for (setting in schema) {
+                if (!setting.isSecret) continue
+                SourceSecrets.get(context, config.id, setting.key)?.let { put(setting.key, it) }
+            }
+        }
     }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -1430,10 +1443,12 @@ private fun SourceSettingsAlert(
     /**
      * The config as it would be stored: declared keys only, blanks dropped —
      * an emptied field means "not configured", not "configured as empty".
+     * Secret-typed keys are not the config's to carry at all: they are
+     * saved to the secrets store beside this, in [SourceSecrets].
      */
     fun candidate(): SourceConfig = config.copy(
         settings = values.filterValues { it.isNotBlank() }
-            .filterKeys { key -> schema.any { it.key == key } },
+            .filterKeys { key -> schema.any { it.key == key && !it.isSecret } },
     )
 
     ServerEditorAlert(
@@ -1485,6 +1500,12 @@ private fun SourceSettingsAlert(
         },
         onSave = {
             if (isNew) SourceRegistry.add(candidate()) else SourceRegistry.update(candidate())
+            // Secret-typed values go to the secrets store, never the
+            // config; an emptied field clears the stored secret.
+            for (setting in schema) {
+                if (!setting.isSecret) continue
+                SourceSecrets.put(context, config.id, setting.key, values[setting.key].orEmpty())
+            }
             onSaved()
         },
         onDismiss = onDismiss,
