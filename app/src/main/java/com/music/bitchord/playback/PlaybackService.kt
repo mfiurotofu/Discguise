@@ -1430,6 +1430,7 @@ class PlaybackService : MediaLibraryService() {
                 // item transition to run the ordinary refill path, so give the
                 // still-enabled empty queue another chance here.
                 refreshAutoplayIfQueueEmpty()
+                queueAutoTidy.onQueueChanged()
             }
         }
 
@@ -3338,6 +3339,9 @@ class PlaybackService : MediaLibraryService() {
         player?.let(::saveQueueSnapshotImmediately)
         return true
     }
+
+    /** Settings' "tidy radio songs automatically"; see [QueueAutoTidy]. */
+    private val queueAutoTidy by lazy { QueueAutoTidy(scope) { player } }
 
     private fun invalidateQueueUndo() {
         queueUndoEdit = null

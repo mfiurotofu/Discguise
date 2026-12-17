@@ -641,6 +641,9 @@ object AppSettings {
      */
     val djEnabled = MutableStateFlow(true)
 
+    /** Settings' "tidy radio songs automatically"; see [com.music.bitchord.playback.QueueAutoTidy]. */
+    val queueTidyAuto = MutableStateFlow(false)
+
     /** The MilkDrop visualizer behind the player; off until enabled by the listener. */
     val milkDropVisualizerEnabled = MutableStateFlow(false)
 
@@ -1415,6 +1418,11 @@ object AppSettings {
         showDjTab.value = prefs.getBoolean(KEY_SHOW_DJ_TAB, true)
         addonsEnabled.value = prefs.getBoolean(KEY_ADDONS_ENABLED, true)
         djEnabled.value = prefs.getBoolean(KEY_DJ_ENABLED, true)
+        queueTidyAuto.value = prefs.getBoolean(KEY_QUEUE_TIDY_AUTO, false)
+        // The listener's groups of one song, for the queue's tidy work; kept in
+        // this file so a settings backup carries them.
+        com.music.bitchord.playback.SameSongLinks.load(prefs.getString(KEY_SAME_SONG_LINKS, null))
+        com.music.bitchord.playback.SameSongLinks.sink = { encoded -> prefs.edit().putString(KEY_SAME_SONG_LINKS, encoded).apply() }
         milkDropVisualizerEnabled.value = prefs.getBoolean(KEY_MILKDROP_VISUALIZER, false)
         vocalSeparationEnabled.value = prefs.getBoolean(KEY_VOCAL_SEPARATION_ENABLED, false)
         replayGainEnabled.value = prefs.getBoolean(KEY_REPLAYGAIN_ENABLED, false)
@@ -2274,6 +2282,11 @@ object AppSettings {
     fun setDjEnabled(value: Boolean) {
         djEnabled.value = value
         prefs.edit().putBoolean(KEY_DJ_ENABLED, value).apply()
+    }
+
+    fun setQueueTidyAuto(value: Boolean) {
+        queueTidyAuto.value = value
+        prefs.edit().putBoolean(KEY_QUEUE_TIDY_AUTO, value).apply()
     }
 
     fun setMilkDropVisualizerEnabled(value: Boolean) {
@@ -3322,6 +3335,8 @@ object AppSettings {
     private const val KEY_SHOW_DJ_TAB = "show_dj_tab"
     private const val KEY_ADDONS_ENABLED = "addons_enabled"
     private const val KEY_DJ_ENABLED = "dj_enabled"
+    private const val KEY_QUEUE_TIDY_AUTO = "queue_tidy_auto"
+    private const val KEY_SAME_SONG_LINKS = "same_song_links"
     private const val KEY_MILKDROP_VISUALIZER = "milkdrop_visualizer_enabled"
     private const val KEY_VOCAL_SEPARATION_ENABLED = "vocal_separation_enabled"
     private const val KEY_REPLAYGAIN_ENABLED = "replaygain_enabled"
