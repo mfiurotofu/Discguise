@@ -754,6 +754,7 @@ object SourceRegistry {
         SourceKind.BANDCAMP -> BandcampSource(config, appContext)
         SourceKind.SOUNDCLOUD -> SoundCloudSource(config)
         SourceKind.METADATA -> MetadataSource(config, appContext)
+        SourceKind.NOW_PLAYING_POST -> NowPlayingPostSource(config, appContext)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
 
@@ -807,6 +808,7 @@ object SourceRegistry {
             SourceKind.BANDCAMP,
             SourceKind.SOUNDCLOUD,
             SourceKind.METADATA,
+            SourceKind.NOW_PLAYING_POST,
             SourceKind.YOUTUBE,
         )
 

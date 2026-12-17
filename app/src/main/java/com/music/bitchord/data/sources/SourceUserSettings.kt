@@ -136,6 +136,81 @@ object SourceUserSettings {
                 type = "password",
             ),
         ),
+        // Now Playing posting. Two services share the row because one
+        // feature spends both: Bluesky takes an identifier and an app
+        // password (the password Bluesky's settings mint for apps,
+        // never the account's own), and X takes the four OAuth 1.0a
+        // values its developer console issues. The credential fields
+        // are password-typed, so their values live in SourceSecrets;
+        // the fields between the two accounts are not credentials but
+        // the auto-post's own settings — declared here so they live
+        // beside the account they govern. The editor renders a
+        // `switch` field as a real switch, and an unset value reads as
+        // its declared default, on; the two `select` fields state the
+        // auto-post's timing and the minimum interval between posts,
+        // read with the same discipline — unset is the declared
+        // default. See NowPlayingPostService.
+        "NOW_PLAYING_POST" to listOf(
+            AddonSetting(
+                key = "bluesky_identifier",
+                label = "Bluesky identifier (handle or email)",
+                type = "text",
+            ),
+            AddonSetting(
+                key = "bluesky_app_password",
+                label = "Bluesky app password",
+                type = "password",
+            ),
+            AddonSetting(
+                key = "bluesky_auto_post",
+                label = "Auto-post to Bluesky",
+                type = "switch",
+                default = JsonPrimitive("on"),
+            ),
+            AddonSetting(
+                key = "bluesky_auto_post_timing",
+                label = "Auto-post timing",
+                type = "select",
+                options = listOf(
+                    AddonSettingOption(value = JsonPrimitive("half")),
+                    AddonSettingOption(value = JsonPrimitive("30s")),
+                    AddonSettingOption(value = JsonPrimitive("start")),
+                ),
+                default = JsonPrimitive("half"),
+            ),
+            AddonSetting(
+                key = "bluesky_auto_post_interval",
+                label = "Auto-post minimum interval",
+                type = "select",
+                options = listOf(
+                    AddonSettingOption(value = JsonPrimitive("none")),
+                    AddonSettingOption(value = JsonPrimitive("15m")),
+                    AddonSettingOption(value = JsonPrimitive("30m")),
+                    AddonSettingOption(value = JsonPrimitive("1h")),
+                ),
+                default = JsonPrimitive("none"),
+            ),
+            AddonSetting(
+                key = "x_api_key",
+                label = "X API Key",
+                type = "password",
+            ),
+            AddonSetting(
+                key = "x_api_secret",
+                label = "X API Secret",
+                type = "password",
+            ),
+            AddonSetting(
+                key = "x_access_token",
+                label = "X Access Token",
+                type = "password",
+            ),
+            AddonSetting(
+                key = "x_access_token_secret",
+                label = "X Access Token Secret",
+                type = "password",
+            ),
+        ),
     )
 
     /** The settings [kind] asks the user for, or none. */
