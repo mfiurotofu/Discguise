@@ -14,6 +14,7 @@ import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.BackdropMotion
 import com.music.bitchord.data.settings.LastPlayerScreen
 import com.music.bitchord.data.settings.PlayerTheme
+import com.music.bitchord.data.settings.TrackWaveform
 import com.music.bitchord.data.settings.SmartAnalysis
 import com.music.bitchord.data.settings.MixBlend
 import com.music.bitchord.data.settings.MixTransitionView
@@ -334,6 +335,10 @@ interface PlayerSettingsSource {
     val smartMixInProgress: StateFlow<Boolean>
     /** The Automix blend in flight, for the scrubber's beat glow; null between blends. */
     val smartMixBlend: StateFlow<MixBlend?>
+    /** The seek bar drawn as the playing track's waveform, when it has been measured. */
+    val waveformSeekBar: StateFlow<Boolean>
+    /** The playing track's measured waveform bars, or null while there are none. */
+    val activeTrackWaveform: StateFlow<TrackWaveform?>
     /** The Automix blend in flight laid out for the mix popup; null between blends. */
     val smartMixView: StateFlow<MixTransitionView?>
     /** Progress through [smartMixView]'s blend, 0..1. */

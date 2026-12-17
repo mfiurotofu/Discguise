@@ -2878,4 +2878,6 @@
     <string name="queue_tidy_remove_button">Remove %1$d songs</string>
     <string name="queue_tidy_auto">Tidy radio songs automatically</string>
     <string name="queue_tidy_auto_subtitle">When radio or AutoPlay adds a song, another upload of a song already queued comes out.</string>
+    <string name="waveform_seek_bar">Waveform seek bar</string>
+    <string name="waveform_seek_bar_subtitle">Draw the seek bar as the playing track\'s waveform, measured in the background and kept for next time</string>
 </resources>
