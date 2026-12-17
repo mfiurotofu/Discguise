@@ -2913,4 +2913,5 @@
     <string name="now_playing_post_outcome">%1$s: %2$s</string>
     <string name="now_playing_post_ok_word">posted</string>
     <string name="now_playing_post_ng_word">failed</string>
+    <string name="addon_settings_loaded">This addon has settings - fill in any you need, then Save again</string>
 </resources>

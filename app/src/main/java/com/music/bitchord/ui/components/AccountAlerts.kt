@@ -799,6 +799,8 @@ fun AddonEditorAlert(
      * on it still talking about addons.
      */
     removeLabel: String? = null,
+    /** Extra fields under the address — an addon's declared settings, once its manifest has been read. */
+    fields: List<EditorField> = emptyList(),
     onDismiss: () -> Unit,
 ) {
     ServerEditorAlert(
@@ -812,7 +814,7 @@ fun AddonEditorAlert(
                 placeholder = urlPlaceholder,
                 keyboardType = KeyboardType.Uri,
             ),
-        ),
+        ) + fields,
         status = status,
         statusIsGood = statusIsGood,
         testing = testing,
