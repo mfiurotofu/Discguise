@@ -7,6 +7,7 @@ import android.util.Log
 import com.music.bitchord.auth.EncryptedPrefs
 import com.music.bitchord.data.Http
 import com.music.bitchord.data.TrackLog
+import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.proxy.ProxyConfig
 import com.music.bitchord.data.proxy.ProxyRouter
 import com.music.bitchord.data.proxy.SourceProxy
@@ -22,6 +23,9 @@ import com.music.bitchord.data.sources.addon.DetectedFormat
 import com.music.bitchord.data.sources.addon.SourceFormats
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.playback.audio.LosslessOutput
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.serialization.Serializable
@@ -140,6 +144,18 @@ data class SourceConfig(
  * configured, YouTube is the only active source on a fresh install. JioSaavn
  * is present but off until the user accepts its catalogue-matching risk.
  */
+/**
+ * A [LibraryGroup] plus the source it belongs to: the group id alone is only
+ * meaningful to its own source, so the library screen carries the pair —
+ * [sourceName] for the card subtitle and section header, [configId] for
+ * fetching the group's tracks when it is opened.
+ */
+data class RemoteLibraryGroup(
+    val configId: String,
+    val sourceName: String,
+    val group: LibraryGroup,
+)
+
 object SourceRegistry {
 
     private const val TAG = "BitChord"
@@ -404,6 +420,83 @@ object SourceRegistry {
     }
 
     fun instance(configId: String): MusicSource? = instances[configId]
+
+    // ── Library groups ────────────────────────────────────────────────
+
+    /**
+     * The kinds asked for library groups. A group is an account-shaped
+     * thing — a service's own favourites or playlists — so the walk is
+     * narrower than [active]: YouTube's library is the signed-in one the
+     * library screen already reads directly, and the remaining built-ins
+     * hold no collections to name. Kinds join this set with the change
+     * that teaches their sources to answer [MusicSource.libraryGroups].
+     */
+    private val GROUP_KINDS: Set<SourceKind> = setOf(
+        SourceKind.ADDON,
+        SourceKind.INTERNET_ARCHIVE,
+    )
+
+    /**
+     * The named collections (playlists, favourites) of the group-holding
+     * sources, kept as groups rather than merged into any flat shelf:
+     * group identity is the point of them. Metadata only — tracks are
+     * fetched per group, on open, through [remoteLibraryGroupTracks].
+     * Each source is asked in parallel and isolated: a slow or failing
+     * source delays or loses only its own groups, and [onPartialResult]
+     * receives the groups gathered so far, in source order, each time
+     * another source answers.
+     */
+    suspend fun remoteLibraryGroups(
+        onPartialResult: (List<RemoteLibraryGroup>) -> Unit = {},
+    ): List<RemoteLibraryGroup> = coroutineScope {
+        val sources = active().filter { it.kind in GROUP_KINDS }
+        TrackLog.d(TAG, "remoteLibraryGroups: start, sources=${sources.joinToString { it.displayName }}")
+        val slots = arrayOfNulls<List<RemoteLibraryGroup>>(sources.size)
+        fun merged(): List<RemoteLibraryGroup> = slots.filterNotNull().flatten()
+        sources.mapIndexed { index, source ->
+            async {
+                (source as? ConfigBacked)?.config?.settings?.keys?.let { keys ->
+                    TrackLog.d(
+                        TAG,
+                        "remoteLibraryGroups: ${source.displayName} settings keys present: ${keys.sorted()}",
+                    )
+                }
+                val groups = try {
+                    source.libraryGroups()
+                        .map { RemoteLibraryGroup(source.configId, source.displayName, it) }
+                        .also {
+                            TrackLog.d(TAG, "remoteLibraryGroups: ${source.displayName} returned ${it.size}")
+                        }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    TrackLog.w(TAG, "Could not list ${source.displayName} groups (${error.javaClass.simpleName})")
+                    emptyList()
+                }
+                synchronized(slots) {
+                    slots[index] = groups
+                    onPartialResult(merged())
+                }
+            }
+        }.awaitAll()
+        merged()
+    }
+
+    /**
+     * Tracks of one group from [remoteLibraryGroups], fetched when the
+     * listener opens it. A source that has gone away, or a group the
+     * service will not hand out right now, answers empty rather than
+     * failing the screen that asked.
+     */
+    suspend fun remoteLibraryGroupTracks(configId: String, groupId: String): List<Song> =
+        try {
+            instance(configId)?.libraryGroupTracks(groupId).orEmpty()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            TrackLog.w(TAG, "Could not list group $groupId tracks (${error.javaClass.simpleName})")
+            emptyList()
+        }
 
     fun config(configId: String): SourceConfig? = configs.value.firstOrNull { it.id == configId }
 

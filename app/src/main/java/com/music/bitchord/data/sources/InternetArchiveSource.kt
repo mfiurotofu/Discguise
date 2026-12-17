@@ -65,9 +65,15 @@ import kotlin.coroutines.resumeWithException
  * Auden's contract, so the budget is kept inside the source instead:
  * a search that has not landed within [SEARCH_TIMEOUT_MS] answers
  * empty rather than holding its caller up. The fork's album details
- * are ported with the contract type they needed (see [albumDetails]);
- * its favourites group is not — Auden has no library-group display to
- * hang it on yet, and the group waits for that port.
+ * are ported with the contract type they needed (see [albumDetails]),
+ * and its favourites group with the library-group display that has
+ * since landed (see [libraryGroups]).
+ *
+ * The one library this source has is the listener's favourites,
+ * offered as a group when they name their Archive screen name in the
+ * source's settings: the Archive publishes them as the `fav-<screen
+ * name>` collection, so the same search reads them with no sign-in
+ * at all.
  */
 class InternetArchiveSource(
     override val config: SourceConfig,
@@ -99,6 +105,22 @@ class InternetArchiveSource(
     /** The version that is not [preferredVersion]. */
     private val otherVersion: Version
         get() = if (preferredVersion == Version.LOSSLESS) Version.LIGHTWEIGHT else Version.LOSSLESS
+
+    /**
+     * The listener's Archive screen name, from this source's user
+     * settings (`SourceConfig.settings["screen_name"]`; schema in
+     * [SourceUserSettings]). A public string, not a credential: the
+     * Archive publishes a listener's favourites as the collection
+     * `fav-<screen name>`, readable by anyone, and the name is all
+     * that reading them takes. A pasted profile URL (`…/details/@name`)
+     * is reduced to the name. Null when unset or not shaped like a
+     * screen name, in which case this source offers no group.
+     */
+    private val screenName: String? = config.settings[SCREEN_NAME_KEY]
+        ?.trim()
+        ?.substringAfterLast('/')
+        ?.removePrefix("@")
+        ?.takeIf { IDENTIFIER_PATTERN.matches(it) }
 
     // No request is needed just to render a built-in source row.
     override suspend fun health(): SourceHealth = SourceHealth.Ok()
@@ -230,6 +252,76 @@ class InternetArchiveSource(
                 tags = subjectsOf(block),
             )
             details.takeUnless { it.isEmpty }
+        }
+
+    /**
+     * The listener's favourites, when a screen name is configured. The
+     * group is offered on the strength of the setting alone — no
+     * request is made here, per the contract's "stay cheap" rule;
+     * whether the collection holds anything is answered when it is
+     * opened.
+     */
+    override suspend fun libraryGroups(): List<LibraryGroup> {
+        if (screenName == null) {
+            TrackLog.d(TAG, "groups: no screen name configured, returning 0")
+            return emptyList()
+        }
+        return listOf(
+            LibraryGroup(
+                id = FAVORITES_GROUP_ID,
+                title = "Favorites",
+                kind = LibraryGroup.Kind.FAVORITES,
+            ),
+        )
+    }
+
+    /**
+     * The audio items in the `fav-<screen name>` collection, most
+     * recently favourited first, each expanded through the same
+     * metadata/file machinery [search] uses, in the preferred version
+     * (see [preferredVersion]). Favourites mix media types, so the
+     * `mediatype:audio` filter stays. Neither favourites nor search
+     * are scoped by collection — a favourite is a favourite wherever
+     * it lives.
+     */
+    override suspend fun libraryGroupTracks(groupId: String): List<Song> =
+        withContext(Dispatchers.IO) {
+            val name = screenName ?: return@withContext emptyList()
+            if (groupId != FAVORITES_GROUP_ID || AppSettings.offlineForced.value) {
+                return@withContext emptyList()
+            }
+            val lucene = "collection:fav-$name AND mediatype:audio"
+            val url = SEARCH_URL.newBuilder()
+                .addQueryParameter("q", lucene)
+                .addQueryParameter("fl[]", "identifier")
+                .addQueryParameter("fl[]", "title")
+                .addQueryParameter("fl[]", "creator")
+                .addQueryParameter("rows", MAX_FAVORITE_ITEMS.toString())
+                .addQueryParameter("sort[]", "addeddate desc")
+                .addQueryParameter("output", "json")
+                .build()
+            val json = fetchJson(url) ?: return@withContext emptyList()
+            val docs = json["response"]?.jsonObject?.get("docs")?.jsonArray
+                ?: return@withContext emptyList()
+            val items = docs.mapNotNull { element ->
+                val doc = element.jsonObject
+                val identifier = doc["identifier"]?.jsonPrimitive?.content
+                    ?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                ArchiveItem(
+                    identifier = identifier,
+                    title = doc.textOrArray("title") ?: identifier,
+                    creator = doc.textOrArray("creator").orEmpty(),
+                )
+            }
+            val songs = coroutineScope {
+                items.map { item -> async { fetchItemTracks(item, MAX_TRACKS_PER_ITEM, preferredVersion) } }
+                    .awaitAll()
+                    .flatten()
+                    .distinctBy { it.videoId }
+                    .take(MAX_GROUP_TRACKS)
+            }
+            TrackLog.d(TAG, "favorites of $name: ${items.size} items -> ${songs.size} tracks")
+            songs
         }
 
     /**
@@ -637,6 +729,14 @@ class InternetArchiveSource(
         const val TAG = "InternetArchiveSource"
         /** The settings key naming which version is the plain one; schema in [SourceUserSettings]. */
         const val VERSION_PREFERENCE_KEY = "version_preference"
+        /** The settings key naming the listener's Archive screen name; schema in [SourceUserSettings]. */
+        const val SCREEN_NAME_KEY = "screen_name"
+        /** [libraryGroups] id of the favourites group; not an Archive id. */
+        const val FAVORITES_GROUP_ID = "favorites"
+        /** Favourite items asked for when the favourites group is opened. */
+        const val MAX_FAVORITE_ITEMS = 50
+        /** Tracks the favourites group hands out at most, across all its items. */
+        const val MAX_GROUP_TRACKS = 500
         const val MAX_QUERY_LENGTH = 160
         const val MAX_RESULTS = 60
         /**

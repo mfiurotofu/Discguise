@@ -253,6 +253,7 @@ import com.music.bitchord.ui.screens.LibraryReplayEntry
 import com.music.bitchord.ui.screens.libraryAlbumItems
 import com.music.bitchord.ui.screens.libraryDeviceItems
 import com.music.bitchord.ui.screens.libraryLinks
+import com.music.bitchord.ui.screens.LibraryLink
 import com.music.bitchord.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.bitchord.ui.screens.DjScreen
 import com.music.bitchord.ui.screens.ListenTogetherScreen
@@ -360,6 +361,7 @@ import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.data.sources.SourceConfig
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
+import com.music.bitchord.data.sources.LibraryGroup
 import com.music.bitchord.ui.components.ChoiceAlert
 import com.music.bitchord.ui.components.ListenBrainzTokenAlert
 import com.music.bitchord.ui.components.ResonanceLoginDialog
@@ -4839,6 +4841,7 @@ private fun BitChordApp(
                                             dev.auden.library.LibraryOrder.playlistsByPlay(deviceItemsNow, played)
                                     }
                                 }
+                                val remoteLibraryGroups by viewModel.remoteLibraryGroups.collectAsStateWithLifecycle()
                                 LibraryScreen(
                                 // Auden's library is its own: what YouTube Music and Spotify hold comes in from
                                 // "Transfer your music", never read live into this page.
@@ -4898,7 +4901,25 @@ private fun BitChordApp(
                                         com.music.bitchord.ui.components.CoverTransitionTarget.key = null
                                         onLibraryItemClick(item)
                                     },
-                                ),
+                                ) + remoteLibraryGroups.map { remoteGroup ->
+                                    // A source's own collections — its favourites, its playlists — as rows among
+                                    // the folders: the group names its source under its title on the page it
+                                    // opens, and the page id routes back to that source's group tracks.
+                                    LibraryLink(
+                                        item = ShelfItem(
+                                            title = remoteGroup.group.title,
+                                            subtitle = remoteGroup.group.subtitle ?: remoteGroup.sourceName,
+                                            thumbnailUrl = remoteGroup.group.artworkUrl,
+                                            videoId = null,
+                                            browseId = MainViewModel.libraryGroupPageId(remoteGroup.configId, remoteGroup.group.id),
+                                        ),
+                                        icon = when (remoteGroup.group.kind) {
+                                            LibraryGroup.Kind.FAVORITES -> SfIcons.Star
+                                            LibraryGroup.Kind.COLLECTION -> SfIcons.Album
+                                            LibraryGroup.Kind.PLAYLIST -> SfIcons.PlaylistPlay
+                                        },
+                                    )
+                                },
                                 // What was played and what was saved, one row, by the date of whichever happened last.
                                 recents = libraryRecents,
                                 recentsMode = recentsMode,
