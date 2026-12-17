@@ -1,19 +1,21 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.playback.QueueBuilder
 import com.music.bitchord.playback.SameSongLinks
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * The listener's groups as a store: joining, merging, taking out, and reading
- * back what was kept. Adapted from Griffin's SameSongLinksTest — Griffin's
- * tests of its QueueBuilder link seam are not here, because Discguise's
- * QueueBuilder has no such seam; that the groups count in the queue is
- * QueueDuplicatesTest's `the listener's own groups count`.
+ * back what was kept, and the groups counting as one song in QueueBuilder's
+ * comparison. From Griffin's SameSongLinksTest; its one test of Griffin's
+ * extend() reporting through linkedSink is not here — Discguise's extend()
+ * keeps its own shape and does not report that way.
  */
 class SameSongLinksTest {
     private fun song(id: String, title: String, artist: String, length: String? = "3:00") =
@@ -26,6 +28,22 @@ class SameSongLinksTest {
     fun clear() {
         SameSongLinks.sink = null
         SameSongLinks.load(null)
+        QueueBuilder.linkedSink = null
+    }
+
+    @Test
+    fun `grouped songs are one song`() {
+        assertFalse(QueueBuilder.isSameRecording(kana, latin))
+        SameSongLinks.link(kana, listOf(latin))
+        assertTrue(QueueBuilder.isSameRecording(kana, latin))
+        assertTrue(QueueBuilder.isSameRecording(latin, kana))
+    }
+
+    @Test
+    fun `another upload of a grouped song is in the group too`() {
+        SameSongLinks.link(kana, listOf(latin))
+        val video = song("c", "アイドル (Official Video)", "YOASOBI", "3:40")
+        assertTrue(QueueBuilder.isSameRecording(video, latin))
     }
 
     @Test
