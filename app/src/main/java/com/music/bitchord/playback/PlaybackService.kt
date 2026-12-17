@@ -831,6 +831,29 @@ class PlaybackService : MediaLibraryService() {
      */
     private val replayGainDbByMediaId = java.util.concurrent.ConcurrentHashMap<String, Float>()
 
+    /**
+     * Every convolution stage built into a sink, so the settings
+     * collectors below can arm them all. The fork keeps one per audio
+     * chain object; here sinks are built inside the renderers factory,
+     * so the stages register themselves as they are made.
+     */
+    private val convolutionProcessors =
+        java.util.Collections.synchronizedList(mutableListOf<ConvolutionEqAudioProcessor>())
+
+    private fun armConvolutionProcessors() {
+        val response = if (AppSettings.convolutionEqImpulseName.value.isNotBlank()) {
+            runCatching { ConvolutionImpulseFile.read(this) }.getOrNull()
+        } else {
+            null
+        }
+        synchronized(convolutionProcessors) {
+            convolutionProcessors.forEach { processor ->
+                processor.setImpulseResponse(response)
+                processor.enabled = AppSettings.convolutionEqEnabled.value
+            }
+        }
+    }
+
     private val loudnessA = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private val loudnessB = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private var loudnessRetryJob: Job? = null
@@ -7766,7 +7789,12 @@ class PlaybackService : MediaLibraryService() {
                 )
                 .setAudioProcessorChain(
                     DefaultAudioSink.DefaultAudioProcessorChain(
-                        emptyArray<AudioProcessor>(),
+                        arrayOf<AudioProcessor>(
+                            ConvolutionEqAudioProcessor().also { processor ->
+                                convolutionProcessors.add(processor)
+                                armConvolutionProcessors()
+                            },
+                        ),
                         SilenceSkippingAudioProcessor(
                             MIN_SILENCE_US,
                             SilenceSkippingAudioProcessor.DEFAULT_SILENCE_RETENTION_RATIO,
@@ -8153,6 +8181,8 @@ class PlaybackService : MediaLibraryService() {
         }
         scope.launch {
             AppSettings.skipSilence.collect { on -> eachPlayer { it.skipSilenceEnabled = on } }
+            AppSettings.convolutionEqEnabled.collect { armConvolutionProcessors() }
+            AppSettings.convolutionEqImpulseName.collect { armConvolutionProcessors() }
         }
         scope.launch {
             // The queue as it stands is re-judged at once, rather than at the
