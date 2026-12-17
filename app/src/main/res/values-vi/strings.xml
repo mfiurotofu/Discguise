@@ -2867,4 +2867,21 @@
     <string name="vocal_separation_progress">Separating stems… %1$d%%</string>
     <string name="vocal_separation_saved">Vocal and instrumental WAV files were saved.</string>
     <string name="vocal_separation_failed">Vocal separation failed.</string>
+    <string name="replaygain">ReplayGain</string>
+    <string name="replaygain_description">Adjust track loudness using ReplayGain tags</string>
+    <string name="album_gain">Album gain</string>
+    <string name="replaygain_leveling_mode">Gain direction</string>
+    <string name="replaygain_leveling_standard">Standard</string>
+    <string name="replaygain_leveling_attenuate_only">Reduce only</string>
+    <string name="replaygain_leveling_boost_only">Boost only</string>
+    <string name="replaygain_preamp">Preamp</string>
+    <string name="replaygain_prevent_clipping">Prevent clipping</string>
+    <string name="replaygain_scan_description">Analyze local tracks with no ReplayGain tags. Results stay in app storage; audio files are not changed.</string>
+    <string name="replaygain_scan_action">Analyze local tracks</string>
+    <string name="replaygain_scan_cancel">Cancel scan</string>
+    <string name="replaygain_scan_progress">Scanned %1$d of %2$d · %3$d analyzed · %4$d already tagged · %5$d skipped</string>
+    <string name="replaygain_scan_complete">Finished · %1$d analyzed · %2$d already tagged · %3$d skipped</string>
+    <string name="replaygain_scan_cancelled">Scan cancelled</string>
+    <string name="replaygain_scan_no_tracks">No accessible local tracks were found.</string>
+    <string name="replaygain_scan_failed">The scan could not start. Check access to local audio files.</string>
 </resources>

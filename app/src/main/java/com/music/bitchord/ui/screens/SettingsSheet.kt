@@ -228,6 +228,8 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.scrobbling.LastFM
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.ReplayGainLevelingMode
+import com.music.bitchord.playback.ReplayGainScanner
 import com.music.bitchord.data.settings.OutputPcmMode
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.playback.AudioOutputStatus
@@ -322,6 +324,12 @@ fun SettingsScreen(
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
     val milkDropVisualizerEnabled by AppSettings.milkDropVisualizerEnabled.collectAsStateWithLifecycle()
     val vocalSeparationEnabled by AppSettings.vocalSeparationEnabled.collectAsStateWithLifecycle()
+    val replayGainEnabled by AppSettings.replayGainEnabled.collectAsStateWithLifecycle()
+    val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
+    val replayGainLevelingMode by AppSettings.replayGainLevelingMode.collectAsStateWithLifecycle()
+    val replayGainPreampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
+    val replayGainPreventClipping by AppSettings.replayGainPreventClipping.collectAsStateWithLifecycle()
+    val replayGainScanState by ReplayGainScanner.state.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
     val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
     // A property of the hardware, so it is read once rather than remembered
@@ -1011,6 +1019,97 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setVocalSeparationEnabled(!vocalSeparationEnabled) },
                 )
+            }
+            val replayGainTitle = stringResource(R.string.replaygain)
+            row(replayGainTitle, "replaygain", "loudness", "lufs", "normalization") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = replayGainTitle,
+                    subtitle = stringResource(R.string.replaygain_description),
+                    trailing = {
+                        IosSwitch(
+                            checked = replayGainEnabled,
+                            onCheckedChange = AppSettings::setReplayGainEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setReplayGainEnabled(!replayGainEnabled) },
+                )
+            }
+            if (replayGainEnabled) {
+                val albumGainTitle = stringResource(R.string.album_gain)
+                row(albumGainTitle, "replaygain", "album", divided = false) {
+                    SettingsSubRow(
+                        title = albumGainTitle,
+                        checked = replayGainAlbumMode,
+                        onCheckedChange = AppSettings::setReplayGainAlbumMode,
+                    )
+                }
+                val levelingTitle = stringResource(R.string.replaygain_leveling_mode)
+                row(levelingTitle, "replaygain", "leveling", divided = false) {
+                    SettingsRow(
+                        title = levelingTitle,
+                        subtitle = stringResource(
+                            when (replayGainLevelingMode) {
+                                ReplayGainLevelingMode.STANDARD -> R.string.replaygain_leveling_standard
+                                ReplayGainLevelingMode.ATTENUATE_ONLY -> R.string.replaygain_leveling_attenuate_only
+                                ReplayGainLevelingMode.BOOST_ONLY -> R.string.replaygain_leveling_boost_only
+                            },
+                        ),
+                        onClick = {
+                            val modes = ReplayGainLevelingMode.entries
+                            AppSettings.setReplayGainLevelingMode(modes[(replayGainLevelingMode.ordinal + 1) % modes.size])
+                        },
+                    )
+                }
+                val preampTitle = stringResource(R.string.replaygain_preamp)
+                row(preampTitle, "replaygain", "preamp", divided = false) {
+                    SliderRow(
+                        title = preampTitle,
+                        value = "%.1f dB".format(replayGainPreampDb),
+                        sliderValue = replayGainPreampDb,
+                        onSliderValue = AppSettings::setReplayGainPreampDb,
+                        valueRange = -12f..12f,
+                        steps = 23,
+                    )
+                }
+                val clippingTitle = stringResource(R.string.replaygain_prevent_clipping)
+                row(clippingTitle, "replaygain", "clipping", divided = false) {
+                    SettingsSubRow(
+                        title = clippingTitle,
+                        checked = replayGainPreventClipping,
+                        onCheckedChange = AppSettings::setReplayGainPreventClipping,
+                    )
+                }
+                val scanContext = LocalContext.current
+                val scanTitle = stringResource(
+                    if (replayGainScanState.isRunning) R.string.replaygain_scan_cancel else R.string.replaygain_scan_action,
+                )
+                row(scanTitle, "replaygain", "scan", "analyze", divided = false) {
+                    SettingsRow(
+                        title = scanTitle,
+                        subtitle = when {
+                            replayGainScanState.isRunning -> stringResource(
+                                R.string.replaygain_scan_progress,
+                                replayGainScanState.processed, replayGainScanState.total,
+                                replayGainScanState.analyzed, replayGainScanState.alreadyTagged,
+                                replayGainScanState.skipped,
+                            )
+                            replayGainScanState.isComplete -> stringResource(
+                                R.string.replaygain_scan_complete,
+                                replayGainScanState.analyzed, replayGainScanState.alreadyTagged,
+                                replayGainScanState.skipped,
+                            )
+                            else -> stringResource(R.string.replaygain_scan_description)
+                        },
+                        onClick = {
+                            if (replayGainScanState.isRunning) {
+                                ReplayGainScanner.cancel()
+                            } else {
+                                ReplayGainScanner.start(scanContext)
+                            }
+                        },
+                    )
+                }
             }
         }
 
