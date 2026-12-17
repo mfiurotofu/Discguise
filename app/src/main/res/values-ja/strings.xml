@@ -2921,4 +2921,6 @@
     <string name="lossless_verify_title">%1$s の認証</string>
     <string name="lossless_verify_failed">認証を完了できませんでした。</string>
     <string name="lossless_verified_toast">%1$s の認証が完了しました。</string>
+    <string name="milkdrop_visualizer">MilkDrop ビジュアライザー</string>
+    <string name="milkdrop_visualizer_subtitle">プレイヤーの操作の背後に、音に反応する放射状のビジュアライザーを表示します。既定はオフです。</string>
 </resources>

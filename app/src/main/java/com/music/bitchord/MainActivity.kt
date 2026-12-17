@@ -3321,6 +3321,7 @@ private fun BitChordApp(
             durationMs = player.durationMs,
             audioVersionSwitching = switchingAudioVersion,
             qualityUpgraded = player.isQualityUpgraded,
+            milkDropVisualizerEnabled = AppSettings.milkDropVisualizerEnabled.value,
             onPlayPause = {
                 togglePlayPause()
             },

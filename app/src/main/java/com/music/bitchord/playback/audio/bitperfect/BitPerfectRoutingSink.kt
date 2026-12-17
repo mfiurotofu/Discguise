@@ -15,6 +15,9 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.AuxEffectInfo
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
+import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.playback.AudioVisualizationPcmAnalyzer
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
@@ -59,6 +62,8 @@ internal class BitPerfectRoutingSink(
     /** The sink being played out after a switch, before [active] writes. */
     private var retiring: AudioSink? = null
     private var lastConfig: AudioSink.AudioSinkConfig? = null
+    private var normalInput: ByteBuffer? = null
+    private val visualizationAnalyzer = AudioVisualizationPcmAnalyzer()
     private var playing = false
 
     /** Whether the current stream is going to the exclusive output. */
@@ -97,7 +102,27 @@ internal class BitPerfectRoutingSink(
         if (active !== bitPerfect) {
             // Straight after direct USB, until the DAC is an Android output again.
             if (bitPerfect.holdsNormalOutput()) return false
-            return active.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+            // Analyze decoded PCM through a duplicate; the sink receives the
+            // original buffer unchanged (the fork's handleNormalBuffer, folded
+            // into this build's single delegation).
+            if (buffer !== normalInput) {
+                normalInput = buffer
+                if (AppSettings.milkDropVisualizerEnabled.value) {
+                    val format = lastConfig?.format
+                    if (format?.sampleMimeType == MimeTypes.AUDIO_RAW) {
+                        visualizationAnalyzer.process(
+                            input = buffer.duplicate(),
+                            encoding = format.pcmEncoding,
+                            channelCount = format.channelCount,
+                            capturePeak = false,
+                            captureSpectrum = true,
+                        )
+                    }
+                }
+            }
+            val consumed = active.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+            if (consumed) normalInput = null
+            return consumed
         }
         return try {
             bitPerfect.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
