@@ -321,6 +321,7 @@ fun SettingsScreen(
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
     val milkDropVisualizerEnabled by AppSettings.milkDropVisualizerEnabled.collectAsStateWithLifecycle()
+    val vocalSeparationEnabled by AppSettings.vocalSeparationEnabled.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
     val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
     // A property of the hardware, so it is read once rather than remembered
@@ -994,6 +995,21 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setMilkDropVisualizerEnabled(!milkDropVisualizerEnabled) },
+                )
+            }
+            val vocalSeparationTitle = stringResource(R.string.vocal_separation)
+            row(vocalSeparationTitle, "vocal", "separation", "stems", "karaoke") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = vocalSeparationTitle,
+                    subtitle = stringResource(R.string.vocal_separation_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = vocalSeparationEnabled,
+                            onCheckedChange = AppSettings::setVocalSeparationEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setVocalSeparationEnabled(!vocalSeparationEnabled) },
                 )
             }
         }

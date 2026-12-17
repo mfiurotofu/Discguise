@@ -2923,4 +2923,9 @@
     <string name="lossless_verified_toast">%1$s の認証が完了しました。</string>
     <string name="milkdrop_visualizer">MilkDrop ビジュアライザー</string>
     <string name="milkdrop_visualizer_subtitle">プレイヤーの操作の背後に、音に反応する放射状のビジュアライザーを表示します。既定はオフです。</string>
+    <string name="vocal_separation">ボーカル分離</string>
+    <string name="vocal_separation_subtitle">端末内の曲について、オフラインでボーカルと伴奏を書き出せるようにします。既存の Open-Unmix モデルを使い、時間と保存容量がかかります。</string>
+    <string name="vocal_separation_progress">ステムを分離しています… %1$d%%</string>
+    <string name="vocal_separation_saved">ボーカルとインストの WAV ファイルを保存しました。</string>
+    <string name="vocal_separation_failed">ボーカル分離に失敗しました。</string>
 </resources>
