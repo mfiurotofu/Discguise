@@ -112,6 +112,32 @@ object SourceUserSettings {
                 type = "text",
             ),
         ),
+        // A listener's own music server (Jellyfin here, Navidrome
+        // below). The address and user name are plain settings; the
+        // password is declared password-typed, so the editor routes
+        // it to SourceSecrets and the source reads the pair back
+        // through RemoteServerCredentialsStore, which binds the
+        // password to the address it was saved for. The address must
+        // be https — the sources refuse anything else, the fork's
+        // discipline: credentials and session tokens never travel
+        // cleartext.
+        "JELLYFIN" to listOf(
+            AddonSetting(
+                key = "server_url",
+                label = "Server URL (https://…)",
+                type = "text",
+            ),
+            AddonSetting(
+                key = "username",
+                label = "User name",
+                type = "text",
+            ),
+            AddonSetting(
+                key = "password",
+                label = "Password",
+                type = "password",
+            ),
+        ),
         // The metadata layer's keys. Declared here as password fields,
         // which is a label and a routing instruction, not a storage
         // place: the values live in SourceSecrets (see the note at the
