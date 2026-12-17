@@ -108,6 +108,7 @@ import kotlinx.coroutines.sync.withPermit
 import com.music.bitchord.data.sources.AddonSource
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
+import com.music.bitchord.data.sources.RemoteLibraryGroup
 import com.music.bitchord.data.sources.SourceResolver
 import com.music.bitchord.data.sources.TrackMatcher
 import com.music.bitchord.playback.AudioCache
@@ -882,6 +883,39 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _library = MutableStateFlow<UiState<LibraryPage>>(UiState.Loading)
     val library: StateFlow<UiState<LibraryPage>> = _library.asStateFlow()
+
+    /**
+     * The library groups the configured sources offer — a service's own
+     * favourites and playlists, listed on the library screen beside its
+     * folders. Asked for when the library is shown (see [onLibraryShown])
+     * and on its pull-to-refresh; each source's answer replaces the whole
+     * list as it lands, so a slow catalogue fills its rows in late rather
+     * than holding the others back.
+     */
+    private val _remoteLibraryGroups = MutableStateFlow<List<RemoteLibraryGroup>>(emptyList())
+    val remoteLibraryGroups: StateFlow<List<RemoteLibraryGroup>> = _remoteLibraryGroups.asStateFlow()
+
+    /**
+     * Asks every group-holding source for its groups — see
+     * [remoteLibraryGroups]. A group's listing can cost a request or
+     * two (a Bandcamp fan page, a SoundCloud resolve), so a plain
+     * showing re-asks only when the enabled sources or their settings
+     * have changed since the last ask; a pull-to-refresh forces one.
+     */
+    private var remoteGroupsFingerprint: String? = null
+
+    fun loadRemoteLibraryGroups(force: Boolean = false) {
+        val fingerprint = SourceRegistry.configs.value
+            .filter { it.enabled }
+            .joinToString("|") { "${it.id}:${it.kind}:${it.settings.hashCode()}" }
+        if (!force && fingerprint == remoteGroupsFingerprint) return
+        remoteGroupsFingerprint = fingerprint
+        viewModelScope.launch {
+            runCatching {
+                SourceRegistry.remoteLibraryGroups { partial -> _remoteLibraryGroups.value = partial }
+            }
+        }
+    }
 
     /** In-memory cache is partitioned by account and profile; it is never shared. */
     private data class ListenerSnapshot(
@@ -1934,11 +1968,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** A pull on the Library: its playlists read again, and the account's side refreshed where there is one. */
     fun refreshLibraryPage() {
         loadPlaylists()
+        loadRemoteLibraryGroups(force = true)
         refresh(Feed.LIBRARY)
     }
 
     fun onLibraryShown() {
         loadPlaylists()
+        loadRemoteLibraryGroups()
         if (!libraryStale) return
         libraryStale = false
         if (_library.value is UiState.Success) refresh(Feed.LIBRARY)
@@ -3134,6 +3170,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         /** The page id under which a source's album row opens. */
         private fun sourceAlbumPageId(configId: String, albumId: String) =
             "$SOURCE_ALBUM_PAGE_PREFIX$configId::$albumId"
+
+        /** Marks a library group's page id as a source's own — see [openSourceGroupPage]. */
+        private const val SOURCE_GROUP_PAGE_PREFIX = "srcgroup:"
+
+        /** The page id under which a source's library group opens. */
+        fun libraryGroupPageId(configId: String, groupId: String) =
+            "$SOURCE_GROUP_PAGE_PREFIX$configId::$groupId"
         private const val ADDON_SEARCH_LIMIT = 20
 
         /** What the device and the addons add to the one search: how long an addon is waited for, and how much each gives. */
@@ -3288,6 +3331,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ) return
         if (browseId.startsWith(SPOTIFY_PAGE_PREFIX)) {
             openSpotifyPage(browseId, title, subtitle, thumbnailUrl)
+            return
+        }
+        if (browseId.startsWith(SOURCE_GROUP_PAGE_PREFIX)) {
+            openSourceGroupPage(browseId, title, subtitle, thumbnailUrl)
             return
         }
         if (browseId.startsWith(SOURCE_ALBUM_PAGE_PREFIX)) {
@@ -3584,6 +3631,44 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         if (it.browseId == browseId) it.copy(albumDetails = details) else it
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * A source's library group page: the tracks come from the source's
+     * own [MusicSource.libraryGroupTracks], fetched lazily now that the
+     * group has been opened — the listing that offered the group carried
+     * no tracks. A group the service will not hand out right now answers
+     * with the same empty page a playlist with no tracks gets, not with
+     * a failure aimed at the screen.
+     */
+    private fun openSourceGroupPage(browseId: String, title: String, subtitle: String, thumbnailUrl: String?) {
+        val rest = browseId.removePrefix(SOURCE_GROUP_PAGE_PREFIX)
+        val configId = rest.substringBefore("::")
+        val groupId = rest.substringAfter("::", "")
+        _detailStack.value += DetailPage(
+            browseId = browseId,
+            title = title,
+            subtitle = subtitle,
+            thumbnailUrl = thumbnailUrl,
+            songs = UiState.Loading,
+            type = BrowseType.PLAYLIST,
+        )
+        viewModelScope.launch {
+            val state: UiState<List<Song>> = if (configId.isEmpty() || groupId.isEmpty()) {
+                UiState.Error(text(R.string.no_tracks_here))
+            } else {
+                runCatching { SourceRegistry.remoteLibraryGroupTracks(configId, groupId) }.fold(
+                    onSuccess = { songs ->
+                        if (songs.isEmpty()) UiState.Error(text(R.string.no_tracks_here))
+                        else UiState.Success(songs)
+                    },
+                    onFailure = { UiState.Error(it.friendly()) },
+                )
+            }
+            _detailStack.value = _detailStack.value.map {
+                if (it.browseId == browseId) it.copy(songs = state) else it
             }
         }
     }
