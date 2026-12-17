@@ -48,12 +48,12 @@ object QueueDuplicates {
             val rb = root(b)
             if (ra != rb) parent[maxOf(ra, rb)] = minOf(ra, rb)
         }
-        // The rules first: free, and what the listener already holds to be one.
+        // The rules first: free, and what the listener already holds to be one
+        // (QueueBuilder's comparison reads the listener's groups itself).
         // Two hundred songs are twenty thousand comparisons: off the main thread.
-        val linked = SameSongLinks.groups.value.map { group -> group.map { it.toSong() } }
         withContext(Dispatchers.Default) {
             for (i in list.indices) for (j in i + 1 until list.size) {
-                if (QueueBuilder.isSameRecording(list[i], list[j]) || linkedTogether(list[i], list[j], linked)) join(i, j)
+                if (QueueBuilder.isSameRecording(list[i], list[j])) join(i, j)
             }
         }
         val members = list.indices.groupBy(::root).values.filter { it.size >= 2 }
@@ -66,17 +66,4 @@ object QueueDuplicates {
         }.filter { it.remove.isNotEmpty() }
     }
 
-    /**
-     * Two songs the listener has grouped as one: both uploads in a group, or
-     * each the same recording as a member of the one group — another upload of
-     * a grouped song is in the group as well.
-     */
-    private fun linkedTogether(a: Song, b: Song, linked: List<List<Song>>): Boolean {
-        if (linked.isEmpty()) return false
-        return linked.any { group ->
-            val aIn = group.any { it.videoId == a.videoId || QueueBuilder.isSameRecording(a, it) }
-            val bIn = group.any { it.videoId == b.videoId || QueueBuilder.isSameRecording(b, it) }
-            aIn && bIn
-        }
-    }
 }

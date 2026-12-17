@@ -1,6 +1,8 @@
 package com.music.bitchord.playback
 
+import com.music.bitchord.data.lyrics.SongMatch
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.model.durationMillis
 import java.util.Locale
 
 /**
@@ -84,18 +86,124 @@ object QueueBuilder {
     /**
      * Whether two entries are the same recording. Ids differ between the audio
      * and video cuts of a track, which is exactly the case id equality misses.
+     *
+     * The comparison is Griffin's, brought in with the queue tidy
+     * (griffinqueue 5): a title held inside another title, a credit billed to
+     * the voice rather than the maker, and the listener's own groups
+     * ([SameSongLinks], read through [setLinks]) all count; a different
+     * version word (live, remix, another language's version) never does.
      */
-    fun isSameRecording(a: Song, b: Song): Boolean {
-        if (a.videoId == b.videoId) return true
-        val title = normalisedTitle(a.title)
-        if (title.isEmpty() || title != normalisedTitle(b.title)) return false
-        // One shared name is enough. The two cuts of a track get billed in
-        // whatever order the upload used — "Pritam, Arijit Singh & Shilpa Rao"
-        // against "Shilpa Rao, Arijit Singh, & Pritam" is one song, twice.
-        val left = artistSet(a.artist)
-        val right = artistSet(b.artist)
-        return left.isEmpty() || right.isEmpty() || left.any { it in right }
+    fun isSameRecording(a: Song, b: Song): Boolean = same(Key(a), Key(b))
+
+    /** The listener's own groups of one song, as [SameSongLinks] keeps them; read for every comparison. */
+    @Volatile
+    private var linkKeys: List<List<Key>> = emptyList()
+
+    /** Told when a candidate is left out only because the listener grouped it with a song already there. */
+    @Volatile
+    var linkedSink: ((left: Song, kept: String, keptId: String) -> Unit)? = null
+
+    internal fun setLinks(groups: List<List<Song>>) {
+        linkKeys = groups.map { group -> group.map { Key(it, grouped = false) } }
     }
+
+    /** The listener's group this song is in — one of its uploads, or another upload of one — or -1. */
+    private fun groupOf(key: Key): Int {
+        val groups = linkKeys
+        if (groups.isEmpty()) return -1
+        return groups.indexOfFirst { group -> group.any { alike(it, key) } }
+    }
+
+    /** What a comparison reads of a song, worked out once. */
+    private class Key(song: Song, grouped: Boolean = true) {
+        val id = song.videoId
+        val title = normalisedTitle(song.title)
+        val pieces = titlePieces(song.title)
+        val version = SongMatch.versionOf(song.title)
+        val artists = artistSet(song.artist)
+        /** The credit that names who made it: the first one that is not a voice or a label. */
+        val lead = artists.firstOrNull { it !in NOT_THE_MAKER }
+        /** The lead's channel, where the lead is the maker rather than a voice. */
+        val leadId = song.artistId?.takeIf { lead != null && artists.firstOrNull() == lead }
+        /**
+         * Billed to the voice it is sung by — Kasane Teto's channel carrying
+         * Hiiragi Magnetite's "Tetoris" — so the credit says nothing of who made it.
+         */
+        val voiceBilled = artists.isNotEmpty() && artists.all { it in NOT_THE_MAKER }
+        val ms = song.durationMillis()
+        /** Worked out last, from the fields above; -1 for none, and for a group's own members. */
+        val group: Int = if (grouped) groupOf(this) else -1
+    }
+
+    private fun same(a: Key, b: Key): Boolean = alike(a, b) || linked(a, b)
+
+    private fun linked(a: Key, b: Key): Boolean = a.group >= 0 && a.group == b.group
+
+    private fun alike(a: Key, b: Key): Boolean {
+        if (a.id == b.id) return true
+        if (a.title.isNotEmpty() && a.title == b.title) {
+            // One shared name is enough. The two cuts of a track get billed in
+            // whatever order the upload used — "Pritam, Arijit Singh & Shilpa Rao"
+            // against "Shilpa Rao, Arijit Singh, & Pritam" is one song, twice.
+            if (a.artists.isEmpty() || b.artists.isEmpty() || a.artists.any { it in b.artists }) return true
+            // The same title under another credit is one song only where a
+            // credit cannot be trusted — one upload billed to the voice that
+            // sings it — and the two are the same length to the second. A
+            // cover over the original's backing track is just as long, so the
+            // length alone is not enough.
+            return (a.voiceBilled || b.voiceBilled) && closeLength(a, b, SAME_LENGTH_SECONDS)
+        }
+        // Past this point nothing in the two names agrees outright, so a
+        // remix, a live cut or an acoustic take must say the same of both.
+        if (a.version != b.version) return false
+        val sameMaker = sameLead(a, b)
+        // "テトリス - Tetoris" against "テトリス": one title holds the other's
+        // every name. "Part 1" and "Part 2" share a name but neither holds the other.
+        if (a.pieces.isNotEmpty() && b.pieces.isNotEmpty() && a.pieces != b.pieces &&
+            (b.pieces.containsAll(a.pieces) || a.pieces.containsAll(b.pieces))
+        ) {
+            return sameMaker || ((a.voiceBilled || b.voiceBilled) && closeLength(a, b, SAME_LENGTH_SECONDS))
+        }
+        // Not joined: the same maker, a title in another script, the same
+        // length. Measured on twenty real stations it joined eight pairs and
+        // every one was two songs — so that is left to the listener's groups.
+        return false
+    }
+
+    /** One maker, by name or by channel; a voice or a label shared by thousands of songs is not one. */
+    private fun sameLead(a: Key, b: Key): Boolean =
+        (a.lead != null && a.lead == b.lead) || (a.leadId != null && a.leadId == b.leadId)
+
+    /** Lengths within [seconds] of each other; false where either is unknown. */
+    private fun closeLength(a: Key, b: Key, seconds: Double): Boolean =
+        a.ms > 0 && b.ms > 0 && kotlin.math.abs(a.ms - b.ms) <= seconds * 1000
+
+    /** "テトリス - Tetoris" → its two names, each normalised; a title with one name gives one. */
+    private fun titlePieces(raw: String): Set<String> =
+        raw.substringBefore(" | ").replace(NOISE, " ")
+            .split(" - ", " / ", " – ")
+            .map { normalisedTitle(it) }
+            .filter { it.length >= 2 }
+            .toSet()
+
+    /** YouTube gives lengths in whole seconds: one second apart is the same length rounded two ways. */
+    private const val SAME_LENGTH_SECONDS = 1.0
+
+    /**
+     * Credits that name the voice a song is sung by, or the label it came out
+     * on, rather than who made it: shared by thousands of songs, they say
+     * nothing about whether two are one.
+     */
+    private val NOT_THE_MAKER = setOf(
+        "hatsune miku", "初音ミク", "하츠네 미쿠", "miku",
+        "kasane teto", "重音テト", "카사네 테토", "teto",
+        "kagamine rin", "鏡音リン", "kagamine len", "鏡音レン", "kagamine rin len",
+        "megurine luka", "巡音ルカ", "kaito", "meiko", "gumi", "ia", "flower", "v flower",
+        "kafu", "可不", "kaai yuki", "yuzuki yukari", "結月ゆかり",
+        "otomachi una", "音街ウナ", "zundamon", "ずんだもん", "kotonoha akane", "kotonoha aoi",
+        "vocaloid", "utau", "synthesizer v",
+        "various artists", "verschiedene interpreten", "disney", "walt disney records",
+    )
 
     /**
      * `Kesariya (From "Brahmastra") | Official Video` and `Kesariya` are one
@@ -112,7 +220,7 @@ object QueueBuilder {
     /** The cast behind a credit, split out so billing order stops mattering. */
     fun artistSet(raw: String): Set<String> = raw.lowercase(Locale.ROOT)
         .replace(TOPIC, " ")
-        .split(",", "&", "·", "•", ";", " feat", " ft.", " ft ", " x ", " with ")
+        .split(",", "&", "·", "•", ";", "、", " 및 ", " feat", " ft.", " ft ", " x ", " with ")
         .map { it.replace(PUNCTUATION, " ").replace(SPACES, " ").trim() }
         .filter { it.isNotEmpty() }
         .toSet()
@@ -120,6 +228,8 @@ object QueueBuilder {
     private val NOISE = Regex(
         """\((?:official|lyric|lyrics|lyrical|audio|video|visuali[sz]er|full song|hd|4k)[^)]*\)""" +
             """|\(from[^)]*\)""" +
+            // A credit is not part of the name: "Tetoris (feat. Kasane Teto)" is "Tetoris".
+            """|[(\[]\s*(?:feat|ft|featuring|with)\b[^)\]]*[)\]]""" +
             """|\[[^]]*]""" +
             """|\b(?:official (?:video|audio|music video)|lyrical video|full video|4k video)\b""",
         RegexOption.IGNORE_CASE,

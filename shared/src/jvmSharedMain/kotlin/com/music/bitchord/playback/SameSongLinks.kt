@@ -14,13 +14,11 @@ import kotlinx.serialization.json.Json
  *
  * Each group is kept as the uploads it was made from. Another upload of one of
  * them — the same title under a shared credit — is held to be in the group as
- * well, by [QueueDuplicates]' own reading. Kept in the settings file, so a
- * settings backup carries it.
+ * well, by [QueueBuilder]'s own rules. Kept in the settings file, so a settings
+ * backup carries it.
  *
- * From Griffin. One adaptation: Griffin's QueueBuilder reads the groups for
- * every comparison through a link seam (`QueueBuilder.setLinks`); Discguise's
- * QueueBuilder has no such seam, so here the groups are consulted by
- * [QueueDuplicates] directly, which is where the queue's tidy work reads them.
+ * From Griffin, verbatim (its QueueBuilder link seam came with it in
+ * griffinqueue 5).
  */
 object SameSongLinks {
     @Serializable
@@ -87,6 +85,7 @@ object SameSongLinks {
 
     private fun set(value: List<List<Member>>, save: Boolean = true) {
         groups.value = value
+        QueueBuilder.setLinks(value.map { group -> group.map(Member::toSong) })
         if (save) sink?.invoke(encode(value))
     }
 }
