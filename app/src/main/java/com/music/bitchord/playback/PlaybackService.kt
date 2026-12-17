@@ -893,6 +893,9 @@ class PlaybackService : MediaLibraryService() {
     /** Automix's DSP analyzer — see [com.music.bitchord.playback.smart.TrackAnalyzer]. */
     private val trackAnalyzer = com.music.bitchord.playback.smart.TrackAnalyzer(this, AudioCache)
 
+    /** The waveform seek bar's background measurer — see [com.music.bitchord.playback.smart.WaveformExtractor]. */
+    private val waveformExtractor = com.music.bitchord.playback.smart.WaveformExtractor(this, trackAnalyzer)
+
     /** Buzzes when playback is paused or resumed, or the track is changed, from outside the app's own controls. */
     private val playbackHaptics by lazy { hapticsFor(this) }
 
@@ -4555,6 +4558,11 @@ class PlaybackService : MediaLibraryService() {
     ) {
         val exoPlayer = player ?: return
         resetAudioFxOnSongChange(mediaItem?.mediaId, reason)
+        waveformExtractor.setActiveTrack(
+            mediaItem?.mediaId,
+            mediaItem?.localConfiguration?.uri,
+            exoPlayer.duration.takeIf { it > 0 } ?: 0L,
+        )
         syncBoundedContextCursor(exoPlayer, mediaItem)
         if (boundedContextWindow != null && !ListenTogether.state.value.inParty) {
             saveBoundedContextSnapshot(exoPlayer)
@@ -9118,6 +9126,7 @@ class PlaybackService : MediaLibraryService() {
         serviceLyrics = null
         cancelPrefetch()
         trackAnalyzer.release()
+        waveformExtractor.release()
         loudnessRetryJob?.cancel()
         resonanceThresholdJob?.cancel()
         // Its own scope outlives this service, so the last of it still goes out.

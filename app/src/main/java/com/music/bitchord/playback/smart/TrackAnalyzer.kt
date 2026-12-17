@@ -38,6 +38,8 @@ import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.AutomixPerformanceMode
+import com.music.bitchord.data.settings.WaveformMath
+import com.music.bitchord.data.settings.WaveformPeakBinner
 import com.music.bitchord.data.sources.SourceResolver
 import com.music.bitchord.data.sources.TrackMatcher
 import com.music.bitchord.playback.AudioCache
@@ -1570,6 +1572,47 @@ class TrackAnalyzer(private val context: Context, private val cache: AudioCache)
                 "${bands?.decodedFrom?.let { "%.1f".format(Locale.ROOT, it) } ?: "-"}s",
         )
         return bands
+    }
+
+    /**
+     * [bins] peak bars across the whole of [trackId] for the player's
+     * waveform seek bar, paired with the span in seconds they cover.
+     * Cheapest evidence first: a stored analysis already holds a
+     * whole-track energy curve, and resampling it costs no decode.
+     * Otherwise the track is decoded once through [copyToRead] — the
+     * same copy analysis reads, which for a stream means a complete
+     * cached rendition, so a half-downloaded copy is never read at
+     * all. A decode that stops short of the track's end answers null
+     * rather than drawing the missing tail as silence. Blocking —
+     * call it off the main thread.
+     */
+    fun waveformPeaks(trackId: String, uri: Uri, durationSeconds: Double, bins: Int): Pair<FloatArray, Double>? {
+        if (stopped) return null
+        val stored = results[trackId] ?: store.load(trackId)
+        if (stored != null && stored.energyCurve.isNotEmpty()) {
+            val span = when {
+                durationSeconds > 0 -> durationSeconds
+                stored.duration > 0 -> stored.duration
+                else -> 0.0
+            }
+            WaveformMath.fromEnergyCurve(stored.energyCurve, span, bins)?.let { return it to span }
+        }
+        val copy = copyToRead(trackId, uri, durationSeconds) ?: return null
+        val source = copy.open() ?: return null
+        return source.use {
+            val span = if (durationSeconds > 0) durationSeconds
+                else AudioDecoder.containerDurationSeconds(source) ?: return null
+            val binner = WaveformPeakBinner(bins, span)
+            AudioDecoder.streamRegion(source, 0.0, span, abort = { stopped }) { samples, at, rate ->
+                binner.add(samples, at, rate)
+            } ?: return null
+            if (binner.coverage < 0.92) {
+                Log.d(TAG, "Waveform $trackId: decoded ${(binner.coverage * 100).toInt()}% of the track, not drawing it")
+                null
+            } else {
+                binner.bars() to span
+            }
+        }
     }
 
     fun release() {
