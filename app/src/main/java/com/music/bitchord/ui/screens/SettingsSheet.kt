@@ -320,6 +320,7 @@ fun SettingsScreen(
     val hapticFeedback by AppSettings.hapticFeedbackEnabled.collectAsStateWithLifecycle()
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
+    val milkDropVisualizerEnabled by AppSettings.milkDropVisualizerEnabled.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
     val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
     // A property of the hardware, so it is read once rather than remembered
@@ -979,6 +980,21 @@ fun SettingsScreen(
                     val inkColor = MaterialTheme.colorScheme.onSurface
                     IllustrationCard(height = 56.dp) { skipSilencePreview(skipSilence, inkColor) }
                 }
+            }
+            val milkDropTitle = stringResource(R.string.milkdrop_visualizer)
+            row(milkDropTitle, "milkdrop", "visualizer", "visualiser", "spectrum") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = milkDropTitle,
+                    subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = milkDropVisualizerEnabled,
+                            onCheckedChange = AppSettings::setMilkDropVisualizerEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setMilkDropVisualizerEnabled(!milkDropVisualizerEnabled) },
+                )
             }
         }
 
