@@ -47,7 +47,33 @@ object ListeningRecorder {
     private var lastSampleAt: Long = 0L
     private var playedThisTrack: Long = 0L
     private var playCounted = false
+    private var postAnnounced = false
     private var samplesSinceFlush = 0
+
+    /**
+     * The Now Playing auto-post's ear and yardstick — both set once
+     * from BitChordApplication, both plain callbacks, so this recorder
+     * stays what it is: the device's own listening record, with no
+     * opinion about what a play is *for*.
+     *
+     * The posting layer states its own threshold through
+     * [autoPostThreshold] — how much real playing time a track of a
+     * given length must accumulate before a post falls due, or null
+     * when no post can be owed. Its default timing *is* this
+     * recorder's play judgement ([playThresholdMs]), but it may ask
+     * for less (thirty seconds) or for nothing at all: a threshold of
+     * zero falls due at the first tick of a track, as it starts.
+     * Whichever it states, the ground is the same played-time
+     * accumulation the play count stands on, and [onAutoPostDue]
+     * fires once per play — a post, like a play, is never announced
+     * twice for one listen.
+     */
+    @Volatile
+    var autoPostThreshold: ((trackLengthMs: Long) -> Long?)? = null
+
+    /** A post fell due for the track now playing — see [autoPostThreshold]. */
+    @Volatile
+    var onAutoPostDue: ((Song) -> Unit)? = null
 
     /**
      * One tick of the player's sampler.
@@ -66,6 +92,14 @@ object ListeningRecorder {
             lastSampleAt = now
             playedThisTrack = 0L
             playCounted = false
+            postAnnounced = false
+            // A posting threshold of zero is due as the track starts,
+            // which is this tick: the first one the sampler takes of it.
+            val startLength = durationMs.takeIf { it > 0 } ?: song.durationMillis()
+            if (autoPostThreshold?.invoke(startLength) == 0L) {
+                postAnnounced = true
+                runCatching { onAutoPostDue?.invoke(enriched(song)) }
+            }
             return
         }
         val step = (now - lastSampleAt).coerceIn(0L, MAX_STEP_MS)
@@ -74,15 +108,21 @@ object ListeningRecorder {
         playedThisTrack += step
 
         val length = durationMs.takeIf { it > 0 } ?: song.durationMillis()
-        val threshold = if (length > 0) {
-            min(length / 2, PLAY_CEILING_MS).coerceAtLeast(PLAY_FLOOR_MS)
-        } else {
-            PLAY_FLOOR_MS
-        }
-        val counts = !playCounted && playedThisTrack >= threshold
+        val counts = !playCounted && playedThisTrack >= playThresholdMs(length)
         if (counts) playCounted = true
 
-        ListeningStats.record(enriched(song), step, counts)
+        val settled = enriched(song)
+        ListeningStats.record(settled, step, counts)
+        if (!postAnnounced) {
+            val dueAt = autoPostThreshold?.invoke(length)
+            if (dueAt != null && playedThisTrack >= dueAt) {
+                postAnnounced = true
+                // The hook only ever launches work elsewhere; a failure
+                // in it must not reach the sampler that feeds every
+                // statistic.
+                runCatching { onAutoPostDue?.invoke(settled) }
+            }
+        }
 
         if (++samplesSinceFlush >= FLUSH_EVERY) {
             samplesSinceFlush = 0
@@ -102,9 +142,25 @@ object ListeningRecorder {
         currentId = null
         playedThisTrack = 0L
         playCounted = false
+        postAnnounced = false
         samplesSinceFlush = 0
         ListeningStats.flush()
     }
+
+    /**
+     * How much real playing time makes a play of a track this long:
+     * half of it, capped at four minutes, and never less than thirty
+     * seconds; a track of unknown length has only the floor to clear.
+     * The play count stands on this, and so does the auto-post's
+     * default timing — the two read the same function so they can
+     * never disagree about what "half" means.
+     */
+    fun playThresholdMs(lengthMs: Long): Long =
+        if (lengthMs > 0) {
+            min(lengthMs / 2, PLAY_CEILING_MS).coerceAtLeast(PLAY_FLOOR_MS)
+        } else {
+            PLAY_FLOOR_MS
+        }
 
     // ── Filling in what the queue didn't carry ──────────────────────────────
 

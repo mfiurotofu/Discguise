@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -167,6 +168,13 @@ fun SongActionsMenu(
      */
     audioVersionMissing: Boolean = false,
     onShare: (() -> Unit)? = null,
+    /**
+     * Posts the playing track with its poster card — see
+     * [com.music.bitchord.data.posting.NowPlayingPostService]. Null
+     * hides the row — the caller passes one only for the player's
+     * own menu, where posting what is playing means something.
+     */
+    onPostNowPlaying: (() -> Unit)? = null,
     /**
      * Copies what the app logged while starting this track. Null everywhere
      * except the player, where "this track" means something.
@@ -407,8 +415,18 @@ fun SongActionsMenu(
 
         // The player's own, kept in a menu of their own: the sleep timer, the Automix summary, the lyrics' timing and
         // the log, about the track playing right now rather than the song as a thing in a library.
-        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {
+        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null ||
+            onPostNowPlaying != null
+        ) {
             if (startsGroup()) IosMenuSeparator()
+            onPostNowPlaying?.let {
+                ActionRow(
+                    icon = Icons.AutoMirrored.Rounded.Send,
+                    label = stringResource(R.string.post_now_playing),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
             ActionRow(
                 icon = SfIcons.Sliders,
                 label = stringResource(R.string.other_functions),
