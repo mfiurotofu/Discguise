@@ -783,6 +783,7 @@ object SourceRegistry {
         SourceKind.BANDCAMP -> BandcampSource(config, appContext)
         SourceKind.SOUNDCLOUD -> SoundCloudSource(config)
         SourceKind.JELLYFIN -> JellyfinMusicSource(config, appContext)
+        SourceKind.NAVIDROME -> NavidromeMusicSource(config, appContext)
         SourceKind.METADATA -> MetadataSource(config, appContext)
         SourceKind.NOW_PLAYING_POST -> NowPlayingPostSource(config, appContext)
         SourceKind.YOUTUBE -> YouTubeSource(config)
@@ -873,6 +874,7 @@ object SourceRegistry {
             SourceKind.BANDCAMP,
             SourceKind.SOUNDCLOUD,
             SourceKind.JELLYFIN,
+            SourceKind.NAVIDROME,
             SourceKind.METADATA,
             SourceKind.NOW_PLAYING_POST,
             SourceKind.YOUTUBE,
