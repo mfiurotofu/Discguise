@@ -687,6 +687,39 @@ object AppSettings {
     /** Positive values delay synced lyrics; negative values bring them forward. */
     val lyricsOffsetMs = MutableStateFlow(0)
 
+    /** A small bar of the current lyric line over other apps while playing. See FloatingLyrics. */
+    val floatingLyrics = MutableStateFlow(false)
+
+    /** The floating bar lets touches through and cannot be moved. */
+    val floatingLyricsLocked = MutableStateFlow(false)
+
+    /** The floating bar's text size: [FLOATING_SMALL], [FLOATING_MEDIUM] or [FLOATING_LARGE]. */
+    val floatingLyricsSize = MutableStateFlow(FLOATING_MEDIUM)
+
+    /** How solid the floating bar's background is, in percent. */
+    val floatingLyricsOpacity = MutableStateFlow(85)
+
+    /** The floating bar cannot be dragged; tapping and holding it work as before. Unlike [floatingLyricsLocked], touches still land on it. */
+    val floatingLyricsPinned = MutableStateFlow(false)
+
+    /** The floating bar shows the next line too, smaller, under the one being sung. */
+    val floatingLyricsNextLine = MutableStateFlow(false)
+
+    /** What is drawn around the floating bar's letters: [FLOATING_EDGE_NONE], [FLOATING_EDGE_SHADOW] or [FLOATING_EDGE_OUTLINE]. */
+    val floatingLyricsEdge = MutableStateFlow(FLOATING_EDGE_NONE)
+
+    /** Moves the floating bar's lyrics on top of the player's own offset, in milliseconds; positive shows them later. */
+    val floatingLyricsOffsetMs = MutableStateFlow(0)
+
+    const val FLOATING_EDGE_NONE = "none"
+    const val FLOATING_EDGE_SHADOW = "shadow"
+    const val FLOATING_EDGE_OUTLINE = "outline"
+    const val FLOATING_OFFSET_LIMIT_MS = 1_000
+
+    const val FLOATING_SMALL = "small"
+    const val FLOATING_MEDIUM = "medium"
+    const val FLOATING_LARGE = "large"
+
     /**
      * Which language the lyrics translate button translates *into*.
      *
@@ -1421,6 +1454,17 @@ object AppSettings {
         com.music.bitchord.ui.components.AppAccent.set(accentColor.value)
         lyricsOffsetMs.value = prefs.getInt(KEY_LYRICS_OFFSET_MS, 0)
             .coerceIn(MIN_LYRICS_OFFSET_MS, MAX_LYRICS_OFFSET_MS)
+        floatingLyrics.value = prefs.getBoolean(KEY_FLOATING_LYRICS, false)
+        floatingLyricsLocked.value = prefs.getBoolean(KEY_FLOATING_LYRICS_LOCKED, false)
+        floatingLyricsSize.value = prefs.getString(KEY_FLOATING_LYRICS_SIZE, null) ?: FLOATING_MEDIUM
+        floatingLyricsOpacity.value = prefs.getInt(KEY_FLOATING_LYRICS_OPACITY, 85)
+        floatingLyricsPinned.value = prefs.getBoolean(KEY_FLOATING_LYRICS_PINNED, false)
+        floatingLyricsNextLine.value = prefs.getBoolean(KEY_FLOATING_LYRICS_NEXT_LINE, false)
+        floatingLyricsEdge.value = prefs.getString(KEY_FLOATING_LYRICS_EDGE, null)
+            ?.takeIf { it == FLOATING_EDGE_NONE || it == FLOATING_EDGE_SHADOW || it == FLOATING_EDGE_OUTLINE }
+            ?: FLOATING_EDGE_NONE
+        floatingLyricsOffsetMs.value = prefs.getInt(KEY_FLOATING_LYRICS_OFFSET, 0)
+            .coerceIn(-FLOATING_OFFSET_LIMIT_MS, FLOATING_OFFSET_LIMIT_MS)
         translationLanguage.value = prefs.getString(KEY_TRANSLATION_LANGUAGE, "").orEmpty()
         if (highPerformanceMode.value) {
             reduceAnimation.value = false
@@ -2313,6 +2357,47 @@ object AppSettings {
         if (lyricsOffsetMs.value == normalized) return
         lyricsOffsetMs.value = normalized
         prefs.edit().putInt(KEY_LYRICS_OFFSET_MS, normalized).apply()
+    }
+
+    fun setFloatingLyrics(value: Boolean) {
+        floatingLyrics.value = value
+        prefs.edit().putBoolean(KEY_FLOATING_LYRICS, value).apply()
+    }
+
+    fun setFloatingLyricsLocked(value: Boolean) {
+        floatingLyricsLocked.value = value
+        prefs.edit().putBoolean(KEY_FLOATING_LYRICS_LOCKED, value).apply()
+    }
+
+    fun setFloatingLyricsSize(value: String) {
+        floatingLyricsSize.value = value
+        prefs.edit().putString(KEY_FLOATING_LYRICS_SIZE, value).apply()
+    }
+
+    fun setFloatingLyricsOpacity(value: Int) {
+        floatingLyricsOpacity.value = value
+        prefs.edit().putInt(KEY_FLOATING_LYRICS_OPACITY, value).apply()
+    }
+
+    fun setFloatingLyricsPinned(value: Boolean) {
+        floatingLyricsPinned.value = value
+        prefs.edit().putBoolean(KEY_FLOATING_LYRICS_PINNED, value).apply()
+    }
+
+    fun setFloatingLyricsNextLine(value: Boolean) {
+        floatingLyricsNextLine.value = value
+        prefs.edit().putBoolean(KEY_FLOATING_LYRICS_NEXT_LINE, value).apply()
+    }
+
+    fun setFloatingLyricsEdge(value: String) {
+        floatingLyricsEdge.value = value
+        prefs.edit().putString(KEY_FLOATING_LYRICS_EDGE, value).apply()
+    }
+
+    fun setFloatingLyricsOffsetMs(value: Int) {
+        val clamped = value.coerceIn(-FLOATING_OFFSET_LIMIT_MS, FLOATING_OFFSET_LIMIT_MS)
+        floatingLyricsOffsetMs.value = clamped
+        prefs.edit().putInt(KEY_FLOATING_LYRICS_OFFSET, clamped).apply()
     }
 
     /** Blank restores "follow the app language"; see [translationLanguage]. */
@@ -3260,6 +3345,14 @@ object AppSettings {
     private const val KEY_ACCENT_COLOR = "accent_color"
     const val DEFAULT_LYRICS_BLUR_AMOUNT = 65
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
+    private const val KEY_FLOATING_LYRICS = "floating_lyrics"
+    private const val KEY_FLOATING_LYRICS_LOCKED = "floating_lyrics_locked"
+    private const val KEY_FLOATING_LYRICS_SIZE = "floating_lyrics_size"
+    private const val KEY_FLOATING_LYRICS_OPACITY = "floating_lyrics_opacity"
+    private const val KEY_FLOATING_LYRICS_PINNED = "floating_lyrics_pinned"
+    private const val KEY_FLOATING_LYRICS_NEXT_LINE = "floating_lyrics_next_line"
+    private const val KEY_FLOATING_LYRICS_EDGE = "floating_lyrics_edge"
+    private const val KEY_FLOATING_LYRICS_OFFSET = "floating_lyrics_offset"
     private const val KEY_TRANSLATION_LANGUAGE = "translation_language"
     private const val KEY_ANIMATED_CANVAS = "animated_canvas"
     private const val KEY_BACKGROUND_VIDEO = "background_video"
