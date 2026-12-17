@@ -2926,4 +2926,6 @@
     <string name="lossless_verify_title">Verify %1$s</string>
     <string name="lossless_verify_failed">Could not complete verification.</string>
     <string name="lossless_verified_toast">%1$s is verified.</string>
+    <string name="milkdrop_visualizer">MilkDrop Visualizer</string>
+    <string name="milkdrop_visualizer_subtitle">Show a live, audio-reactive radial visualizer behind the player controls. Off by default.</string>
 </resources>
