@@ -822,6 +822,15 @@ class PlaybackService : MediaLibraryService() {
      * Paired to the players through [activeFilter]'s role rather than tracked
      * as roles of their own: see [activeLoudness].
      */
+    /**
+     * ReplayGain figures for device-local tracks, resolved off the audio
+     * thread by [prefetchReplayGain] and read by [loudnessGainMb]. The
+     * fork applied these through a second gain processor in its own
+     * chain; here the one loudness stage applies them, so a track is
+     * never levelled twice.
+     */
+    private val replayGainDbByMediaId = java.util.concurrent.ConcurrentHashMap<String, Float>()
+
     private val loudnessA = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private val loudnessB = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private var loudnessRetryJob: Job? = null
@@ -8352,6 +8361,12 @@ class PlaybackService : MediaLibraryService() {
         ?: 1f
 
     private fun loudnessGainMb(mediaId: String?): Int? {
+        val rgId = mediaId?.takeIf { it.isNotBlank() }
+        if (rgId != null && AppSettings.replayGainEnabled.value) {
+            replayGainDbByMediaId[rgId]?.let { gainDb ->
+                return (gainDb * 100).roundToInt().coerceIn(-2400, 1200)
+            }
+        }
         if (!AppSettings.loudnessNormalization.value) return null
         if (AppSettings.loudnessOffOnSpeaker.value &&
             AudioOutputStatus.current.value.routeKind == AudioRouting.Kind.PHONE
@@ -8373,6 +8388,38 @@ class PlaybackService : MediaLibraryService() {
         val exoPlayer = player ?: return
         activeLoudness().track(mediaId, nextMediaIdOf(exoPlayer))
         publishLoudnessFor(mediaId)
+        prefetchReplayGain(exoPlayer, mediaId)
+        prefetchReplayGain(exoPlayer, nextMediaIdOf(exoPlayer))
+    }
+
+    /**
+     * Resolves the ReplayGain figure for a device-local track ahead of
+     * need: tag values first, the LUFS scan cache behind them — the
+     * fork's [ReplayGainReader] order. Remote tracks are skipped; they
+     * carry no local file to read.
+     */
+    private fun prefetchReplayGain(exoPlayer: ExoPlayer, mediaId: String?) {
+        if (!AppSettings.replayGainEnabled.value) return
+        val id = mediaId?.takeIf { it.isNotBlank() } ?: return
+        if (replayGainDbByMediaId.containsKey(id)) return
+        val item = (0 until exoPlayer.mediaItemCount)
+            .map { exoPlayer.getMediaItemAt(it) }
+            .firstOrNull { it.mediaId == id } ?: return
+        val song = runCatching { item.toSong() }.getOrNull() ?: return
+        if (song.localUri.isNullOrBlank() && song.localPath.isNullOrBlank()) return
+        scope.launch {
+            val gainDb = runCatching {
+                ReplayGainReader.readGainDb(
+                    this@PlaybackService,
+                    song,
+                    AppSettings.replayGainAlbumMode.value,
+                    AppSettings.replayGainPreampDb.value,
+                    AppSettings.replayGainPreventClipping.value,
+                    AppSettings.replayGainLevelingMode.value,
+                )
+            }.getOrNull() ?: return@launch
+            replayGainDbByMediaId[id] = gainDb
+        }
     }
 
     /** The track [exoPlayer] will move onto gaplessly, if any. */

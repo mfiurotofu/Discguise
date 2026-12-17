@@ -2928,4 +2928,21 @@
     <string name="vocal_separation_progress">ステムを分離しています… %1$d%%</string>
     <string name="vocal_separation_saved">ボーカルとインストの WAV ファイルを保存しました。</string>
     <string name="vocal_separation_failed">ボーカル分離に失敗しました。</string>
+    <string name="replaygain">ReplayGain</string>
+    <string name="replaygain_description">ReplayGain タグを使って曲の音量をそろえます</string>
+    <string name="album_gain">アルバムゲイン</string>
+    <string name="replaygain_leveling_mode">ゲインの向き</string>
+    <string name="replaygain_leveling_standard">標準</string>
+    <string name="replaygain_leveling_attenuate_only">下げるだけ</string>
+    <string name="replaygain_leveling_boost_only">上げるだけ</string>
+    <string name="replaygain_preamp">プリアンプ</string>
+    <string name="replaygain_prevent_clipping">クリッピング防止</string>
+    <string name="replaygain_scan_description">ReplayGain タグのない端末内の曲を解析します。結果はアプリ内に保存され、音源ファイルは変更されません。</string>
+    <string name="replaygain_scan_action">端末内の曲を解析</string>
+    <string name="replaygain_scan_cancel">解析を中止</string>
+    <string name="replaygain_scan_progress">%2$d 件中 %1$d 件を走査 · 解析 %3$d · タグ済み %4$d · スキップ %5$d</string>
+    <string name="replaygain_scan_complete">完了 · 解析 %1$d · タグ済み %2$d · スキップ %3$d</string>
+    <string name="replaygain_scan_cancelled">解析を中止しました</string>
+    <string name="replaygain_scan_no_tracks">アクセスできる端末内の曲が見つかりませんでした。</string>
+    <string name="replaygain_scan_failed">解析を開始できませんでした。端末内の音源へのアクセスを確認してください。</string>
 </resources>

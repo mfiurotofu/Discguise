@@ -621,6 +621,13 @@ object AppSettings {
     /** Offline vocal/accompaniment WAV export for device-local tracks; off until enabled. */
     val vocalSeparationEnabled = MutableStateFlow(false)
 
+    /** Applies ReplayGain metadata to decoded local PCM when enabled. */
+    val replayGainEnabled = MutableStateFlow(false)
+    val replayGainAlbumMode = MutableStateFlow(false)
+    val replayGainLevelingMode = MutableStateFlow(ReplayGainLevelingMode.STANDARD)
+    val replayGainPreampDb = MutableStateFlow(0f)
+    val replayGainPreventClipping = MutableStateFlow(true)
+
     /** The Statistics banner at the top of the Library: off until asked for. */
     val showLibraryStats = MutableStateFlow(false)
 
@@ -1332,6 +1339,16 @@ object AppSettings {
         djEnabled.value = prefs.getBoolean(KEY_DJ_ENABLED, true)
         milkDropVisualizerEnabled.value = prefs.getBoolean(KEY_MILKDROP_VISUALIZER, false)
         vocalSeparationEnabled.value = prefs.getBoolean(KEY_VOCAL_SEPARATION_ENABLED, false)
+        replayGainEnabled.value = prefs.getBoolean(KEY_REPLAYGAIN_ENABLED, false)
+        replayGainAlbumMode.value = prefs.getBoolean(KEY_REPLAYGAIN_ALBUM_MODE, false)
+        replayGainLevelingMode.value = runCatching {
+            ReplayGainLevelingMode.valueOf(
+                prefs.getString(KEY_REPLAYGAIN_LEVELING_MODE, ReplayGainLevelingMode.STANDARD.name)
+                    ?: ReplayGainLevelingMode.STANDARD.name,
+            )
+        }.getOrDefault(ReplayGainLevelingMode.STANDARD)
+        replayGainPreampDb.value = prefs.getFloat(KEY_REPLAYGAIN_PREAMP_DB, 0f).coerceIn(-12f, 12f)
+        replayGainPreventClipping.value = prefs.getBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, true)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
         recentSources.value = runCatching {
             val array = org.json.JSONArray(prefs.getString(KEY_RECENT_SOURCES, "[]"))
@@ -2073,6 +2090,32 @@ object AppSettings {
     fun setVocalSeparationEnabled(value: Boolean) {
         vocalSeparationEnabled.value = value
         prefs.edit().putBoolean(KEY_VOCAL_SEPARATION_ENABLED, value).apply()
+    }
+
+    fun setReplayGainEnabled(value: Boolean) {
+        replayGainEnabled.value = value
+        prefs.edit().putBoolean(KEY_REPLAYGAIN_ENABLED, value).apply()
+    }
+
+    fun setReplayGainAlbumMode(value: Boolean) {
+        replayGainAlbumMode.value = value
+        prefs.edit().putBoolean(KEY_REPLAYGAIN_ALBUM_MODE, value).apply()
+    }
+
+    fun setReplayGainLevelingMode(value: ReplayGainLevelingMode) {
+        replayGainLevelingMode.value = value
+        prefs.edit().putString(KEY_REPLAYGAIN_LEVELING_MODE, value.name).apply()
+    }
+
+    fun setReplayGainPreampDb(value: Float) {
+        val normalized = value.coerceIn(-12f, 12f)
+        replayGainPreampDb.value = normalized
+        prefs.edit().putFloat(KEY_REPLAYGAIN_PREAMP_DB, normalized).apply()
+    }
+
+    fun setReplayGainPreventClipping(value: Boolean) {
+        replayGainPreventClipping.value = value
+        prefs.edit().putBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, value).apply()
     }
 
     fun setAccentColor(choice: com.music.bitchord.ui.components.AccentChoice) {
@@ -3020,6 +3063,11 @@ object AppSettings {
     private const val KEY_DJ_ENABLED = "dj_enabled"
     private const val KEY_MILKDROP_VISUALIZER = "milkdrop_visualizer_enabled"
     private const val KEY_VOCAL_SEPARATION_ENABLED = "vocal_separation_enabled"
+    private const val KEY_REPLAYGAIN_ENABLED = "replaygain_enabled"
+    private const val KEY_REPLAYGAIN_ALBUM_MODE = "replaygain_album_mode"
+    private const val KEY_REPLAYGAIN_LEVELING_MODE = "replaygain_leveling_mode"
+    private const val KEY_REPLAYGAIN_PREAMP_DB = "replaygain_preamp_db"
+    private const val KEY_REPLAYGAIN_PREVENT_CLIPPING = "replaygain_prevent_clipping"
     private const val KEY_SHOW_LIBRARY_STATS = "show_library_stats"
     private const val KEY_RECENT_SOURCES = "recent_sources"
     /** Kept well past the dozen Recents shows, so "My playlists" can be ordered by when each was last played. */
