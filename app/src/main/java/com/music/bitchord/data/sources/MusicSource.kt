@@ -211,6 +211,19 @@ interface MusicSource {
     suspend fun albumDetails(albumId: String): AlbumDetailsData? = null
 
     /**
+     * Albums filed under one tag an album page names, in the service's
+     * own order for that tag. The tag arrives as a release displays it;
+     * reading it in the catalogue's own form is the implementation's
+     * business. Sources whose catalogue has no tags keep the default:
+     * no album rows. Asked only when a tag is opened — the album page
+     * draws its tags as text today, so nothing calls this yet; the
+     * hook exists with the first catalogue that can answer it
+     * (Bandcamp's Discover), the way [searchAlbums] existed ahead of
+     * its first caller.
+     */
+    suspend fun tagAlbums(tag: String): List<BrowseItem> = emptyList()
+
+    /**
      * Named collections in this source's own library — see [LibraryGroup].
      * Metadata only: this is asked when the library screen is composed, so
      * it must stay cheap (a listing call or two, never a per-group track

@@ -162,6 +162,13 @@ object SourceRegistry {
 
     private lateinit var prefs: SharedPreferences
 
+    /**
+     * The application context, kept from [init] for the sources that
+     * read the secrets store ([SourceSecrets] is context-addressed):
+     * Bandcamp's fan-list session lives there, not in its config.
+     */
+    private var appContext: Context? = null
+
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     /** Every configured source, enabled or not. */
@@ -177,6 +184,7 @@ object SourceRegistry {
     private var instances: Map<String, MusicSource> = emptyMap()
 
     fun init(context: Context) {
+        appContext = context.applicationContext
         MonochromeServer.register()
         // Same repair and degradation as AuthStore; see EncryptedPrefs.
         prefs = EncryptedPrefs.open(context, "bitchord_sources", "bitchord_sources_plain")
@@ -434,6 +442,7 @@ object SourceRegistry {
     private val GROUP_KINDS: Set<SourceKind> = setOf(
         SourceKind.ADDON,
         SourceKind.INTERNET_ARCHIVE,
+        SourceKind.BANDCAMP,
     )
 
     /**
@@ -739,6 +748,7 @@ object SourceRegistry {
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
         SourceKind.INTERNET_ARCHIVE -> InternetArchiveSource(config)
         SourceKind.JAMENDO -> JamendoSource(config)
+        SourceKind.BANDCAMP -> BandcampSource(config, appContext)
         SourceKind.YOUTUBE -> YouTubeSource(config)
     }
 
@@ -789,6 +799,7 @@ object SourceRegistry {
             SourceKind.JIOSAAVN,
             SourceKind.INTERNET_ARCHIVE,
             SourceKind.JAMENDO,
+            SourceKind.BANDCAMP,
             SourceKind.YOUTUBE,
         )
 
