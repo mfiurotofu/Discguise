@@ -632,6 +632,9 @@ object AppSettings {
     val convolutionEqEnabled = MutableStateFlow(false)
     val convolutionEqImpulseName = MutableStateFlow("")
 
+    /** Advertises the phone as a local UPnP/DLNA MediaRenderer while enabled. */
+    val dlnaRendererEnabled = MutableStateFlow(false)
+
     /** The Statistics banner at the top of the Library: off until asked for. */
     val showLibraryStats = MutableStateFlow(false)
 
@@ -1355,6 +1358,7 @@ object AppSettings {
         replayGainPreventClipping.value = prefs.getBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, true)
         convolutionEqEnabled.value = prefs.getBoolean(KEY_CONVOLUTION_EQ_ENABLED, false)
         convolutionEqImpulseName.value = prefs.getString(KEY_CONVOLUTION_EQ_IMPULSE_NAME, "").orEmpty()
+        dlnaRendererEnabled.value = prefs.getBoolean(KEY_DLNA_RENDERER_ENABLED, false)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
         recentSources.value = runCatching {
             val array = org.json.JSONArray(prefs.getString(KEY_RECENT_SOURCES, "[]"))
@@ -2122,6 +2126,11 @@ object AppSettings {
     fun setReplayGainPreventClipping(value: Boolean) {
         replayGainPreventClipping.value = value
         prefs.edit().putBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, value).apply()
+    }
+
+    fun setDlnaRendererEnabled(value: Boolean) {
+        dlnaRendererEnabled.value = value
+        prefs.edit().putBoolean(KEY_DLNA_RENDERER_ENABLED, value).apply()
     }
 
     fun setConvolutionEqEnabled(value: Boolean) {
@@ -3092,6 +3101,7 @@ object AppSettings {
     private const val KEY_REPLAYGAIN_PREVENT_CLIPPING = "replaygain_prevent_clipping"
     private const val KEY_CONVOLUTION_EQ_ENABLED = "convolution_eq_enabled"
     private const val KEY_CONVOLUTION_EQ_IMPULSE_NAME = "convolution_eq_impulse_name"
+    private const val KEY_DLNA_RENDERER_ENABLED = "dlna_renderer_enabled"
     private const val KEY_SHOW_LIBRARY_STATS = "show_library_stats"
     private const val KEY_RECENT_SOURCES = "recent_sources"
     /** Kept well past the dozen Recents shows, so "My playlists" can be ordered by when each was last played. */

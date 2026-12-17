@@ -2967,4 +2967,7 @@
     <string name="m3u_archive_export_subtitle">Save every playlist as M3U files in one ZIP. Tracks without a local audio file are skipped.</string>
     <string name="m3u_archive_export_result">Included %1$d playlists; exported %2$d tracks and skipped %3$d unavailable tracks.</string>
     <string name="m3u_archive_export_failed">Could not create the M3U ZIP: %1$s</string>
+    <string name="dlna_renderer">DLNA / UPnP Renderer</string>
+    <string name="dlna_renderer_subtitle">Allow devices on your local network to control playback on this phone. Uses a foreground service and is off by default.</string>
+    <string name="dlna_renderer_active_notification">Ready for playback requests on your local network</string>
 </resources>

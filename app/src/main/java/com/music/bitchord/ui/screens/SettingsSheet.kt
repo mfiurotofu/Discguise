@@ -333,6 +333,7 @@ fun SettingsScreen(
     val replayGainPreventClipping by AppSettings.replayGainPreventClipping.collectAsStateWithLifecycle()
     val replayGainScanState by ReplayGainScanner.state.collectAsStateWithLifecycle()
     val convolutionEqEnabled by AppSettings.convolutionEqEnabled.collectAsStateWithLifecycle()
+    val dlnaRendererEnabled by AppSettings.dlnaRendererEnabled.collectAsStateWithLifecycle()
     val convolutionEqImpulseName by AppSettings.convolutionEqImpulseName.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
     val directSourceStream by AppSettings.directSourceStream.collectAsStateWithLifecycle()
@@ -2471,6 +2472,21 @@ fun SettingsScreen(
                     title = worldRadioTitle,
                     subtitle = stringResource(R.string.world_radio_choose_city),
                     onClick = onWorldRadio,
+                )
+            }
+            val dlnaTitle = stringResource(R.string.dlna_renderer)
+            row(dlnaTitle, "dlna", "upnp", "renderer", "cast", divided = false) {
+                SettingsRow(
+                    icon = Icons.Rounded.Cast,
+                    title = dlnaTitle,
+                    subtitle = stringResource(R.string.dlna_renderer_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = dlnaRendererEnabled,
+                            onCheckedChange = AppSettings::setDlnaRendererEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setDlnaRendererEnabled(!dlnaRendererEnabled) },
                 )
             }
         }

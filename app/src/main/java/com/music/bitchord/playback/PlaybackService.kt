@@ -87,6 +87,7 @@ import com.music.bitchord.playback.cast.Speakers
 import com.music.bitchord.data.connect.ConnectManager
 import com.music.bitchord.playback.cast.CastStream
 import com.music.bitchord.playback.audio.PrecisionAudioSink
+import com.music.bitchord.playback.dlna.DlnaRoutingDataSource
 import com.music.bitchord.playback.dsd.DsdExtractorsFactory
 import com.music.bitchord.playback.audio.DirectAudioProbe
 import com.music.bitchord.playback.audio.OutputNegotiator
@@ -2118,12 +2119,16 @@ class PlaybackService : MediaLibraryService() {
         // smb:// tracks read straight off the share below the cache (so they
         // cache and seek like HTTP); everything else flows as before, and the
         // YouTube resolver never sees a scheme it cannot answer.
-        val defaultDataSourceFactory = SmbDataSource.RoutingFactory(
-            DefaultDataSource.Factory(this, resolvingFactory(reopenManifests = false)),
+        val defaultDataSourceFactory = DlnaRoutingDataSource.Factory(
+            SmbDataSource.RoutingFactory(
+                DefaultDataSource.Factory(this, resolvingFactory(reopenManifests = false)),
+            ),
         )
         AudioCache.setUpstream(defaultDataSourceFactory)
-        val playbackDataSourceFactory = SmbDataSource.RoutingFactory(
-            DefaultDataSource.Factory(this, resolvingFactory(reopenManifests = true)),
+        val playbackDataSourceFactory = DlnaRoutingDataSource.Factory(
+            SmbDataSource.RoutingFactory(
+                DefaultDataSource.Factory(this, resolvingFactory(reopenManifests = true)),
+            ),
         )
         // DsdExtractorsFactory: the stock extractors plus DSF/DFF, which Media3
         // cannot open at all. A DSD file leaves the extractor as float PCM.

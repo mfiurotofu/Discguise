@@ -1630,6 +1630,16 @@ private fun BitChordApp(
         }
     }
     val controller = rememberMediaController()
+    val dlnaRendererEnabled by AppSettings.dlnaRendererEnabled.collectAsStateWithLifecycle()
+    val dlnaAppContext = LocalContext.current.applicationContext
+    LaunchedEffect(dlnaRendererEnabled, dlnaAppContext) {
+        val rendererIntent = Intent(dlnaAppContext, com.music.bitchord.playback.dlna.DlnaRendererService::class.java)
+        if (dlnaRendererEnabled) {
+            runCatching { ContextCompat.startForegroundService(dlnaAppContext, rendererIntent) }
+        } else {
+            dlnaAppContext.stopService(rendererIntent)
+        }
+    }
     val player = rememberPlayerState(controller)
     // A music video's picture follows this controller's clock — see [MusicVideoEngine].
     DisposableEffect(controller) {
