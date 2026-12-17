@@ -641,6 +641,16 @@ object AppSettings {
      */
     val djEnabled = MutableStateFlow(true)
 
+    /**
+     * The player's seek bar drawn as the playing track's waveform,
+     * measured in the background and cached (see WaveformExtractor).
+     * Off, the plain bar is drawn and no measuring happens.
+     */
+    val waveformSeekBar = MutableStateFlow(true)
+
+    /** The playing track's measured waveform, or null while there is none. Not persisted. */
+    val activeTrackWaveform = MutableStateFlow<TrackWaveform?>(null)
+
     /** Settings' "tidy radio songs automatically"; see [com.music.bitchord.playback.QueueAutoTidy]. */
     val queueTidyAuto = MutableStateFlow(false)
 
@@ -1418,6 +1428,7 @@ object AppSettings {
         showDjTab.value = prefs.getBoolean(KEY_SHOW_DJ_TAB, true)
         addonsEnabled.value = prefs.getBoolean(KEY_ADDONS_ENABLED, true)
         djEnabled.value = prefs.getBoolean(KEY_DJ_ENABLED, true)
+        waveformSeekBar.value = prefs.getBoolean(KEY_WAVEFORM_SEEK_BAR, true)
         queueTidyAuto.value = prefs.getBoolean(KEY_QUEUE_TIDY_AUTO, false)
         // The listener's groups of one song, for the queue's tidy work; kept in
         // this file so a settings backup carries them.
@@ -2282,6 +2293,11 @@ object AppSettings {
     fun setDjEnabled(value: Boolean) {
         djEnabled.value = value
         prefs.edit().putBoolean(KEY_DJ_ENABLED, value).apply()
+    }
+
+    fun setWaveformSeekBar(value: Boolean) {
+        waveformSeekBar.value = value
+        prefs.edit().putBoolean(KEY_WAVEFORM_SEEK_BAR, value).apply()
     }
 
     fun setQueueTidyAuto(value: Boolean) {
@@ -3335,6 +3351,7 @@ object AppSettings {
     private const val KEY_SHOW_DJ_TAB = "show_dj_tab"
     private const val KEY_ADDONS_ENABLED = "addons_enabled"
     private const val KEY_DJ_ENABLED = "dj_enabled"
+    private const val KEY_WAVEFORM_SEEK_BAR = "waveform_seek_bar"
     private const val KEY_QUEUE_TIDY_AUTO = "queue_tidy_auto"
     private const val KEY_SAME_SONG_LINKS = "same_song_links"
     private const val KEY_MILKDROP_VISUALIZER = "milkdrop_visualizer_enabled"
