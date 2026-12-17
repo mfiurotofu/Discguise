@@ -2865,7 +2865,7 @@ class PlaybackService : MediaLibraryService() {
             // The listener's speed, not the active player's: straight after an
             // Advanced Automix blend the active player is still easing off its
             // beatmatch stretch, and copying that would keep it for good.
-            standbyPlayer.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+            standbyPlayer.setDialSpeed(AppSettings.playbackSpeed.value)
             standbyPlayer.volume = 0f
             standbyPlayer.setMediaItems(newItems, currentIndex, alignedStartPos)
             spareLoudness().track(mediaId, nextMediaIdOf(standbyPlayer))
@@ -4428,6 +4428,39 @@ class PlaybackService : MediaLibraryService() {
      * @param alreadyAudible whether the track was already sounding when it
      *   became current, which is only true of a crossfade handoff.
      */
+    /** The song Audio Effects last saw, to tell a new song from the same one again. */
+    private var audioFxSongId: String? = null
+
+    /**
+     * With Audio Effects' chain broken, a new song starts back at normal: a
+     * skip, the queue moving on, a jump, a crossfade into it. The same song
+     * again (repeat one, a seek) keeps them. A song with effects of its own
+     * (its lock closed) starts with those, and with the chain connected the
+     * carried effects follow. Each effect eases back on its own. Called from
+     * [onTrackBecameCurrent], the one funnel every real transition passes
+     * through (a quality swap of the same song returns before it).
+     */
+    private fun resetAudioFxOnSongChange(mediaId: String?, reason: Int) {
+        val from = audioFxSongId
+        audioFxSongId = mediaId
+        com.music.bitchord.data.settings.SongAudioFx.playingId = mediaId
+        val repeat = reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
+        val own = com.music.bitchord.data.settings.SongAudioFx.of(mediaId)
+        val chain = AppSettings.playbackFxChain.value
+        val target = com.music.bitchord.data.settings.AudioFx.onSongStart(
+            own = own,
+            chain = chain,
+            heard = AppSettings.audioFx(),
+            carried = AppSettings.carriedAudioFx(),
+            fromId = from,
+            toId = mediaId,
+            repeat = repeat,
+        ) ?: return
+        // A song's own effects, or what the chain carries: heard, the carried
+        // ones kept as they are. Back to normal with the chain broken: kept so.
+        if (own == null && !chain) AppSettings.resetAudioFxToNormal() else AppSettings.previewAudioFx(target)
+    }
+
     private fun onTrackBecameCurrent(
         mediaItem: MediaItem?,
         previousEnded: Boolean,
@@ -4435,6 +4468,7 @@ class PlaybackService : MediaLibraryService() {
         alreadyAudible: Boolean = false,
     ) {
         val exoPlayer = player ?: return
+        resetAudioFxOnSongChange(mediaItem?.mediaId, reason)
         syncBoundedContextCursor(exoPlayer, mediaItem)
         if (boundedContextWindow != null && !ListenTogether.state.value.inParty) {
             saveBoundedContextSnapshot(exoPlayer)
@@ -7846,7 +7880,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun applySettings(player: ExoPlayer) {
         player.skipSilenceEnabled = AppSettings.skipSilence.value
-        player.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+        player.setDialSpeed(AppSettings.playbackSpeed.value)
         // Restore persisted shuffle and repeat states on startup. Assign both
         // values: Android can destroy and recreate the service while retaining
         // this process, so QueueShuffle's process-wide object may still hold
@@ -8284,8 +8318,41 @@ class PlaybackService : MediaLibraryService() {
             // when it restores the rate, so the change still lands.
             AppSettings.playbackSpeed.collect { speed ->
                 if (crossfade?.isTransitioning() == true) return@collect
-                crossfade?.applyPlaybackSpeed(speed) ?: eachPlayer { it.setPlaybackSpeed(speed) }
+                crossfade?.applyPlaybackSpeed(speed) ?: eachPlayer { it.setDialSpeed(speed) }
             }
+        }
+        scope.launch {
+            // The pitch alone: each player keeps the rate it has (a blend's
+            // stretch included) and takes the pitch the setting now says.
+            AppSettings.playbackPitchShift.drop(1).collect {
+                eachPlayer { it.setDialSpeed(it.playbackParameters.speed) }
+            }
+        }
+        scope.launch {
+            // Every chain reads the one target and eases its own mix to it.
+            AppSettings.playbackReverb.collect { percent ->
+                com.music.bitchord.playback.audio.ReverbProcessor.target =
+                    com.music.bitchord.playback.audio.ReverbProcessor.amountFor(percent)
+            }
+        }
+        scope.launch {
+            // The song effects are put on in: what a new song is told apart from,
+            // also where the queue came back at start with no transition of its own.
+            combine(
+                AppSettings.playbackSpeed,
+                AppSettings.playbackPitchShift,
+                AppSettings.playbackReverb,
+                AppSettings.playbackMuffle,
+                AppSettings.playbackCircle,
+            ) { _, _, _, _, _ -> AppSettings.audioFx() }.collect { fx ->
+                if (!fx.isNormal && audioFxSongId == null) audioFxSongId = player?.currentMediaItem?.mediaId
+            }
+        }
+        scope.launch {
+            AppSettings.playbackMuffle.collect { com.music.bitchord.playback.audio.FxFilterProcessor.lowPassTarget = it.coerceIn(0, 100) / 100f }
+        }
+        scope.launch {
+            AppSettings.playbackCircle.collect { com.music.bitchord.playback.audio.FxFilterProcessor.panTarget = it.coerceIn(0, 100) / 100f }
         }
         scope.launch {
             lyricsSettingChanges(
@@ -10906,7 +10973,10 @@ class PlaybackService : MediaLibraryService() {
             ?: metadata
 
     private fun carSpeed(parameters: PlaybackParameters): PlaybackParameters =
-        if (inCar) parameters.withSpeed(AppSettings.playbackSpeed.value) else parameters
+        if (inCar) PlaybackParameters(
+            AppSettings.playbackSpeed.value,
+            dialPitch(AppSettings.playbackPitchShift.value, AppSettings.playbackSpeed.value),
+        ) else parameters
 
     private fun MediaItem.inGroup(title: String): MediaItem = buildUpon()
         .setMediaMetadata(
