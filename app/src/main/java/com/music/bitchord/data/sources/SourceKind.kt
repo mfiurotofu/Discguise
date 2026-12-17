@@ -292,6 +292,26 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /** Tidal's catalogue, with lossless streams negotiated through Zarz after one-time verification. */
+    TIDAL(
+        label = "Tidal",
+        detail = "Search Tidal tracks and play lossless audio after one-time Zarz verification.",
+        labels = listOf("Lossless", "FLAC", "Hi-Res"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 2,
+    ),
+
+    /** Qobuz's public catalogue with lossless streams returned by Zarz. */
+    QOBUZ(
+        label = "Qobuz",
+        detail = "Search Qobuz tracks and play lossless audio after one-time Zarz verification.",
+        labels = listOf("Lossless", "FLAC", "Hi-Res"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 2,
+    ),
+
     METADATA(
         label = "Metadata",
         detail = "Fills in the facts other sources leave blank \u2014 durations, years, " +
@@ -345,6 +365,9 @@ enum class SourceKind(
         rank = 3,
     ),
     ;
+
+    /** Whether this kind's streams are brokered by Zarz and need its one-time verification. */
+    val isZarzProvider: Boolean get() = this == TIDAL || this == QOBUZ
 
     /** Whether this is a source the user configured, rather than one that ships. */
     val isUserAdded: Boolean get() = rank == USER_ADDED

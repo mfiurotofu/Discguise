@@ -54,9 +54,10 @@ data class SourceConfig(
      * JioSaavn is opt-in because catalogue matches can select the wrong recording, and Monochrome
      * because it leans on a server that is not ours: the listener turns it on on the Sources screen.
      * Khinsider is opt-in because it reads a third-party site's public pages.
+     * Tidal and Qobuz are opt-in because each needs its one-time Zarz verification first.
      */
     val enabled: Boolean = kind != SourceKind.JIOSAAVN && kind != SourceKind.MONOCHROME &&
-        kind != SourceKind.KHINSIDER,
+        kind != SourceKind.KHINSIDER && kind != SourceKind.TIDAL && kind != SourceKind.QOBUZ,
     /**
      * The addon's `allowDownloads`, as its manifest last said. Stored rather
      * than asked each time so the answer is there without a request — see
@@ -133,7 +134,11 @@ data class SourceConfig(
 
     /** Whether this has enough filled in to be worth contacting at all. */
     val isComplete: Boolean
-        get() = !kind.needsServer || baseUrl.isNotBlank()
+        get() = when {
+            kind.isZarzProvider -> com.music.bitchord.data.sources.lossless.ZarzSession.sessionFor(kind)
+                ?.verified?.value == true
+            else -> !kind.needsServer || baseUrl.isNotBlank()
+        }
 }
 
 /**
@@ -193,6 +198,10 @@ object SourceRegistry {
         MonochromeServer.register()
         // Same repair and degradation as AuthStore; see EncryptedPrefs.
         prefs = EncryptedPrefs.open(context, "bitchord_sources", "bitchord_sources_plain")
+        // Zarz sessions live in the protected store the line above opened, and
+        // the lossless sources keep their DASH manifests in the cache dir.
+        com.music.bitchord.data.sources.lossless.LosslessProvider.reloadAll()
+        com.music.bitchord.data.sources.lossless.LosslessMusicSource.init(context.applicationContext)
 
         val stored = prefs.getString(KEY_SOURCES, null)?.let(::decodeStored) ?: emptyList()
         val jioOptInMigrationDone = prefs.getBoolean(KEY_JIOSAAVN_OPT_IN_V1, false)
@@ -787,6 +796,8 @@ object SourceRegistry {
         SourceKind.JELLYFIN -> JellyfinMusicSource(config, appContext)
         SourceKind.NAVIDROME -> NavidromeMusicSource(config, appContext)
         SourceKind.KHINSIDER -> KhinsiderSource(config)
+        SourceKind.TIDAL -> com.music.bitchord.data.sources.lossless.LosslessMusicSource(config)
+        SourceKind.QOBUZ -> com.music.bitchord.data.sources.lossless.LosslessMusicSource(config)
         SourceKind.METADATA -> MetadataSource(config, appContext)
         SourceKind.NOW_PLAYING_POST -> NowPlayingPostSource(config, appContext)
         SourceKind.YOUTUBE -> YouTubeSource(config)
@@ -818,6 +829,18 @@ object SourceRegistry {
      * each place that forgot silently falling back to treating the track as
      * YouTube's.
      */
+    /**
+     * A value in the registry's own encrypted store under its own key, outside
+     * every source config: the Zarz sessions live here, since a session is a
+     * credential and a credential does not travel with a config (the
+     * per-config store is [SourceSecrets]).
+     */
+    internal fun readProtectedValue(key: String): String? =
+        if (::prefs.isInitialized) prefs.getString("protected_$key", null) else null
+
+    internal fun writeProtectedValue(key: String, value: String): Boolean =
+        ::prefs.isInitialized && prefs.edit().putString("protected_$key", value).commit()
+
     fun trackKey(configId: String, trackId: String) = "$PREFIX$configId$SEPARATOR$trackId"
 
     /** The `(configId, trackId)` inside a [trackKey], or null if this is an ordinary YouTube id. */
@@ -879,6 +902,8 @@ object SourceRegistry {
             SourceKind.JELLYFIN,
             SourceKind.NAVIDROME,
             SourceKind.KHINSIDER,
+            SourceKind.TIDAL,
+            SourceKind.QOBUZ,
             SourceKind.METADATA,
             SourceKind.NOW_PLAYING_POST,
             SourceKind.YOUTUBE,
