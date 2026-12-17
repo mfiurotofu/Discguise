@@ -80,6 +80,21 @@ object SourceUserSettings {
                 type = "text",
             ),
         ),
+        // Bandcamp asks for one public value: the listener's user
+        // name, under which their wishlist and collection are public
+        // pages. The fan-list session cookie is NOT declared here —
+        // it is a credential, and this table's own rule (and the
+        // Discguise review) puts those in SourceSecrets; BandcampSource
+        // reads it from there under the key `identity_cookie`. Until a
+        // secrets editor exists, the cookie simply stays unset, which
+        // the source reads as "anonymous" — enough for any public list.
+        "BANDCAMP" to listOf(
+            AddonSetting(
+                key = "username",
+                label = "Bandcamp user name",
+                type = "text",
+            ),
+        ),
     )
 
     /** The settings [kind] asks the user for, or none. */
