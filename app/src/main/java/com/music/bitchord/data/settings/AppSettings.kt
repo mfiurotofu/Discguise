@@ -476,6 +476,32 @@ object AppSettings {
     val equalizerPreset = MutableStateFlow(EqualizerPreset.FLAT)
 
     val playbackSpeed = MutableStateFlow(1.0f)
+
+    /** Audio Effects: whether the pitch moves with the speed. */
+    val playbackPitchShift = MutableStateFlow(false)
+
+    /** Audio Effects: the reverb under the song, 0 to 100 (%). */
+    val playbackReverb = MutableStateFlow(0)
+
+    /** Audio Effects: Muffle, a low-pass, 0 (off) to 100. */
+    val playbackMuffle = MutableStateFlow(0)
+
+    /** Audio Effects: 8D, the song circling the head, 0 (off) to 100 (fastest). */
+    val playbackCircle = MutableStateFlow(0)
+
+    /**
+     * Audio Effects' chain: connected, the effects carry on from song to song;
+     * broken (the default), the next song starts back at normal. Stored under
+     * the key the old lock used, which meant just this: a device that had the
+     * lock on has the chain connected. (The lock is now per song: see [SongAudioFx].)
+     */
+    val playbackFxChain = MutableStateFlow(false)
+
+    /** The effects the chain carries on to the next songs: the last saved with it connected. */
+    @Volatile
+    private var carriedFx = AudioFx.NORMAL
+
+    fun carriedAudioFx(): AudioFx = carriedFx
     val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
 
@@ -1294,6 +1320,18 @@ object AppSettings {
         equalizerBands.value = readEqualizerBands()
         equalizerPreset.value = EqualizerPreset.matching(equalizerBands.value)
         playbackSpeed.value = prefs.getFloat(KEY_SPEED, 1.0f)
+        playbackPitchShift.value = prefs.getBoolean(KEY_PITCH_SHIFT, false)
+        playbackReverb.value = prefs.getInt(KEY_REVERB, 0).coerceIn(0, 100)
+        playbackMuffle.value = prefs.getInt(KEY_MUFFLE, 0).coerceIn(0, 100)
+        playbackCircle.value = prefs.getInt(KEY_CIRCLE, 0).coerceIn(0, 100)
+        playbackFxChain.value = prefs.getBoolean(KEY_FX_LOCK, false)
+        carriedFx = AudioFx(
+            speed = playbackSpeed.value,
+            pitchShift = playbackPitchShift.value,
+            reverb = playbackReverb.value,
+            muffle = playbackMuffle.value,
+            circle = playbackCircle.value,
+        )
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "SYSTEM")
         }.getOrDefault(ThemeMode.SYSTEM)
@@ -1802,7 +1840,109 @@ object AppSettings {
 
     fun setPlaybackSpeed(value: Float) {
         playbackSpeed.value = value
+        if (playbackFxUnsaved) return
         prefs.edit().putFloat(KEY_SPEED, value).apply()
+    }
+
+    fun setPlaybackPitchShift(value: Boolean) {
+        playbackPitchShift.value = value
+        if (playbackFxUnsaved) return
+        prefs.edit().putBoolean(KEY_PITCH_SHIFT, value).apply()
+    }
+
+    fun setPlaybackReverb(value: Int) {
+        val clamped = value.coerceIn(0, 100)
+        playbackReverb.value = clamped
+        if (playbackFxUnsaved) return
+        prefs.edit().putInt(KEY_REVERB, clamped).apply()
+    }
+
+    fun setPlaybackMuffle(value: Int) {
+        val clamped = value.coerceIn(0, 100)
+        playbackMuffle.value = clamped
+        if (playbackFxUnsaved) return
+        prefs.edit().putInt(KEY_MUFFLE, clamped).apply()
+    }
+
+    fun setPlaybackCircle(value: Int) {
+        val clamped = value.coerceIn(0, 100)
+        playbackCircle.value = clamped
+        if (playbackFxUnsaved) return
+        prefs.edit().putInt(KEY_CIRCLE, clamped).apply()
+    }
+
+    fun setPlaybackFxChain(value: Boolean) {
+        playbackFxChain.value = value
+        if (playbackFxUnsaved) return
+        prefs.edit().putBoolean(KEY_FX_LOCK, value).apply()
+    }
+
+    /** What Audio Effects is set to now, heard. */
+    fun audioFx(): AudioFx = AudioFx(
+        speed = playbackSpeed.value,
+        pitchShift = playbackPitchShift.value,
+        reverb = playbackReverb.value,
+        muffle = playbackMuffle.value,
+        circle = playbackCircle.value,
+    )
+
+    /** [fx] heard at once and not written: Audio Effects' live preview, or its undo on a dismiss. */
+    fun previewAudioFx(fx: AudioFx) {
+        // The pitch first, so the speed lands with it.
+        playbackPitchShift.value = fx.pitchShift
+        playbackSpeed.value = fx.speed
+        playbackReverb.value = fx.reverb.coerceIn(0, 100)
+        playbackMuffle.value = fx.muffle.coerceIn(0, 100)
+        playbackCircle.value = fx.circle.coerceIn(0, 100)
+    }
+
+    /**
+     * Audio Effects' Save: [fx] with its two switches.
+     * - [lock] closed: [fx] are [songId]'s own, every time it plays; open: its own go.
+     * - [chain] connected: [fx] carry on to the next songs (kept, as before).
+     * - Chain broken, lock open: [fx] for this play (kept, and put back to
+     *   normal at the next song, as before).
+     * - Chain broken, lock closed: heard now, and nothing else is changed:
+     *   what the chain carried stays what it was.
+     */
+    fun saveAudioFx(fx: AudioFx, chain: Boolean, lock: Boolean, songId: String?) {
+        val rule = AudioFx.saveRule(chain, lock)
+        if (songId != null) {
+            if (rule.forSong) SongAudioFx.put(songId, fx) else SongAudioFx.remove(songId)
+        }
+        setPlaybackFxChain(chain)
+        if (rule.keep) {
+            writeAudioFx(fx)
+            if (rule.carry) carriedFx = fx
+        } else {
+            previewAudioFx(fx)
+        }
+    }
+
+    /** [fx] heard and kept. */
+    private fun writeAudioFx(fx: AudioFx) {
+        setPlaybackPitchShift(fx.pitchShift)
+        setPlaybackSpeed(fx.speed)
+        setPlaybackReverb(fx.reverb)
+        setPlaybackMuffle(fx.muffle)
+        setPlaybackCircle(fx.circle)
+    }
+
+    /** The next song starting back at normal (the chain broken): normal heard and kept. */
+    fun resetAudioFxToNormal() = writeAudioFx(AudioFx.NORMAL)
+
+    /**
+     * Debug builds' "fx_unsaved": speed, pitch and reverb changes heard but not
+     * written (nor synced) until a restart. Off otherwise.
+     */
+    @Volatile
+    private var playbackFxUnsaved = false
+
+    fun playbackFxUnsaved(): Boolean = playbackFxUnsaved
+
+    fun keepPlaybackFxUnsaved(on: Boolean) {
+        playbackFxUnsaved = on
+        SongAudioFx.unsaved = on
     }
 
     fun setShowNerdStats(value: Boolean) {
@@ -3045,6 +3185,11 @@ object AppSettings {
     private const val KEY_EQ_BALANCE = "equalizer_balance"
     private const val KEY_EQ_BANDS = "equalizer_bands"
     private const val KEY_SPEED = "playback_speed"
+    private const val KEY_PITCH_SHIFT = "playback_pitch_shift"
+    private const val KEY_REVERB = "playback_reverb"
+    private const val KEY_MUFFLE = "playback_muffle"
+    private const val KEY_CIRCLE = "playback_circle"
+    private const val KEY_FX_LOCK = "playback_fx_lock"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"
