@@ -208,6 +208,38 @@ class InternetArchiveSource(
     }
 
     /**
+     * Items the Archive files under one subject, as album rows — the
+     * subject is the catalogue's own tag field, the same one
+     * [albumDetails] reads back off an item. The tag arrives as a
+     * release or a genre list displays it and is read in the form
+     * subjects take: lowercased, with dashes turned back to the spaces
+     * the subject keeps ("hip-hop" names the subject "hip hop"). The
+     * rows are the search rows' own shape, version folders included,
+     * so an opened row is answered by [albumTracks] exactly as a
+     * search row is. A subject the Archive does not hold answers
+     * empty.
+     */
+    override suspend fun tagAlbums(tag: String): List<BrowseItem> =
+        withTimeoutOrNull(SEARCH_TIMEOUT_MS) { tagAlbumsWithin(tag) } ?: emptyList()
+
+    private suspend fun tagAlbumsWithin(tag: String): List<BrowseItem> =
+        withContext(Dispatchers.IO) {
+            if (AppSettings.offlineForced.value) return@withContext emptyList()
+            val subject = tag.trim().lowercase(Locale.ROOT)
+                .replace('-', ' ')
+                .replace(Regex("[\"\\]"), "")
+                .replace(Regex("\\s+"), " ")
+                .trim()
+            if (subject.isEmpty()) return@withContext emptyList()
+            val items = searchItems("subject:\"$subject\"", TAG_ITEM_ROWS).distinctBy { it.identifier }
+            coroutineScope {
+                items.map { item -> async { albumRowsFor(item) } }
+                    .awaitAll()
+                    .flatten()
+            }
+        }
+
+    /**
      * One item's tracks, fetched when its search row is opened. The
      * item is named by its own metadata page here — a row opened from
      * search arrives carrying nothing but the identifier — and
@@ -753,6 +785,8 @@ class InternetArchiveSource(
          */
         const val SEARCH_TIMEOUT_MS = 30_000L
         const val MAX_ITEMS = 5
+        /** Items asked for under one subject tag. */
+        const val TAG_ITEM_ROWS = 16
         const val MAX_TRACKS_PER_ITEM = 100
 
         /** Subject tags kept for an album page. */

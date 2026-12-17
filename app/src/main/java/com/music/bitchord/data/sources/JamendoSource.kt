@@ -1,5 +1,7 @@
 package com.music.bitchord.data.sources
 
+import com.music.bitchord.data.model.BrowseItem
+import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +21,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
 import java.io.IOException
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -87,6 +90,73 @@ class JamendoSource(
             val results = json["results"]?.jsonArray ?: return@withContext emptyList()
             results.mapNotNull { element -> trackSong(element.jsonObject) }
         }
+
+    /**
+     * Albums the catalogue files under one tag, as rows to open — the
+     * API's own `tags` filter on its albums listing, read in the
+     * catalogue's tag form: lowercased with every run of
+     * non-alphanumerics folded away, the shape its published tags take
+     * ("hip-hop" and "hip hop" both name the tag it keeps as "hiphop").
+     * A tag the catalogue does not hold answers empty, as does every
+     * call made without the listener's own client_id (see the class
+     * doc) — a missing shelf, never a failure aimed at the screen.
+     */
+    override suspend fun tagAlbums(tag: String): List<BrowseItem> =
+        withContext(Dispatchers.IO) {
+            if (AppSettings.offlineForced.value) return@withContext emptyList()
+            val id = clientId ?: return@withContext emptyList()
+            val norm = normalizeTagName(tag)
+            if (norm.isEmpty()) return@withContext emptyList()
+            val url = apiUrl(
+                id, "albums",
+                mapOf(
+                    "tags" to norm,
+                    "limit" to TAG_ALBUM_LIMIT.toString(),
+                ),
+            )
+            val json = fetchJson(url) ?: return@withContext emptyList()
+            if (!apiStatusOk(json)) return@withContext emptyList()
+            val results = json["results"]?.jsonArray ?: return@withContext emptyList()
+            results.mapNotNull { element ->
+                val album = element.jsonObject
+                val albumId = album["id"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+                    ?: return@mapNotNull null
+                val title = album["name"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+                    ?: return@mapNotNull null
+                BrowseItem(
+                    browseId = albumId,
+                    title = title,
+                    subtitle = album["artist_name"]?.jsonPrimitive?.content.orEmpty(),
+                    thumbnailUrl = album["image"]?.jsonPrimitive?.content
+                        ?.takeIf { it != "null" && it.isNotBlank() },
+                    type = BrowseType.ALBUM,
+                )
+            }
+        }
+
+    /** One tag album's tracks, fetched when its row is opened. */
+    override suspend fun albumTracks(albumId: String): List<Song> =
+        withContext(Dispatchers.IO) {
+            if (AppSettings.offlineForced.value) return@withContext emptyList()
+            val id = clientId ?: return@withContext emptyList()
+            if (!albumId.all { it.isDigit() }) return@withContext emptyList()
+            val url = apiUrl(
+                id, "tracks",
+                mapOf(
+                    "album_id" to albumId,
+                    "limit" to MAX_RESULTS.toString(),
+                    "include" to "musicinfo",
+                ),
+            )
+            val json = fetchJson(url) ?: return@withContext emptyList()
+            if (!apiStatusOk(json)) return@withContext emptyList()
+            val results = json["results"]?.jsonArray ?: return@withContext emptyList()
+            results.mapNotNull { element -> trackSong(element.jsonObject) }
+        }
+
+    /** A tag as Jamendo's catalogue names it — see [tagAlbums]. */
+    private fun normalizeTagName(tag: String): String =
+        tag.trim().lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "")
 
     /** One API track object as a song in this source's key space. */
     private fun trackSong(track: JsonObject): Song? {
@@ -192,6 +262,8 @@ class JamendoSource(
     private companion object {
         const val MAX_QUERY_LENGTH = 160
         const val MAX_RESULTS = 50
+        /** Albums asked for under one tag. */
+        const val TAG_ALBUM_LIMIT = 24
         const val MAX_JSON_BYTES = 2 * 1024 * 1024
         const val USER_AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
         val API_BASE = "https://api.jamendo.com/v3.0/".toHttpUrlOrNull()!!
