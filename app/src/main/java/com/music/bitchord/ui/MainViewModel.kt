@@ -107,6 +107,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import com.music.bitchord.data.sources.AddonSource
 import com.music.bitchord.data.sources.SourceKind
+import com.music.bitchord.data.sources.MetadataEnricher
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.sources.RemoteLibraryGroup
 import com.music.bitchord.data.sources.SourceResolver
@@ -2874,6 +2875,36 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }.filter { SourceRegistry.permitsForPlayback(SourceRegistry.parseTrackKey(it.videoId)?.first, ceiling) }
                 .map { SearchResult.Track(it) }
             addExtras(request, key, rows)
+            enrichAddonRows(request, rows)
+        }
+    }
+
+    /**
+     * Completes the addon rows the mix just landed, in the background -- a
+     * row's missing duration, a missing album -- and swaps the completed
+     * rows in if this search is still the one on screen. See
+     * [MetadataEnricher]. This was the per-source search's enrichment
+     * before 2.4.1 dissolved the scopes into the one mixed list; the addon
+     * rows are the catalogue rows it served.
+     */
+    private fun enrichAddonRows(request: SearchRequest, rows: List<SearchResult>) {
+        val tracks = rows.mapNotNull { (it as? SearchResult.Track)?.song }
+        if (tracks.isEmpty()) return
+        viewModelScope.launch {
+            val enriched = runCatching { MetadataEnricher.enrichAll(tracks) }.getOrNull() ?: return@launch
+            if (enriched == tracks) return@launch
+            if (request.requestId != newestRequestId.get()) return@launch
+            val current = _results.value as? UiState.Success ?: return@launch
+            val bySong = tracks.zip(enriched).toMap()
+            _results.value = UiState.Success(
+                current.data.map { row ->
+                    if (row is SearchResult.Track) {
+                        bySong[row.song]?.let { SearchResult.Track(it) } ?: row
+                    } else {
+                        row
+                    }
+                },
+            )
         }
     }
 
@@ -3569,6 +3600,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 } else {
                     it
+                }
+            }
+            // The metadata layer completes an artist page's blanks \u2014
+            // a biography the catalogue did not write, a picture it did
+            // not hand out \u2014 in the background; the completed values
+            // are laid in only where the page still has none. See
+            // MetadataEnricher.enrichArtistPage.
+            if (resolved == BrowseType.ARTIST && state is UiState.Success) {
+                viewModelScope.launch {
+                    val page = _detailStack.value.firstOrNull { it.browseId == browseId }
+                        ?: return@launch
+                    if (!page.description.isNullOrBlank() && !page.thumbnailUrl.isNullOrBlank()) {
+                        return@launch
+                    }
+                    val enriched = runCatching { MetadataEnricher.enrichArtistPage(page) }
+                        .getOrNull() ?: return@launch
+                    if (enriched == page) return@launch
+                    _detailStack.value = _detailStack.value.map {
+                        if (it.browseId == browseId) {
+                            it.copy(
+                                description = it.description?.takeIf { d -> d.isNotBlank() }
+                                    ?: enriched.description,
+                                thumbnailUrl = it.thumbnailUrl?.takeIf { u -> u.isNotBlank() }
+                                    ?: enriched.thumbnailUrl,
+                            )
+                        } else {
+                            it
+                        }
+                    }
                 }
             }
             // Only once the first page is on screen: [fillIn] appends to it,

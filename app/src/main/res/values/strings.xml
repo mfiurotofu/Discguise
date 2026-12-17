@@ -1352,6 +1352,7 @@
     <string name="source_jamendo" translatable="false">Jamendo</string>
     <string name="source_bandcamp" translatable="false">Bandcamp</string>
     <string name="source_soundcloud" translatable="false">SoundCloud</string>
+    <string name="source_metadata" translatable="false">Metadata</string>
     <string name="source_youtube_music" translatable="false">YouTube Music</string>
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
     <string name="onboarding_title">Millions of songs, stream on Discguise</string>
