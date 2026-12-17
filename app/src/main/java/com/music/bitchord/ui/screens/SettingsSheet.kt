@@ -454,6 +454,7 @@ fun SettingsScreen(
     // check by looking at the app afterwards. Held per direction, or an import's
     // result reports itself under the word "Export".
     var exportStatus by remember { mutableStateOf<String?>(null) }
+    var m3uExportStatus by remember { mutableStateOf<String?>(null) }
     var importStatus by remember { mutableStateOf<String?>(null) }
     var confirmImport by remember { mutableStateOf(false) }
     var confirmClearSongCache by remember { mutableStateOf(false) }
@@ -520,6 +521,31 @@ fun SettingsScreen(
                 },
                 onFailure = {
                     context.getString(R.string.export_failed, it.message ?: context.getString(R.string.unknown_error))
+                },
+            )
+        }
+    }
+    val m3uExportPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { target ->
+        if (target == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            m3uExportStatus = runCatching {
+                com.music.bitchord.data.M3uPlaylistArchiveExporter.write(context, target)
+            }.fold(
+                onSuccess = { summary ->
+                    context.getString(
+                        R.string.m3u_archive_export_result,
+                        summary.playlists,
+                        summary.exportedTracks,
+                        summary.skippedTracks,
+                    )
+                },
+                onFailure = { error ->
+                    context.getString(
+                        R.string.m3u_archive_export_failed,
+                        error.message ?: context.getString(R.string.unknown_error),
+                    )
                 },
             )
         }
@@ -2357,6 +2383,15 @@ fun SettingsScreen(
             val driveBackupTitle = stringResource(R.string.drive_backup_title)
             row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud") {
                 DriveBackupSettingsRow(title = driveBackupTitle, onClick = onDriveBackup)
+            }
+            val m3uExportTitle = stringResource(R.string.m3u_archive_export_title)
+            row(m3uExportTitle, "backup", "m3u", "playlist", "zip", divided = false) {
+                SettingsRow(
+                    icon = Icons.Rounded.FileUpload,
+                    title = m3uExportTitle,
+                    subtitle = m3uExportStatus ?: stringResource(R.string.m3u_archive_export_subtitle),
+                    onClick = { m3uExportPicker.launch("Discguise_Playlists.zip") },
+                )
             }
         }
 
