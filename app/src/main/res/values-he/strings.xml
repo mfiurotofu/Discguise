@@ -2930,4 +2930,10 @@
     <string name="now_playing_post_ok_word">posted</string>
     <string name="now_playing_post_ng_word">failed</string>
     <string name="addon_settings_loaded">This addon has settings - fill in any you need, then Save again</string>
+    <string name="source_tidal">Tidal</string>
+    <string name="source_qobuz">Qobuz</string>
+    <string name="lossless_verify_required">Verify %1$s to enable search and lossless playback.</string>
+    <string name="lossless_verify_title">Verify %1$s</string>
+    <string name="lossless_verify_failed">Could not complete verification.</string>
+    <string name="lossless_verified_toast">%1$s is verified.</string>
 </resources>
