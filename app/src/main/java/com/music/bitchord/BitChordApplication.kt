@@ -26,6 +26,7 @@ import com.music.bitchord.ui.player.AndroidPlayerHost
 import com.music.bitchord.ui.player.PlayerPlatform
 import com.music.bitchord.data.canvas.CanvasCache
 import com.music.bitchord.data.smb.SmbCoverFetcher
+import com.music.bitchord.data.sources.RemoteServerArtworkFetcher
 import com.music.bitchord.data.webdav.WebDavCoilAuth
 import com.music.bitchord.data.canvas.SpotifyToken
 import com.music.bitchord.data.spotify.SpotifyLibrary
@@ -397,6 +398,10 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
                 // Covers filed on the SMB share; anything else falls
                 // through to Coil's own fetchers. See SmbCoverFetcher.
                 add(SmbCoverFetcher.Factory())
+                // Artwork on a listener's own music server, behind its
+                // authentication; the address names the source and the
+                // image, never a credential. See RemoteServerArtworkFetcher.
+                add(RemoteServerArtworkFetcher.Factory())
                 // Artist signatures are usually SVG, which Coil can't
                 // decode without this. See ArtistSignatureRepository.
                 add(SvgDecoder.Factory())
