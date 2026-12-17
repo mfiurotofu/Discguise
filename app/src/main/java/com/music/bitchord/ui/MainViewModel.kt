@@ -661,6 +661,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (localSidecar != null) {
                     _lyrics.value = localSidecar.lines
+                    com.music.bitchord.lockscreen.NowPlayingLyrics.publishFromPlayer(videoId, localSidecar.lines)
                     _lyricsSource.value = localSidecar.source
                     _lyricsChecked.value = true
                     return@launch
@@ -674,6 +675,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (localUri != null) {
                 EmbeddedLyrics.forUri(getApplication(), localUri)?.let { embedded ->
                     _lyrics.value = embedded
+                    com.music.bitchord.lockscreen.NowPlayingLyrics.publishFromPlayer(videoId, embedded)
                     // No source to name: what the file records is the lyrics,
                     // not which of the eight services they came from months ago.
                     _lyricsSource.value = null
@@ -709,6 +711,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             )
             val selected = selectedLyricsSource?.let(lyricsProviderResults::get) ?: found
             _lyrics.value = selected?.lines
+            selected?.lines?.let { com.music.bitchord.lockscreen.NowPlayingLyrics.publishFromPlayer(videoId, it) }
             _lyricsSource.value = selected?.source
             _lyricsChecked.value = true
         }
@@ -869,6 +872,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun showLyricsResult(result: LyricsRepository.Result) {
         _lyrics.value = result.lines
+        currentLyricsRequest?.let { com.music.bitchord.lockscreen.NowPlayingLyrics.publishFromPlayer(it.videoId, result.lines) }
         _lyricsSource.value = result.source
         _lyricsChecked.value = true
     }

@@ -1716,6 +1716,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         bluetoothTracker.start()
+        com.music.bitchord.lockscreen.FloatingLyrics.attach(this)
         scope.launch {
             // A codec change (LDAC 24-bit ↔ SBC) can flip float output on or off,
             // which needs a sink rebuild, not just a route refresh. Any other real
@@ -8998,6 +8999,7 @@ class PlaybackService : MediaLibraryService() {
         castPlayback.release()
         closeAudioEffectSession()
         bluetoothTracker.stop()
+        com.music.bitchord.lockscreen.FloatingLyrics.detach(this)
         audioManager?.unregisterAudioDeviceCallback(outputDeviceCallback)
         partySync?.stop()
         partySync = null
@@ -9113,12 +9115,15 @@ class PlaybackService : MediaLibraryService() {
     private fun loadLyricsForCurrentTrack() {
         val currentSong = player?.currentMediaItem?.toSong() ?: run {
             serviceLyrics = null
+            com.music.bitchord.lockscreen.NowPlayingLyrics.publish(null, null)
             stopLyricsTicker()
             return
         }
+        com.music.bitchord.lockscreen.NowPlayingLyrics.playingNow(currentSong.videoId)
 
         if (!AppSettings.syncedLyrics.value) {
             serviceLyrics = null
+            com.music.bitchord.lockscreen.NowPlayingLyrics.publish(null, null)
             stopLyricsTicker()
             return
         }
@@ -9148,6 +9153,7 @@ class PlaybackService : MediaLibraryService() {
             withContext(Dispatchers.Main) {
                 serviceLyrics = lines
                 serviceLyricsFor = currentSong.videoId
+                com.music.bitchord.lockscreen.NowPlayingLyrics.publish(currentSong.videoId, lines)
                 // Paused too: a track chosen while paused shows its own first line now, not on Play.
                 updateLyricSubtitle()
             }
@@ -9172,6 +9178,12 @@ class PlaybackService : MediaLibraryService() {
 
     private fun updateLyricSubtitle() {
         val exoPlayer = player ?: return
+        // Ahead of the track check, so a cleared queue takes the bar away too.
+        com.music.bitchord.lockscreen.FloatingLyrics.tick(
+            this,
+            exoPlayer.isPlaying && exoPlayer.currentMediaItem != null,
+            crossfade?.loopPositionMs() ?: exoPlayer.currentPosition,
+        )
         val currentSong = exoPlayer.currentMediaItem?.toSong() ?: return
         val lines = serviceLyrics?.takeIf { serviceLyricsFor == currentSong.videoId }
         val pos = crossfade?.loopPositionMs() ?: exoPlayer.currentPosition

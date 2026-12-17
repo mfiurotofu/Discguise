@@ -2992,4 +2992,38 @@
     <string name="fx_lock_off">この曲だけ</string>
     <string name="fx_lock_desc">この曲にいつも適用</string>
     <string name="fx_chain_desc">曲が変わっても保持</string>
+
+    <!-- Floating lyrics, ported from Griffin -->
+    <string name="floating_lyrics">フローティング歌詞</string>
+    <string name="floating_lyrics_subtitle">再生中、他のアプリの上に現在の歌詞行を表示します。ドラッグで移動、タップでアプリを開く、長押しで次にアプリを開くまで隠します</string>
+    <string name="floating_lyrics_needs_permission">オンになっていますが「他のアプリの上に表示」が許可されていません — タップで許可します</string>
+    <string name="floating_lyrics_locked">フローティング歌詞を固定</string>
+    <string name="floating_lyrics_locked_subtitle">タッチが下のアプリに通り抜け、バーは動かせなくなります</string>
+    <string name="floating_settings">フローティング歌詞：見た目・タイミング・位置</string>
+    <string name="floating_lyrics_dismissed">フローティング歌詞を隠しました。次に Discguise を開くと戻ります</string>
+    <string name="floating_preview">プレビュー</string>
+    <string name="floating_preview_footer">浮かぶ先の画面のように、半分は明るく半分は暗くしています。</string>
+    <string name="floating_preview_line">いま歌われている歌詞</string>
+    <string name="floating_preview_next">次の行</string>
+    <string name="floating_lyrics_size">フローティング歌詞の文字サイズ</string>
+    <string name="floating_lyrics_size_small">小</string>
+    <string name="floating_lyrics_size_medium">中</string>
+    <string name="floating_lyrics_size_large">大</string>
+    <string name="floating_lyrics_opacity">フローティング歌詞の背景</string>
+    <string name="floating_lyrics_opacity_description">バーの濃さです。低くすると後ろの画面が透けて見えます。</string>
+    <string name="floating_next_line">次の行も表示</string>
+    <string name="floating_next_line_detail">歌われている行の下に、小さく薄く出します。</string>
+    <string name="floating_edge">文字の縁取り</string>
+    <string name="floating_edge_footer">背景を薄くした時、影や輪郭があると明るい画面でも読めます。</string>
+    <string name="floating_edge_none">なし</string>
+    <string name="floating_edge_shadow">影</string>
+    <string name="floating_edge_outline">輪郭</string>
+    <string name="floating_timing">タイミング</string>
+    <string name="floating_offset">フローティング歌詞のみ</string>
+    <string name="floating_offset_detail">プレイヤーの歌詞オフセット（現在 %1$s）に上乗せします。プラスで表示が遅くなります。</string>
+    <string name="floating_position">位置</string>
+    <string name="floating_pin">その場に固定</string>
+    <string name="floating_pin_detail">ドラッグできなくなります。タップでアプリを開く・長押しで隠すのはそのまま。タッチを通す「固定」とは別です。</string>
+    <string name="floating_reset_position">上の初期位置に戻す</string>
+    <string name="floating_reset_position_done">フローティング歌詞を上に戻しました</string>
 </resources>
