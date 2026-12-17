@@ -176,6 +176,12 @@ fun SongActionsMenu(
      */
     onPostNowPlaying: (() -> Unit)? = null,
     /**
+     * Opens Audio Effects for the playing track — see
+     * [AudioEffects]. Null hides the row — the caller passes one only for
+     * the player's own menu, where the effects are the playing track's.
+     */
+    onOpenAudioEffects: (() -> Unit)? = null,
+    /**
      * Exports vocals and accompaniment WAVs for a device-local track —
      * see [com.music.bitchord.playback.smart.VocalSeparationProcessor].
      * Null hides the row; the caller passes one only when the feature is
@@ -423,7 +429,7 @@ fun SongActionsMenu(
         // The player's own, kept in a menu of their own: the sleep timer, the Automix summary, the lyrics' timing and
         // the log, about the track playing right now rather than the song as a thing in a library.
         if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null ||
-            onPostNowPlaying != null || onSeparateStems != null
+            onPostNowPlaying != null || onSeparateStems != null || onOpenAudioEffects != null
         ) {
             if (startsGroup()) IosMenuSeparator()
             onPostNowPlaying?.let {
@@ -438,6 +444,14 @@ fun SongActionsMenu(
                 ActionRow(
                     icon = Icons.Rounded.GraphicEq,
                     label = stringResource(R.string.vocal_separation),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onOpenAudioEffects?.let {
+                ActionRow(
+                    icon = SfIcons.Tune,
+                    label = stringResource(R.string.audio_effects),
                     accent = palette.accent,
                     onClick = it,
                 )
