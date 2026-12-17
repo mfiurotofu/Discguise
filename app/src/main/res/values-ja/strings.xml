@@ -2977,4 +2977,19 @@
     <string name="dlna_renderer">DLNA / UPnP レンダラー</string>
     <string name="dlna_renderer_subtitle">ローカルネットワーク上の機器からこの端末の再生を操作できるようにします。フォアグラウンドサービスを使い、既定はオフです。</string>
     <string name="dlna_renderer_active_notification">ローカルネットワークからの再生リクエストを受け付けています</string>
+    <string name="audio_effects">オーディオエフェクト</string>
+    <string name="fx_speed">速度</string>
+    <string name="fx_normal">通常</string>
+    <string name="fx_pitch_shifted">ピッチ変更</string>
+    <string name="fx_reverb">リバーブ</string>
+    <string name="fx_muffle">こもり</string>
+    <string name="fx_circle">8D</string>
+    <string name="fx_reset">リセット</string>
+    <string name="fx_not_on_output">ビットパーフェクト出力ではこれらのエフェクトは使われません。</string>
+    <string name="fx_always_song">この曲にいつも</string>
+    <string name="fx_always_song_and_next">この曲と次の曲にいつも</string>
+    <string name="fx_lock_on">次の曲にも適用</string>
+    <string name="fx_lock_off">この曲だけ</string>
+    <string name="fx_lock_desc">この曲にいつも適用</string>
+    <string name="fx_chain_desc">曲が変わっても保持</string>
 </resources>

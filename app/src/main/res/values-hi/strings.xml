@@ -2982,4 +2982,19 @@
     <string name="dlna_renderer">DLNA / UPnP Renderer</string>
     <string name="dlna_renderer_subtitle">Allow devices on your local network to control playback on this phone. Uses a foreground service and is off by default.</string>
     <string name="dlna_renderer_active_notification">Ready for playback requests on your local network</string>
+    <string name="audio_effects">ऑडियो इफ़ेक्ट</string>
+    <string name="fx_speed">गति</string>
+    <string name="fx_normal">सामान्य</string>
+    <string name="fx_pitch_shifted">पिच बदली</string>
+    <string name="fx_reverb">रिवर्ब</string>
+    <string name="fx_muffle">धीमा-दबा</string>
+    <string name="fx_circle">8D</string>
+    <string name="fx_reset">रीसेट</string>
+    <string name="fx_not_on_output">बिट-परफ़ेक्ट आउटपुट इन इफ़ेक्ट के बिना चलता है।</string>
+    <string name="fx_always_song">इस गाने के लिए हमेशा</string>
+    <string name="fx_always_song_and_next">इस गाने और अगले गानों के लिए हमेशा</string>
+    <string name="fx_lock_on">अगले गानों के लिए रखें</string>
+    <string name="fx_lock_off">सिर्फ़ यह गाना</string>
+    <string name="fx_lock_desc">इस गाने पर हमेशा लागू करें</string>
+    <string name="fx_chain_desc">गानों के बीच बनाए रखें</string>
 </resources>
