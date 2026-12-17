@@ -2577,6 +2577,7 @@ fun NowPlayingScreen(
                                 ?.let { it.start..it.end },
                             onScrub = onScrub,
                             onScrubFinished = onScrubFinished,
+                            trackKey = song.videoId,
                         ) {
                             // Plain here: a video is no source of the glass.
                             CompositionLocalProvider(LocalPlayerGlass provides null) {
@@ -2801,6 +2802,7 @@ fun NowPlayingScreen(
                                         ?.let { it.start..it.end },
                                     onScrub = onScrub,
                                     onScrubFinished = onScrubFinished,
+                                    trackKey = song.videoId,
                                 ) {
                                     PlaybackQualityLabel(
                                         song = song,
@@ -4878,6 +4880,7 @@ fun NowPlayingScreen(
                             ?.let { it.start..it.end },
                         onScrub = onScrub,
                         onScrubFinished = onScrubFinished,
+                        trackKey = song.videoId,
                     ) {
                         // Over a full-screen Canvas the deck is blurred already, and the clip is no source of the glass.
                         CompositionLocalProvider(LocalPlayerGlass provides LocalPlayerGlass.current.takeUnless { spotifyCanvasPresentation }) {

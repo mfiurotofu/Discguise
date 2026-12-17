@@ -61,6 +61,7 @@ import com.music.bitchord.data.settings.MixMenu
 import com.music.bitchord.data.settings.PairMix
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LastPlayerScreen
+import com.music.bitchord.data.settings.TrackWaveform
 import com.music.bitchord.playback.MusicOnlyPlayback
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
@@ -144,6 +145,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val smartFadeEnabled get() = AppSettings.smartFadeEnabled
         override val smartMixInProgress get() = AppSettings.smartMixInProgress
         override val smartMixBlend get() = AppSettings.smartMixBlend
+        override val waveformSeekBar get() = AppSettings.waveformSeekBar
+        override val activeTrackWaveform get() = AppSettings.activeTrackWaveform
         override val smartMixView get() = AppSettings.smartMixView
         override val smartMixProgress get() = AppSettings.smartMixProgress
         override val smartMixPreview get() = AppSettings.smartMixPreview
