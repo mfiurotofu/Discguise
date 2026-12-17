@@ -95,6 +95,19 @@ object SourceUserSettings {
                 type = "text",
             ),
         ),
+        // SoundCloud's groups are a listener's public likes and own
+        // playlists; the profile that names them — a URL or a bare
+        // user name — is a public identifier, not a credential. The
+        // api-v2 client_id is not a setting at all: the source
+        // extracts it from SoundCloud's own pages at runtime and
+        // bundles nothing. See SoundCloudSource.
+        "SOUNDCLOUD" to listOf(
+            AddonSetting(
+                key = "profile",
+                label = "SoundCloud profile URL or username",
+                type = "text",
+            ),
+        ),
     )
 
     /** The settings [kind] asks the user for, or none. */

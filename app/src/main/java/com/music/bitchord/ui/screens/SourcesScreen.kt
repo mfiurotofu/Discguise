@@ -959,6 +959,7 @@ private fun SourceRow(
                 SourceKind.INTERNET_ARCHIVE -> SfIcons.GraphicEq
                 SourceKind.JAMENDO -> SfIcons.GraphicEq
                 SourceKind.BANDCAMP -> SfIcons.GraphicEq
+                SourceKind.SOUNDCLOUD -> SfIcons.GraphicEq
                 SourceKind.YOUTUBE -> SfIcons.PlayCircle
             },
             contentDescription = null,
@@ -1187,6 +1188,7 @@ private fun SourceKind.localizedLabelRes(): Int = when (this) {
     SourceKind.INTERNET_ARCHIVE -> R.string.source_internet_archive
     SourceKind.JAMENDO -> R.string.source_jamendo
     SourceKind.BANDCAMP -> R.string.source_bandcamp
+    SourceKind.SOUNDCLOUD -> R.string.source_soundcloud
     SourceKind.YOUTUBE -> R.string.source_youtube_music
 }
 
