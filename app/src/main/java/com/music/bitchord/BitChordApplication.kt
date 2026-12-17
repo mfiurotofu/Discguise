@@ -186,6 +186,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         traced("onCreate.AppSettings") { AppSettings.init(this, authStore) }
+        // Audio Effects kept per song, in a file of their own: see SongAudioFx.
+        com.music.bitchord.data.settings.SongAudioFx.install(this)
         // Opens the song cache on its own thread: SimpleCache scans the whole Cached songs folder, which grows with use.
         // Needs only AppSettings (the size limit) and shares nothing with the work below; joined before the download
         // queue is restored, and before onCreate returns, so PlaybackService never sees it half open.
