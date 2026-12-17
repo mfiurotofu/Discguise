@@ -5,6 +5,7 @@ import com.music.bitchord.data.proxy.ProxyRouter
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.sources.DeviceCodecs
+import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.sources.module.SharedCalls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -273,6 +274,22 @@ class AddonClient(
         declared.forEach { setting ->
             val key = setting.key.takeIf { it.isNotBlank() } ?: return@forEach
             setting.defaultValue?.let { params[key] = it }
+        }
+        // The listener's own values for this addon, read live from the
+        // registry on every request: the stored settings map, with every
+        // password-declared value taken from the secrets store (see
+        // SourceRegistry.addonSettingsFor). Live, so an edited token
+        // rides the next request without this instance being rebuilt —
+        // the config id is the only identity the overlay needs, and it
+        // is also why the manifest's ten-minute cache is harmless: the
+        // schema may be cached, the values are not cached at all. The
+        // values go out as parameters on this addon's own requests —
+        // never into a log line, a cache key, or another addon's call.
+        // The quality block below still runs after this, so the tier's
+        // own negotiation wins for the `quality` key itself.
+        val overlay = sourceId?.let { SourceRegistry.addonSettingsFor(it, declared) }.orEmpty()
+        overlay.forEach { (key, value) ->
+            if (key.isNotBlank() && value.isNotBlank()) params[key] = value
         }
         if (tier.isNotBlank()) {
             val options = declared.firstOrNull { it.key == QUALITY_KEY }

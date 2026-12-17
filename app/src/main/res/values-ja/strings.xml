@@ -2914,4 +2914,5 @@
     <string name="now_playing_post_outcome">%1$s：%2$s</string>
     <string name="now_playing_post_ok_word">投稿しました</string>
     <string name="now_playing_post_ng_word">失敗しました</string>
+    <string name="addon_settings_loaded">このアドオンには設定があります。必要な項目を入力して、もう一度保存してください</string>
 </resources>

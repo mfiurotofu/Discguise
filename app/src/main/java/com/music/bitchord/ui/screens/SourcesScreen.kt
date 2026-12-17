@@ -87,6 +87,8 @@ import com.music.bitchord.data.sources.SourceHealth
 import com.music.bitchord.data.sources.SourceUserSettings
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
+import com.music.bitchord.data.sources.addon.AddonClient
+import com.music.bitchord.data.sources.addon.AddonSetting
 import com.music.bitchord.data.sources.SourceSecrets
 import com.music.bitchord.ui.components.AddonEditorAlert
 import com.music.bitchord.ui.components.EditorField
@@ -1305,6 +1307,82 @@ internal fun SourceEditorAlert(
     val connected = stringResource(R.string.connected)
     val unreadable = stringResource(R.string.source_unrecognised)
     val alreadyAdded = stringResource(R.string.source_already_added)
+    val settingsLoaded = stringResource(R.string.addon_settings_loaded)
+
+    // An addon's declared settings, once its manifest has been read, and
+    // what the user has typed into them. Seeded from the stored config so
+    // editing an addon opens with its saved values in place; the manifest
+    // read adds the fields themselves. Password-typed values are seeded
+    // from the secrets store instead — they are never in the config.
+    var declaredSettings by remember { mutableStateOf<List<AddonSetting>>(emptyList()) }
+    val settingValues = remember {
+        mutableStateMapOf<String, String>().apply { putAll(config.settings) }
+    }
+    /** The base URL [declaredSettings] was read from; null while none has been. */
+    var settingsBaseUrl by remember { mutableStateOf<String?>(null) }
+
+    /**
+     * The setting values to store for [forBaseUrl].
+     *
+     * Blank fields are dropped — an emptied field means "back to the
+     * addon's declared default", not "send an empty value". Keys the
+     * manifest no longer declares are dropped too, but only when a
+     * manifest for this address was actually read: a server asleep at
+     * edit time must not cost the user the values they stored while it
+     * was awake. Password-typed keys are never the config's to store:
+     * they are saved to the secrets store beside this.
+     */
+    fun currentSettings(forBaseUrl: String): Map<String, String> {
+        val secretKeys = declaredSettings.filter { it.isSecret }.map { it.key }.toSet()
+        val typed = settingValues.filterValues { it.isNotBlank() }
+            .filterKeys { it !in secretKeys }
+        if (settingsBaseUrl != forBaseUrl || declaredSettings.isEmpty()) return typed
+        val declaredKeys = declaredSettings.map { it.key }.toSet()
+        return typed.filterKeys { it in declaredKeys }
+    }
+
+    /**
+     * Read [target]'s manifest and put a field per declared setting on
+     * screen, returning how many fields that is.
+     *
+     * `quality` is not among them. It sits in the same declared list,
+     * but the client negotiates it from the playback tier on every
+     * request, so a field for it here would be a field that does
+     * nothing — worse than no field. Fields the user has not filled
+     * stay empty, which the client reads as "the declared default";
+     * the stored value is only what was actually typed.
+     */
+    suspend fun loadSettings(target: SourceConfig): Int {
+        val manifest = withContext(Dispatchers.IO) {
+            runCatching {
+                AddonClient(target.baseUrl, target.pickedQuality, target.id)
+                    .manifest().getOrThrow()
+            }.getOrNull()
+        } ?: return 0
+        val shown = manifest.settings.filter { it.key.isNotBlank() && it.key != "quality" }
+        declaredSettings = shown
+        settingsBaseUrl = target.baseUrl
+        shown.forEach { setting ->
+            if (setting.key !in settingValues) {
+                val stored = if (setting.isSecret) {
+                    SourceSecrets.get(context, target.id, setting.key)
+                } else {
+                    target.settings[setting.key]
+                }
+                stored?.let { settingValues[setting.key] = it }
+            }
+        }
+        return shown.size
+    }
+
+    // Editing a stored addon: its settings belong on screen from the
+    // start, with their saved values — not appearing only after a Test
+    // the user had no reason to know they needed to press.
+    LaunchedEffect(config.id) {
+        if (!isNew && config.kind == SourceKind.ADDON && config.baseUrl.isNotBlank()) {
+            loadSettings(config)
+        }
+    }
 
     /**
      * Identify what is at the URL, then say so.
@@ -1322,7 +1400,7 @@ internal fun SourceEditorAlert(
                 runCatching { SourceRegistry.identify(baseUrl.trim(), config.takeUnless { isNew }) }
                     .getOrElse { Result.failure(it) }
             }
-            val found = identified.getOrNull()
+            var found = identified.getOrNull()
             if (found == null) {
                 statusIsGood = false
                 status = identified.exceptionOrNull()?.message ?: unreadable
@@ -1344,6 +1422,29 @@ internal fun SourceEditorAlert(
                     busy = false
                     return@launch
                 }
+
+            if (found.kind == SourceKind.ADDON) {
+                // What is typed goes into the config before anything asks
+                // the server with it: the probe below should speak with
+                // the user's values already attached, not discover
+                // afterwards that it tested a different request than the
+                // saved source makes. (Password-typed values are not the
+                // config's: they are written to the secrets store at
+                // save time, and the client reads them from there.)
+                found = found.copy(settings = currentSettings(found.baseUrl))
+                val hadFields = settingsBaseUrl == found.baseUrl && declaredSettings.isNotEmpty()
+                val shown = loadSettings(found)
+                if (thenSave && shown > 0 && !hadFields) {
+                    // First Save on an addon whose settings have only
+                    // just appeared: stop here, with the fields on
+                    // screen. Saving now would store a config whose
+                    // settings nobody has had the chance to fill in.
+                    statusIsGood = true
+                    status = settingsLoaded
+                    busy = false
+                    return@launch
+                }
+            }
 
             // Identified, and now asked whether it actually works. The two are
             // different questions: a manifest can be perfectly well formed and
@@ -1370,6 +1471,12 @@ internal fun SourceEditorAlert(
             // a URL nothing can be made of is not.
             if (thenSave) {
                 if (isNew) SourceRegistry.add(found) else SourceRegistry.update(found)
+                // Password-typed values go to the secrets store, never
+                // the config; an emptied field clears the stored secret.
+                for (setting in declaredSettings) {
+                    if (!setting.isSecret) continue
+                    SourceSecrets.put(context, found.id, setting.key, settingValues[setting.key].orEmpty())
+                }
                 onSaved()
             }
         }
@@ -1387,7 +1494,14 @@ internal fun SourceEditorAlert(
         // A result describes the address it was run against, so the moment that
         // address is edited it stops being true and is cleared. Left up, it
         // would report "Connected" over a URL nobody has tried.
-        onUrlChange = { baseUrl = it; status = null },
+        onUrlChange = {
+            baseUrl = it
+            status = null
+            // The settings under the address describe that address's
+            // server too, and go with it.
+            declaredSettings = emptyList()
+            settingsBaseUrl = null
+        },
         urlPlaceholder = "https://my-addon.example.com",
         status = status,
         statusIsGood = statusIsGood,
@@ -1397,6 +1511,29 @@ internal fun SourceEditorAlert(
         onSave = { run(thenSave = true) },
         onRemove = if (isNew) null else onDelete,
         onDismiss = onDismiss,
+        fields = declaredSettings.map { setting ->
+            val options = setting.options.mapNotNull { it.stringValue }
+            EditorField(
+                // A switch field with nothing stored reads as its
+                // declared default; a stored value appears only once
+                // it is moved.
+                value = if (setting.isSwitch) {
+                    settingValues[setting.key] ?: setting.defaultValue ?: "on"
+                } else {
+                    settingValues[setting.key].orEmpty()
+                },
+                onChange = { settingValues[setting.key] = it; status = null },
+                // A select states its choices in the placeholder, the
+                // built-in editor's way: the value is one of them, typed.
+                placeholder = if (setting.isSelect && options.isNotEmpty()) {
+                    "${setting.displayLabel} (${options.joinToString(" / ")})"
+                } else {
+                    setting.displayLabel
+                },
+                isPassword = setting.isSecret,
+                isSwitch = setting.isSwitch,
+            )
+        },
     )
 }
 
