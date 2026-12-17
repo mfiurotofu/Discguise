@@ -68,11 +68,44 @@ object VocalSpectrogram {
 
     const val CHANNELS = 2
 
+    /** Reconstructs the vocal and residual accompaniment waveforms from a model estimate. */
+    fun separate(
+        left: FloatArray,
+        right: FloatArray,
+        target: FloatBuffer,
+        frames: Int,
+    ): StereoStems? {
+        if (!available || left.isEmpty() || left.size != right.size || frames <= 0 || !target.isDirect) return null
+        val separated = nativeSeparate(left, right, target, frames)
+        val channelSamples = left.size
+        if (separated.size != channelSamples * CHANNELS * 2) return null
+        return StereoStems(
+            vocalsLeft = separated.copyOfRange(0, channelSamples),
+            vocalsRight = separated.copyOfRange(channelSamples, channelSamples * 2),
+            accompanimentLeft = separated.copyOfRange(channelSamples * 2, channelSamples * 3),
+            accompanimentRight = separated.copyOfRange(channelSamples * 3, channelSamples * 4),
+        )
+    }
+
+    data class StereoStems(
+        val vocalsLeft: FloatArray,
+        val vocalsRight: FloatArray,
+        val accompanimentLeft: FloatArray,
+        val accompanimentRight: FloatArray,
+    )
+
+
     @JvmStatic private external fun nativeCompute(left: FloatArray, right: FloatArray, rate: Double): FloatArray
     @JvmStatic private external fun nativeBins(): Int
     @JvmStatic private external fun nativeSampleRate(): Double
     @JvmStatic private external fun nativeHop(): Int
     @JvmStatic private external fun nativeFftSize(): Int
+    @JvmStatic private external fun nativeSeparate(
+        left: FloatArray,
+        right: FloatArray,
+        target: FloatBuffer,
+        frames: Int,
+    ): FloatArray
 }
 
 /**
@@ -209,6 +242,37 @@ class VocalTracker(
                 }
             }
         }.onFailure { AnalysisLog.warn("Vocal inference failed", it) }.getOrNull()
+    }
+
+    /**
+     * Runs the same checked Open-Unmix model used for Automix and reconstructs
+     * stereo vocals plus the complementary accompaniment. This is deliberately
+     * windowed by the caller so neither an entire track nor a full-song tensor
+     * has to live in memory.
+     */
+    fun separate(left: FloatArray, right: FloatArray, rate: Double): VocalSpectrogram.StereoStems? {
+        if (!VocalSpectrogram.available) return null
+        val resampledLeft = MelSpectrogram.resample(left, rate, VocalSpectrogram.sampleRate) ?: return null
+        val resampledRight = MelSpectrogram.resample(right, rate, VocalSpectrogram.sampleRate) ?: return null
+        val spectrogram = VocalSpectrogram.compute(resampledLeft, resampledRight) ?: return null
+        if (spectrogram.frames > FIXED_FRAMES) return null
+        val active = session() ?: return null
+
+        return runCatching {
+            val bins = spectrogram.bins
+            val backing = ByteBuffer
+                .allocateDirect(VocalSpectrogram.CHANNELS * bins * FIXED_FRAMES * Float.SIZE_BYTES)
+                .order(ByteOrder.nativeOrder())
+            fillFixedFrames(backing.asFloatBuffer(), spectrogram.values, bins, spectrogram.frames)
+            val environment = OrtEnvironment.getEnvironment()
+            val shape = longArrayOf(1, VocalSpectrogram.CHANNELS.toLong(), bins.toLong(), FIXED_FRAMES.toLong())
+            OnnxTensor.createTensor(environment, backing.asFloatBuffer(), shape).use { tensor ->
+                active.run(mapOf(active.inputNames.first() to tensor)).use { outputs ->
+                    val target = (outputs.get(0) as OnnxTensor).floatBuffer
+                    VocalSpectrogram.separate(resampledLeft, resampledRight, target, spectrogram.frames)
+                }
+            }
+        }.onFailure { AnalysisLog.warn("Vocal separation failed", it) }.getOrNull()
     }
 
     /**
