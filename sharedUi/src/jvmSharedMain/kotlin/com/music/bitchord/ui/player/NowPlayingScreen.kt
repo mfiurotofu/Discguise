@@ -2328,6 +2328,7 @@ fun NowPlayingScreen(
                                 ?.let { it.start..it.end },
                             onScrub = onScrub,
                             onScrubFinished = onScrubFinished,
+                            trackKey = song.videoId,
                         ) {
                             PlaybackQualityLabel(
                                 song = song,
@@ -2549,6 +2550,7 @@ fun NowPlayingScreen(
                                         ?.let { it.start..it.end },
                                     onScrub = onScrub,
                                     onScrubFinished = onScrubFinished,
+                                    trackKey = song.videoId,
                                 ) {
                                     PlaybackQualityLabel(
                                         song = song,
@@ -4559,6 +4561,7 @@ fun NowPlayingScreen(
                             ?.let { it.start..it.end },
                         onScrub = onScrub,
                         onScrubFinished = onScrubFinished,
+                        trackKey = song.videoId,
                     ) {
                         PlaybackQualityLabel(
                             song = song,

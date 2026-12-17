@@ -217,6 +217,8 @@ internal fun PlayerScrubber(
     transitionWindow: ClosedFloatingPointRange<Float>?,
     onScrub: (Float) -> Unit,
     onScrubFinished: () -> Unit,
+    /** The playing track's identity, so its measured waveform can be matched to it. */
+    trackKey: String? = null,
     centerLabel: @Composable BoxScope.() -> Unit = {},
 ) {
     val shown = shown()
@@ -230,20 +232,42 @@ internal fun PlayerScrubber(
     val mixPulse = rememberMixPulse({ mixBlend.value }, enabled = !reduceAnimation)
     Column(Modifier.fillMaxWidth()) {
         val ink = sliderInk()
-        ThinSlider(
-            value = shown,
-            onValueChange = onScrub,
-            onValueChangeFinished = onScrubFinished,
-            loading = loading,
-            mixing = mixing,
-            mixPulse = mixPulse,
-            transitionWindow = transitionWindow,
-            vibrant = ink != null,
-            activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
-            inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
-            markerColor = ink?.marker ?: Color.White.copy(alpha = 0.5f),
-            vibrantFloor = ink?.floor ?: VIBRANT_CHROME_FLOOR,
-        )
+        // The track's own shape, when the setting allows it and a
+        // measurement for this track is standing by. Anything else —
+        // setting off, still measuring, a track that would not decode —
+        // keeps the plain bar, exactly as it was.
+        val waveformOn by PlayerSettings.waveformSeekBar.collectAsStateWithLifecycle()
+        val activeWaveform by PlayerSettings.activeTrackWaveform.collectAsStateWithLifecycle()
+        val bars = activeWaveform
+            ?.takeIf { waveformOn && trackKey != null && it.trackId == trackKey && it.bars.isNotEmpty() }
+            ?.bars
+        if (bars != null) {
+            WaveformSeekBar(
+                value = shown,
+                bars = bars,
+                onValueChange = onScrub,
+                onValueChangeFinished = onScrubFinished,
+                vibrant = ink != null,
+                activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
+                inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+                vibrantFloor = ink?.floor ?: VIBRANT_CHROME_FLOOR,
+            )
+        } else {
+            ThinSlider(
+                value = shown,
+                onValueChange = onScrub,
+                onValueChangeFinished = onScrubFinished,
+                loading = loading,
+                mixing = mixing,
+                mixPulse = mixPulse,
+                transitionWindow = transitionWindow,
+                vibrant = ink != null,
+                activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
+                inactiveColor = ink?.inactive ?: Color.White.copy(alpha = 0.26f),
+                markerColor = ink?.marker ?: Color.White.copy(alpha = 0.5f),
+                vibrantFloor = ink?.floor ?: VIBRANT_CHROME_FLOOR,
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
