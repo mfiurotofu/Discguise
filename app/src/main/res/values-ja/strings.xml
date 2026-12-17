@@ -2974,4 +2974,7 @@
     <string name="m3u_archive_export_subtitle">すべてのプレイリストを M3U ファイルとして1つの ZIP に保存します。端末内に音源のない曲はスキップされます。</string>
     <string name="m3u_archive_export_result">%1$d 件のプレイリストを含め、%2$d 曲を書き出し、%3$d 曲をスキップしました。</string>
     <string name="m3u_archive_export_failed">M3U ZIP を作成できませんでした: %1$s</string>
+    <string name="dlna_renderer">DLNA / UPnP レンダラー</string>
+    <string name="dlna_renderer_subtitle">ローカルネットワーク上の機器からこの端末の再生を操作できるようにします。フォアグラウンドサービスを使い、既定はオフです。</string>
+    <string name="dlna_renderer_active_notification">ローカルネットワークからの再生リクエストを受け付けています</string>
 </resources>
