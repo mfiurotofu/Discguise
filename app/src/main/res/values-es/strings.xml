@@ -2963,4 +2963,8 @@
     <string name="radio_onsen_refresh">Refresh</string>
     <string name="search_music_placeholder">Search music</string>
     <string name="search_clear_search">Clear search</string>
+    <string name="m3u_archive_export_title">Export playlists as M3U ZIP</string>
+    <string name="m3u_archive_export_subtitle">Save every playlist as M3U files in one ZIP. Tracks without a local audio file are skipped.</string>
+    <string name="m3u_archive_export_result">Included %1$d playlists; exported %2$d tracks and skipped %3$d unavailable tracks.</string>
+    <string name="m3u_archive_export_failed">Could not create the M3U ZIP: %1$s</string>
 </resources>
