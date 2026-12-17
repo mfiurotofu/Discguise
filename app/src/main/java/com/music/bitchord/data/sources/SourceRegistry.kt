@@ -53,8 +53,10 @@ data class SourceConfig(
     /**
      * JioSaavn is opt-in because catalogue matches can select the wrong recording, and Monochrome
      * because it leans on a server that is not ours: the listener turns it on on the Sources screen.
+     * Khinsider is opt-in because it reads a third-party site's public pages.
      */
-    val enabled: Boolean = kind != SourceKind.JIOSAAVN && kind != SourceKind.MONOCHROME,
+    val enabled: Boolean = kind != SourceKind.JIOSAAVN && kind != SourceKind.MONOCHROME &&
+        kind != SourceKind.KHINSIDER,
     /**
      * The addon's `allowDownloads`, as its manifest last said. Stored rather
      * than asked each time so the answer is there without a request — see
@@ -784,6 +786,7 @@ object SourceRegistry {
         SourceKind.SOUNDCLOUD -> SoundCloudSource(config)
         SourceKind.JELLYFIN -> JellyfinMusicSource(config, appContext)
         SourceKind.NAVIDROME -> NavidromeMusicSource(config, appContext)
+        SourceKind.KHINSIDER -> KhinsiderSource(config)
         SourceKind.METADATA -> MetadataSource(config, appContext)
         SourceKind.NOW_PLAYING_POST -> NowPlayingPostSource(config, appContext)
         SourceKind.YOUTUBE -> YouTubeSource(config)
@@ -875,6 +878,7 @@ object SourceRegistry {
             SourceKind.SOUNDCLOUD,
             SourceKind.JELLYFIN,
             SourceKind.NAVIDROME,
+            SourceKind.KHINSIDER,
             SourceKind.METADATA,
             SourceKind.NOW_PLAYING_POST,
             SourceKind.YOUTUBE,

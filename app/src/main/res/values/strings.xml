@@ -1351,6 +1351,7 @@
     <string name="source_soundcloud" translatable="false">SoundCloud</string>
     <string name="source_jellyfin" translatable="false">Jellyfin</string>
     <string name="source_navidrome" translatable="false">Navidrome</string>
+    <string name="source_khinsider" translatable="false">Khinsider</string>
     <string name="source_metadata" translatable="false">Metadata</string>
     <string name="source_youtube_music" translatable="false">YouTube Music</string>
     <string name="spotify_library_subtitle">Your Spotify playlists</string>
