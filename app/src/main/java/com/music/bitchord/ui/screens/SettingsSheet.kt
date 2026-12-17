@@ -326,6 +326,7 @@ fun SettingsScreen(
     val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
     val skipSilence by AppSettings.skipSilence.collectAsStateWithLifecycle()
     val milkDropVisualizerEnabled by AppSettings.milkDropVisualizerEnabled.collectAsStateWithLifecycle()
+    val waveformSeekBar by AppSettings.waveformSeekBar.collectAsStateWithLifecycle()
     val vocalSeparationEnabled by AppSettings.vocalSeparationEnabled.collectAsStateWithLifecycle()
     val replayGainEnabled by AppSettings.replayGainEnabled.collectAsStateWithLifecycle()
     val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
@@ -1071,6 +1072,21 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setMilkDropVisualizerEnabled(!milkDropVisualizerEnabled) },
+                )
+            }
+            val waveformTitle = stringResource(R.string.waveform_seek_bar)
+            row(waveformTitle, "waveform", "seek", "seekbar", "scrubber") {
+                SettingsRow(
+                    icon = SfIcons.Waves,
+                    title = waveformTitle,
+                    subtitle = stringResource(R.string.waveform_seek_bar_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = waveformSeekBar,
+                            onCheckedChange = AppSettings::setWaveformSeekBar,
+                        )
+                    },
+                    onClick = { AppSettings.setWaveformSeekBar(!waveformSeekBar) },
                 )
             }
             val vocalSeparationTitle = stringResource(R.string.vocal_separation)

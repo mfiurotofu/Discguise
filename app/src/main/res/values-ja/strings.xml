@@ -3039,4 +3039,6 @@
     <string name="queue_tidy_remove_button">%1$d曲を外す</string>
     <string name="queue_tidy_auto">ラジオの曲を自動で整理</string>
     <string name="queue_tidy_auto_subtitle">ラジオや自動再生が曲を入れたとき、すでにキューにある曲の別の版があれば外します。</string>
+    <string name="waveform_seek_bar">波形シークバー</string>
+    <string name="waveform_seek_bar_subtitle">再生中の曲の波形をシークバーに表示します。裏で測って保存しておくので、次からはすぐ出ます</string>
 </resources>
