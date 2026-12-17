@@ -946,6 +946,8 @@ fun NowPlayingScreen(
     repeatMode: Int,
     shuffleEnabled: Boolean,
     autoplayEnabled: Boolean,
+    /** The MilkDrop visualizer over the backdrop, from the listener's settings. */
+    milkDropVisualizerEnabled: Boolean = false,
     signedIn: Boolean,
     accountName: String?,
     likeStatus: LikeStatus,
@@ -3020,6 +3022,12 @@ fun NowPlayingScreen(
                     fullArtworkBlurContent(
                         Modifier.graphicsLayer { alpha = fullArtworkBackdropAlpha },
                     )
+                    if (milkDropVisualizerEnabled && !lyricsOpen && !queueOpen) {
+                        MilkDropVisualizerCanvas(
+                            modifier = Modifier.matchParentSize(),
+                            opacity = 0.24f,
+                        )
+                    }
                 }
 
                 // Mount once, behind the controls. A known portrait aspect changes the

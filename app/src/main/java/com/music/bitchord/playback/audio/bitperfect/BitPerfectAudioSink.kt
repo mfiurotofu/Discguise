@@ -22,6 +22,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.audio.AudioSink
+import com.music.bitchord.playback.AudioVisualizationPcmAnalyzer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
@@ -138,6 +139,7 @@ internal class BitPerfectAudioSink(
     private var startMediaTimeUs = C.TIME_UNSET
     private var needsResync = false
     private var currentInput: ByteBuffer? = null
+    private val visualizationAnalyzer = AudioVisualizationPcmAnalyzer()
 
     private var playing = false
     private var endOfStream = false
@@ -217,6 +219,15 @@ internal class BitPerfectAudioSink(
 
         if (buffer !== currentInput) {
             currentInput = buffer
+            if (com.music.bitchord.data.settings.AppSettings.milkDropVisualizerEnabled.value) {
+                visualizationAnalyzer.process(
+                    input = buffer.duplicate(),
+                    encoding = input.encoding,
+                    channelCount = input.channelCount,
+                    capturePeak = false,
+                    captureSpectrum = true,
+                )
+            }
             syncTimestamp(input, presentationTimeUs)
         }
         try {
