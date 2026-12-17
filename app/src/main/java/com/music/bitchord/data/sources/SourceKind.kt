@@ -193,6 +193,28 @@ enum class SourceKind(
         rank = 2,
     ),
 
+    /**
+     * Bandcamp's public pages: server-rendered search, the
+     * `data-tralbum` blob each album page publishes, and the fan API
+     * behind a listener's wishlist and collection. Keyless — the one
+     * thing it asks for is the listener's Bandcamp user name, a public
+     * string, as a user setting (see [SourceUserSettings]); a hidden
+     * wishlist's session cookie is a secret and lives in the secrets
+     * store, never in a setting.
+     *
+     * Ported from the MusicBeatSP fork for Discguise.
+     */
+    BANDCAMP(
+        label = "Bandcamp",
+        detail = "Search Bandcamp's public pages and play the preview streams each " +
+            "release publishes. Your wishlist and collection appear in the library " +
+            "when you name your Bandcamp user name.",
+        labels = listOf("MP3 128k previews", "Wishlist"),
+        needsServer = false,
+        canServeLossless = false,
+        rank = 2,
+    ),
+
     JIOSAAVN(
         label = "JioSaavn",
         detail = "Optional JioSaavn streams up to 320kbps AAC/MP4. Catalogue matching can select the wrong song.",
