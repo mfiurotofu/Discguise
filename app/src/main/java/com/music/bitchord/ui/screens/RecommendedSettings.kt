@@ -55,7 +55,7 @@ private fun pickTips(count: Int): List<SettingsTip> {
         SettingsTip(R.string.rec_spatial, SettingsCategory.AUDIO_QUALITY, applies = !AppSettings.spatialAudio.value),
         SettingsTip(R.string.rec_canvas, SettingsCategory.NOW_PLAYING, applies = !AppSettings.animatedCanvas.value),
         SettingsTip(R.string.rec_lyrics, SettingsCategory.LYRICS, applies = !AppSettings.syncedLyrics.value),
-        SettingsTip(R.string.rec_dj, SettingsCategory.DJ, applies = !AppSettings.showDjTab.value),
+        SettingsTip(R.string.rec_dj, SettingsCategory.DJ, applies = AppSettings.djEnabled.value && !AppSettings.showDjTab.value),
         SettingsTip(R.string.rec_performance, SettingsCategory.MISCELLANEOUS, applies = !AppSettings.highPerformanceMode.value),
         SettingsTip(R.string.rec_backup, SettingsCategory.YOUR_DATA, applies = true),
     ).filter { it.applies }
