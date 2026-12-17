@@ -2916,4 +2916,19 @@
     <string name="dlna_renderer">DLNA / UPnP Renderer</string>
     <string name="dlna_renderer_subtitle">Allow devices on your local network to control playback on this phone. Uses a foreground service and is off by default.</string>
     <string name="dlna_renderer_active_notification">Ready for playback requests on your local network</string>
+    <string name="audio_effects">Hiệu ứng âm thanh</string>
+    <string name="fx_speed">Tốc độ</string>
+    <string name="fx_normal">Bình thường</string>
+    <string name="fx_pitch_shifted">Đổi cao độ</string>
+    <string name="fx_reverb">Vang</string>
+    <string name="fx_muffle">Nghẹt</string>
+    <string name="fx_circle">8D</string>
+    <string name="fx_reset">Đặt lại</string>
+    <string name="fx_not_on_output">Đầu ra bit-perfect phát không có các hiệu ứng này.</string>
+    <string name="fx_always_song">Luôn cho bài này</string>
+    <string name="fx_always_song_and_next">Luôn cho bài này và các bài tiếp theo</string>
+    <string name="fx_lock_on">Giữ cho bài tiếp theo</string>
+    <string name="fx_lock_off">Chỉ bài này</string>
+    <string name="fx_lock_desc">Luôn áp dụng cho bài này</string>
+    <string name="fx_chain_desc">Giữ giữa các bài</string>
 </resources>

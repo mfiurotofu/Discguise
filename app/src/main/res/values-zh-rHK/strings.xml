@@ -2978,4 +2978,19 @@
     <string name="dlna_renderer">DLNA / UPnP Renderer</string>
     <string name="dlna_renderer_subtitle">Allow devices on your local network to control playback on this phone. Uses a foreground service and is off by default.</string>
     <string name="dlna_renderer_active_notification">Ready for playback requests on your local network</string>
+    <string name="audio_effects">音訊效果</string>
+    <string name="fx_speed">速度</string>
+    <string name="fx_normal">正常</string>
+    <string name="fx_pitch_shifted">變調</string>
+    <string name="fx_reverb">混響</string>
+    <string name="fx_muffle">悶音</string>
+    <string name="fx_circle">8D</string>
+    <string name="fx_reset">重設</string>
+    <string name="fx_not_on_output">位元完美輸出不會套用這些效果。</string>
+    <string name="fx_always_song">一律用於這首歌</string>
+    <string name="fx_always_song_and_next">一律用於這首歌和後面的歌曲</string>
+    <string name="fx_lock_on">保留至之後的歌曲</string>
+    <string name="fx_lock_off">只限這首歌</string>
+    <string name="fx_lock_desc">一律套用到這首歌</string>
+    <string name="fx_chain_desc">在歌曲之間保留</string>
 </resources>

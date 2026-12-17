@@ -6174,6 +6174,17 @@ private fun BitChordApp(
                 } else {
                     null
                 },
+                // Audio Effects are the playing track's, as posting is:
+                // offered only for a menu the player opened, and the window
+                // shows the lock of the song the service is playing.
+                onOpenAudioEffects = if (fromPlayer) {
+                    {
+                        songActions = null
+                        com.music.bitchord.ui.components.AudioEffects.open()
+                    }
+                } else {
+                    null
+                },
                 onSeparateStems = if (
                     AppSettings.vocalSeparationEnabled.value &&
                     runCatching {
@@ -6537,6 +6548,9 @@ private fun BitChordApp(
                     }
                     CompositionLocalProvider(com.music.bitchord.ui.player.LocalPlayerFrost provides infoFrost) {
                         com.music.bitchord.ui.components.SongInfoAlert(hazeState)
+                        // Audio Effects, opened from the player's ⋯ menu: the
+                        // same window and the same frost as the song's info.
+                        com.music.bitchord.ui.components.AudioEffectsHost(hazeState)
                     }
                     // The DJ's: the same glass, hung off the DJ's button.
                     val djFeatureOnMenu by AppSettings.djEnabled.collectAsStateWithLifecycle()

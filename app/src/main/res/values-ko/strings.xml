@@ -2816,4 +2816,19 @@
     <string name="dlna_renderer">DLNA / UPnP Renderer</string>
     <string name="dlna_renderer_subtitle">Allow devices on your local network to control playback on this phone. Uses a foreground service and is off by default.</string>
     <string name="dlna_renderer_active_notification">Ready for playback requests on your local network</string>
+    <string name="audio_effects">오디오 효과</string>
+    <string name="fx_speed">속도</string>
+    <string name="fx_normal">보통</string>
+    <string name="fx_pitch_shifted">피치 변경</string>
+    <string name="fx_reverb">리버브</string>
+    <string name="fx_muffle">먹먹하게</string>
+    <string name="fx_circle">8D</string>
+    <string name="fx_reset">초기화</string>
+    <string name="fx_not_on_output">비트 퍼펙트 출력에서는 이 효과가 적용되지 않습니다.</string>
+    <string name="fx_always_song">이 노래에 항상</string>
+    <string name="fx_always_song_and_next">이 노래와 다음 노래에 항상</string>
+    <string name="fx_lock_on">다음 곡에도 유지</string>
+    <string name="fx_lock_off">이 곡만</string>
+    <string name="fx_lock_desc">이 노래에 항상 적용</string>
+    <string name="fx_chain_desc">노래 간에 유지</string>
 </resources>
