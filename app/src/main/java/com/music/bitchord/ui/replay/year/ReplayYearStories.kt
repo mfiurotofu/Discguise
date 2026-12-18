@@ -468,7 +468,7 @@ private fun YearChrome(
                         )
                         Spacer(Modifier.width(7.dp))
                         Text(
-                            text = "Auden",
+                            text = "Discguise",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.W700,
                             color = Color.White.copy(alpha = 0.9f),
@@ -589,7 +589,7 @@ internal fun YearCardStill(year: ReplayYear, slide: YearSlide, film: ReplayBackd
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "Auden",
+                text = "Discguise",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.W800,
                 color = Color.White,

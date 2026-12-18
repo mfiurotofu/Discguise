@@ -52,14 +52,14 @@ internal object CoverLabels {
         // Every plate is as wide as the widest thing on it, small lines included, so nothing runs off its edge.
         val (w, h) = when (l.style) {
             LabelStyle.GLASS -> (0.9f + 2.2f + 0.7f) * u + tw + 1.1f * u to 2.6f * u
-            LabelStyle.TICKET -> 2.2f * u + maxOf(tw, sw("AUDEN  ·  PLAYLIST", u, 0.42f), 4.6f * u) + 3.4f * u to 3.9f * u
-            LabelStyle.SLEEVE -> 4.3f * u + maxOf(tw, sw("AUDEN  ·  $year", u, 0.42f), 4f * u) + 1.1f * u to 3.5f * u
-            LabelStyle.CASSETTE -> maxOf(7.6f * u, tw + 2.2f * u, sw("SIDE A", u, 0.5f) + sw("AUDEN  C-60", u, 0.5f) + 2.6f * u) to 4.8f * u
+            LabelStyle.TICKET -> 2.2f * u + maxOf(tw, sw("DISCGUISE  ·  PLAYLIST", u, 0.42f), 4.6f * u) + 3.4f * u to 3.9f * u
+            LabelStyle.SLEEVE -> 4.3f * u + maxOf(tw, sw("DISCGUISE  ·  $year", u, 0.42f), 4f * u) + 1.1f * u to 3.5f * u
+            LabelStyle.CASSETTE -> maxOf(7.6f * u, tw + 2.2f * u, sw("SIDE A", u, 0.5f) + sw("DISCGUISE  C-60", u, 0.5f) + 2.6f * u) to 4.8f * u
             LabelStyle.NEON -> maxOf(tw, sw("A U D E N", u, 0.4f)) + 2.8f * u to 3.7f * u
             LabelStyle.ONAIR -> 0.7f * u + onAirBadge(u) + 0.8f * u + tw + 1.0f * u + 1.6f * u to 2.8f * u
             LabelStyle.NOWPLAYING -> 3.7f * u + maxOf(tw, sw("NOW PLAYING", u, 0.4f), 4.6f * u) + 0.9f * u to 3.6f * u
             LabelStyle.CHROME -> tw + 4.2f * u to 3.1f * u
-            LabelStyle.STAMP -> maxOf(tw, sw("AUDEN  SELECTS", u, 0.38f, 800)) + 2.8f * u to 3.4f * u
+            LabelStyle.STAMP -> maxOf(tw, sw("DISCGUISE  SELECTS", u, 0.38f, 800)) + 2.8f * u to 3.4f * u
             LabelStyle.LED -> tw + 3.8f * u to 3.3f * u
         }
         return Box(w, h, u, title, tw)
@@ -138,7 +138,7 @@ internal object CoverLabels {
                 line.strokeWidth = u * 0.08f
                 line.pathEffect = android.graphics.DashPathEffect(floatArrayOf(u * 0.3f, u * 0.25f), 0f)
                 canvas.drawLine(stubX, top + u * 0.7f, stubX, top + h - u * 0.7f, line)
-                small("AUDEN  ·  PLAYLIST", left + 1.1f * u, top + 0.95f * u, 0x99000000.toInt())
+                small("DISCGUISE  ·  PLAYLIST", left + 1.1f * u, top + 0.95f * u, 0x99000000.toInt())
                 title(left + 1.1f * u, 0.15f * u, ink)
                 small(year, left + 1.1f * u, top + h - 0.8f * u, 0x88000000.toInt(), 0.4f)
                 CoverBrand.drawMark(canvas, left + w - 1.7f * u - 0.1f * u, -0.3f * u, 1.9f * u, ink)
@@ -154,7 +154,7 @@ internal object CoverLabels {
                 CoverBrand.drawMark(canvas, square.centerX(), square.centerY(), 2.0f * u, 0xFFFFFFFF.toInt())
                 val x = square.right + 0.8f * u
                 title(x, -0.35f * u, 0xFFFFFFFF.toInt())
-                small("AUDEN  ·  $year", x, 0.95f * u, 0x99FFFFFF.toInt(), 0.42f)
+                small("DISCGUISE  ·  $year", x, 0.95f * u, 0x99FFFFFF.toInt(), 0.42f)
             }
             LabelStyle.CASSETTE -> {
                 fill.color = CoverBrand.PAPER
@@ -165,7 +165,7 @@ internal object CoverLabels {
                 fill.color = CoverBrand.CORAL
                 canvas.drawRoundRect(band, u * 0.35f, u * 0.35f, fill)
                 small("SIDE A", band.left + 0.6f * u, band.centerY(), 0xFFFFFFFF.toInt(), 0.5f)
-                small("AUDEN  C-60", band.right - 0.6f * u, band.centerY(), 0xFFFFFFFF.toInt(), 0.5f, Paint.Align.RIGHT)
+                small("DISCGUISE  C-60", band.right - 0.6f * u, band.centerY(), 0xFFFFFFFF.toInt(), 0.5f, Paint.Align.RIGHT)
                 line.pathEffect = null
                 line.color = 0x33000000
                 line.strokeWidth = u * 0.05f
@@ -268,7 +268,7 @@ internal object CoverLabels {
                 line.strokeWidth = u * 0.07f
                 canvas.drawRoundRect(RectF(rect).apply { inset(u * 0.4f, u * 0.4f) }, u * 0.3f, u * 0.3f, line)
                 title(0f, -0.15f * u, red, Paint.Align.CENTER)
-                small("AUDEN  SELECTS", 0f, top + h - 0.95f * u, red, 0.38f, Paint.Align.CENTER, 800)
+                small("DISCGUISE  SELECTS", 0f, top + h - 0.95f * u, red, 0.38f, Paint.Align.CENTER, 800)
             }
             LabelStyle.LED -> {
                 // A stereo's display: amber segments on black glass, a level meter over the name.

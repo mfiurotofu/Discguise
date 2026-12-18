@@ -330,7 +330,7 @@ internal object CoverStickers {
                     canvas.drawLine(sx * 0.98f, sy * 0.4f, sx * 0.98f - sx * 0.16f, sy * 0.4f, c)
                     canvas.drawLine(sx * 0.98f, sy * 0.4f, sx * 0.98f, sy * 0.4f - sy * 0.16f, c)
                 }
-                text(canvas, "SYS//AUDEN", 0f, 0f, 0.22f, LIME, mono = true, weight = 700)
+                text(canvas, "SYS//DISCGUISE", 0f, 0f, 0.22f, LIME, mono = true, weight = 700)
             }
             StickerKind.BRACKETS -> {
                 val c = stroke(WHITE, 0.05f).apply { strokeCap = Paint.Cap.SQUARE }
@@ -384,7 +384,7 @@ internal object CoverStickers {
                 dieCut(canvas, body, 0.08f)
                 canvas.drawPath(body, chrome(-0.95f, 0.95f))
                 canvas.drawRoundRect(RectF(-0.38f, -0.8f, 0.38f, -0.12f), 0.06f, 0.06f, linear(0f, -0.8f, 0f, -0.12f, intArrayOf(0xFF7FD1FF.toInt(), 0xFF2E6CE6.toInt())))
-                text(canvas, "♪ AUDEN", 0f, -0.46f, 0.12f, WHITE, weight = 800)
+                text(canvas, "♪ DISCGUISE", 0f, -0.46f, 0.12f, WHITE, weight = 800)
                 for (row in 0 until 4) for (col in 0 until 3) {
                     canvas.drawRoundRect(RectF(-0.3f + col * 0.22f, 0.02f + row * 0.21f, -0.14f + col * 0.22f, 0.15f + row * 0.21f), 0.04f, 0.04f, fill(0xFF4A505B.toInt()))
                 }

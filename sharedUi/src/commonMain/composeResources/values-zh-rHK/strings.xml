@@ -191,7 +191,7 @@
     <string name="subscriptions">訂閱</string>
     <string name="your_replay">你的 Replay</string>
     <string name="your_listening_experience">你的收聽體驗</string>
-    <string name="default_replay_holder">Auden 聽眾</string>
+    <string name="default_replay_holder">Discguise 聽眾</string>
     <string name="member_since">加入時間</string>
     <string name="import_spotify">從 Spotify 匯入</string>
     <string name="import_spotify_subtitle">從播放列表連結</string>
@@ -199,16 +199,16 @@
     <string name="search_library_hint">歌曲、藝人和專輯</string>
     <string name="search_library_no_results">本地音樂中沒有與「%1$s」匹配的內容。</string>
     <string name="import_playlist_file">匯入檔案</string>
-    <string name="import_playlist_file_subtitle">M3U、XSPF 或 Auden</string>
+    <string name="import_playlist_file_subtitle">M3U、XSPF 或 Discguise</string>
     <string name="new_playlist_subtitle">帳號或這台裝置</string>
     <string name="lyrics_offset_this_song">這首歌曲</string>
     <string name="lyrics_offset_all_songs">所有歌曲</string>
     <string name="lyrics_provider_downloaded">已下載</string>
     <string name="lyrics_provider_download">下載這些歌詞</string>
     <string name="lyrics_provider_remove">移除下載項目</string>
-    <string name="dj_title">Auden DJ</string>
+    <string name="dj_title">Discguise DJ</string>
     <string name="dj_subtitle">以你的音樂組成主題歌單組合，並由 DJ 在組合之間穿插語音</string>
-    <string name="dj_now_speaking">Auden DJ 正在說話</string>
+    <string name="dj_now_speaking">Discguise DJ 正在說話</string>
     <string name="dj_skip_line">跳過</string>
     <string name="dj_ask">詢問 DJ</string>
     <string name="dj_no_words">DJ 正在說話</string>
@@ -308,7 +308,7 @@
     <string name="mix_view_one_bar">1 小節</string>
     <string name="mix_view_seconds">%1$d 秒</string>
     <string name="mix_view_bpm">%1$d BPM</string>
-    <string name="connect_devices">Auden 裝置</string>
+    <string name="connect_devices">Discguise 裝置</string>
     <string name="connect_this_device">此裝置</string>
     <string name="connect_playing_on">正在 %1$s 上播放</string>
     <string name="automix_overview_unavailable">暫無即將開始的自動混音轉場</string>
