@@ -1845,6 +1845,7 @@
     <string name="delete_download_question">Usunąć „%1$s” z tego urządzenia?</string>
     <string name="delete_download_warning">Pobrane pliki zostaną usunięte z tego urządzenia.</string>
     <string name="source_addon">Dodatek</string>
+    <string name="source_local">Pliki lokalne</string>
     <string name="source_custom_module">Własny moduł</string>
     <string name="source_module">Źródło modułów</string>
     <string name="source_quality_lossless">Bezstratna</string>

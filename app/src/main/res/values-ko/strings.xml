@@ -1613,6 +1613,7 @@
     <string name="settings_developer">개발자</string>
     <string name="settings_credit_services">YouTube Music 및 함께 듣기 백엔드</string>
     <string name="source_addon">애드온</string>
+    <string name="source_local">\ub85c\uceec \ud30c\uc77c</string>
     <string name="source_custom_module">사용자 지정 모듈</string>
     <string name="source_module">모듈 소스</string>
     <string name="source_quality_hi_res">고해상도</string>

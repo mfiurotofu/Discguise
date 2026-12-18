@@ -50,7 +50,9 @@ fun AudioQuality.permits(kind: SourceKind): Boolean = when (this) {
     // all of them before it answers, which is seconds spent to land on a
     // transcode JioSaavn already has at 320.
     AudioQuality.HIGH -> !kind.canServeLossless || kind.askedAtHigh
-    AudioQuality.MEDIUM, AudioQuality.LOW -> kind == SourceKind.YOUTUBE
+    // Local files ride along on the capped rungs too: playing one spends no
+    // data at all, so a ceiling on the connection is no reason to skip them.
+    AudioQuality.MEDIUM, AudioQuality.LOW -> kind == SourceKind.YOUTUBE || kind == SourceKind.LOCAL
 }
 
 /**

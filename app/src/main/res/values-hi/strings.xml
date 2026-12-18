@@ -1702,6 +1702,7 @@
     <string name="settings_developer">डेवलपर</string>
     <string name="settings_credit_services">YouTube Music और साथ सुनने की सेवा</string>
     <string name="source_addon">ऐडऑन</string>
+    <string name="source_local">\u0938\u094d\u0925\u093e\u0928\u0940\u092f \u092b\u093c\u093e\u0907\u0932\u0947\u0902</string>
     <string name="source_custom_module">कस्टम मॉड्यूल</string>
     <string name="source_module">मॉड्यूल स्रोत</string>
     <string name="source_quality_lossless">लॉसलेस</string>

@@ -1798,6 +1798,7 @@
     <string name="settings_developer">Desenvolvedor</string>
     <string name="settings_credit_services">YouTube Music e serviço do Ouvir junto</string>
     <string name="source_addon">Complemento</string>
+    <string name="source_local">Arquivos locais</string>
     <string name="source_custom_module">Módulo personalizado</string>
     <string name="source_module">Fonte do módulo</string>
     <string name="source_quality_hi_res">Alta resolução</string>

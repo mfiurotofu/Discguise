@@ -1722,6 +1722,7 @@
     <string name="settings_developer">Geliştirici</string>
     <string name="settings_credit_services">YouTube Music ve Listen Together arka ucu</string>
     <string name="source_addon">Eklenti</string>
+    <string name="source_local">Yerel dosyalar</string>
     <string name="source_custom_module">Özel modül</string>
     <string name="source_module">Modül kaynağı</string>
     <string name="source_quality_hi_res">Yüksek çözünürlük</string>

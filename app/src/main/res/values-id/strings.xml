@@ -1706,6 +1706,7 @@
     <string name="settings_developer">Pengembang</string>
     <string name="settings_credit_services">Backend YouTube Music &amp; Listen Together</string>
     <string name="source_addon">Add-on</string>
+    <string name="source_local">File lokal</string>
     <string name="source_custom_module">Modul khusus</string>
     <string name="source_module">Sumber modul</string>
     <string name="source_quality_lossless">Tanpa kehilangan kualitas</string>
