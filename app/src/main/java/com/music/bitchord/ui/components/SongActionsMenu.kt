@@ -129,7 +129,7 @@ fun SongActionsMenu(
     onUploadToWebDav: (() -> Unit)? = null,
     onToggleLike: () -> Unit,
     onAddToPlaylist: () -> Unit,
-    onOpenAlbum: (String) -> Unit,
+    onOpenAlbum: () -> Unit,
     onOpenArtist: (String) -> Unit,
     modifier: Modifier = Modifier,
     onRemoveFromPlaylist: (() -> Unit)? = null,
@@ -214,8 +214,9 @@ fun SongActionsMenu(
      * True while a lookup for this track's album/artist ids is still in
      * flight, so it isn't yet known whether "Open album" and "Open artist"
      * belong on this menu at all. Only the player ever opens a menu before
-     * it knows; everywhere else this is simply false, and the two rows behave
-     * as before — present when the id is there, absent when it never was.
+     * it knows; everywhere else this is simply false, and the rows take the
+     * song as it stands — the artist row present when its id is there, the
+     * album row when the song carries an album id or names its album.
      */
     resolvingLinks: Boolean = false,
     /** The file the player is reading for this song right now, to outline it among its copies. */
@@ -420,12 +421,18 @@ fun SongActionsMenu(
                     onClick = { onOpenArtist(id) },
                 )
             }
-            song.albumId?.takeIf { !onBar }?.let { id ->
+            // Offered wherever the song's album can be found, not only
+            // where a browse id came with it: a local file's album lives
+            // in the library's own grouping and a source track's with its
+            // source, and the caller resolves those the way the player's
+            // title tap does. A song with neither an id nor an album name
+            // has no album to open, and gets no row.
+            if (!onBar && (song.albumId != null || !song.albumName.isNullOrBlank())) {
                 ActionRow(
                     icon = SfIcons.Album,
                     label = stringResource(R.string.open_album),
                     accent = palette.accent,
-                    onClick = { onOpenAlbum(id) },
+                    onClick = onOpenAlbum,
                 )
             }
             ActionRow(
