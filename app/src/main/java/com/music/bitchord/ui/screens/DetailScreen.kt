@@ -1193,6 +1193,10 @@ private fun ReleaseHeader(
                     SleevePicture(
                         url = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
                         cardUrl = page.thumbnailUrl.artworkAt(CARD_ART_PX),
+                        // Below a zoom of 1 the sleeve's artwork is fitted
+                        // whole into the page's width, as the player's cover
+                        // is; the crop only ever showed a smaller crop.
+                        contentScale = if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                         modifier = dissolve.background(palette.elevated)
                             .graphicsLayer { scaleX = artworkZoom; scaleY = artworkZoom },
                         onState = { artFailed = it is AsyncImagePainter.State.Error },
@@ -2134,6 +2138,7 @@ private fun SleevePicture(
     url: String?,
     cardUrl: String?,
     modifier: Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
     onState: (AsyncImagePainter.State) -> Unit = {},
 ) {
     val context = LocalPlatformContext.current
@@ -2152,15 +2157,15 @@ private fun SleevePicture(
     Box(modifier) {
         val before = last
         if (!loaded && before != null) {
-            androidx.compose.foundation.Image(before, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            androidx.compose.foundation.Image(before, null, Modifier.matchParentSize(), contentScale = contentScale)
         } else if (!loaded) {
             Spacer(Modifier.matchParentSize().drawBehind { motion.drawCard(this) })
-            AsyncImage(model = held, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            AsyncImage(model = held, contentDescription = null, contentScale = contentScale, modifier = Modifier.matchParentSize())
         }
         AsyncImage(
             model = sharp,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = contentScale,
             onState = {
                 loaded = it is AsyncImagePainter.State.Success
                 if (it is AsyncImagePainter.State.Success) last = it.painter

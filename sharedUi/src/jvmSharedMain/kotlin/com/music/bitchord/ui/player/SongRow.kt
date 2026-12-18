@@ -356,12 +356,16 @@ internal fun RowPage(
 
 /** A neighbour's cover, loaded the way the playing one is so skipping onto it finds it already in memory. */
 @Composable
-internal fun RowNeighbourArt(song: Song, modifier: Modifier = Modifier) {
+internal fun RowNeighbourArt(
+    song: Song,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+) {
     val art = rememberPlayerArtwork(rememberRemoteArtworkUrl(song))
     AsyncImage(
         model = art.request,
         contentDescription = null,
-        contentScale = ContentScale.Crop,
+        contentScale = contentScale,
         onState = art::onState,
         modifier = modifier,
     )
