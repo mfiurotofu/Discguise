@@ -183,6 +183,8 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.innertube.InnertubeParser
 import com.music.bitchord.data.model.BrowseType
+import com.music.bitchord.data.model.DetailPage
+import com.music.bitchord.data.model.MoodGenre
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.PlaybackSourceType
@@ -348,6 +350,9 @@ import com.music.bitchord.playback.rememberMediaController
 import com.music.bitchord.playback.rememberPlayerState
 import com.music.bitchord.playback.setQueueDragActive
 import com.music.bitchord.ui.MainViewModel
+import com.music.bitchord.ui.FlowPage
+import com.music.bitchord.ui.FlowSaveDialogHost
+import com.music.bitchord.ui.collectFlowUiState
 import com.music.bitchord.ui.SearchSource
 import com.music.bitchord.ui.components.BottomFadeScrim
 import com.music.bitchord.ui.components.TopFadeBlur
@@ -1412,6 +1417,19 @@ private fun BitChordApp(
     val activeAccountId by viewModel.activeAccountId.collectAsStateWithLifecycle()
     val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
     val historyState by viewModel.history.collectAsStateWithLifecycle()
+    // Flow's states are collected by one helper (see FlowPage.kt):
+    // BitChordApp sits at the JVM method-size limit, and a dozen
+    // collectAsStateWithLifecycle calls are exactly the kind of weight
+    // that tips it over.
+    val flowUi = collectFlowUiState(viewModel)
+    var showFlowSave by remember { mutableStateOf(false) }
+    var flowSaveName by remember { mutableStateOf("") }
+    LaunchedEffect(flowUi.saveNotice) {
+        flowUi.saveNotice?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            viewModel.consumeFlowSaveNotice()
+        }
+    }
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
     val lyricsSource by viewModel.lyricsSource.collectAsStateWithLifecycle()
     val lyricsChecked by viewModel.lyricsChecked.collectAsStateWithLifecycle()
@@ -1802,6 +1820,7 @@ private fun BitChordApp(
     val libraryListState = rememberLazyListState()
     val djListState = rememberLazyListState()
     val historyListState = rememberLazyListState()
+    val flowListState = rememberLazyListState()
     val libraryShowAllGridState = rememberLazyGridState()
     val moodsGridState = rememberLazyGridState()
     val searchListState = rememberLazyListState()
@@ -2220,6 +2239,26 @@ private fun BitChordApp(
             // Start playback in the mini-player; the user opens the full view by tapping it.
         }
     }
+    // Flow starts the session's one mix: the screen shows this same list,
+    // so what plays is never a different roll. Playback goes through
+    // playFrom like every other list in this activity; Auris's separate
+    // radio-queue bookkeeping has no counterpart here and none is needed.
+    val startFlow: (Boolean) -> Unit = { shuffled ->
+        scope.launch {
+            val built = runCatching { viewModel.ensureFlowTracks() }.getOrDefault(emptyList())
+            if (built.isEmpty()) {
+                Toast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
+            } else {
+                playFrom(
+                    if (shuffled) built.shuffled() else built,
+                    0,
+                    QueueSource("Flow", PlaybackSourceType.EXPLORE),
+                )
+                Toast.makeText(context, R.string.flow_started, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     // Kept for entry points whose rows already carry their origin (notably a
     // collection action fetched before this callback). The explicit wrappers
     // below are preferred because a track's album is not necessarily where it
@@ -3523,7 +3562,11 @@ private fun BitChordApp(
                         replayLandingPage = ReplayStoryPage.INTRO
                         navigator.push(AppRoute.Replay)
                     }
-                    PlaybackSourceType.EXPLORE -> selectedTab = TAB_EXPLORE
+                    PlaybackSourceType.EXPLORE -> if (sourceId == com.music.bitchord.data.flow.FlowRules.FLOW_BROWSE_ID) {
+                        navigator.push(AppRoute.Flow)
+                    } else {
+                        selectedTab = TAB_EXPLORE
+                    }
                     PlaybackSourceType.SHARED_LINK -> {
                         val id = sourceId ?: return@openSource
                         context.startActivity(
@@ -3897,7 +3940,35 @@ private fun BitChordApp(
                     val pageMotion = artworkMotion && transition.currentState == EnterExitState.Visible &&
                         transition.targetState == EnterExitState.Visible
                     val pageContent: @Composable () -> Unit = {
-                        if (pageRoute == AppRoute.History) {
+                        if (pageRoute == AppRoute.Flow) {
+                            FlowPage(
+                                viewModel = viewModel,
+                                tracksState = flowUi.queue,
+                                mood = flowUi.mood,
+                                tuner = flowUi.tuner,
+                                status = flowUi.status,
+                                bannedIds = flowUi.bannedIds,
+                                isSaved = flowUi.saved,
+                                loading = flowUi.loading,
+                                listState = flowListState,
+                                currentSong = player.song,
+                                isPlaying = player.isPlaying,
+                                position = player.position,
+                                durationMs = player.durationMs,
+                                currentLiked = player.song?.let {
+                                    likeStatuses[it.videoId] == LikeStatus.LIKE
+                                } == true,
+                                onPlay = { startFlow(false) },
+                                onShuffle = { startFlow(true) },
+                                onSaveRequest = { name ->
+                                    flowSaveName = name
+                                    showFlowSave = true
+                                },
+                                onPlayFrom = { songs, index, source -> playFrom(songs, index, source) },
+                                onSongLongPress = openSongMenu,
+                                contentPadding = listPadding,
+                            )
+                        } else if (pageRoute == AppRoute.History) {
                             HistoryScreen(
                                 state = historyState,
                                 listState = historyListState,
@@ -4510,6 +4581,15 @@ private fun BitChordApp(
                                 } else {
                                     null
                                 },
+                                // Home carries the Flow card only once Flow is unlocked:
+                                // locked, the callback is null and HomeScreen leaves
+                                // the card out altogether, like the DJ's.
+                                onOpenFlow = if (flowUi.status.unlocked) {
+                                    { navigator.push(AppRoute.Flow) }
+                                } else {
+                                    null
+                                },
+                                flowArt = flowUi.art,
                                 refreshing = MainViewModel.Feed.HOME in refreshing,
                                 onRefresh = { viewModel.refresh(MainViewModel.Feed.HOME) },
                                 pullState = homePull,
@@ -5100,39 +5180,15 @@ private fun BitChordApp(
                     }
                 }
                 FrostedTopBar(
-                    title = when (route) {
-                        AppRoute.Downloads -> stringResource(R.string.downloads)
-                        AppRoute.Discord -> "Discord"
-                        AppRoute.History -> stringResource(R.string.history)
-                        AppRoute.Dj -> stringResource(R.string.dj_home_title)
-                        is AppRoute.LibraryShowAll -> route.shelf.title
-                        is AppRoute.LibraryOther -> stringResource(R.string.library_other)
-                        is AppRoute.ArtistShelf -> route.shelf.title
-                        AppRoute.Moods -> stringResource(R.string.find_your_mood)
-                        AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
-                        AppRoute.Transfer -> stringResource(R.string.transfer_title)
-                        AppRoute.Sources -> stringResource(R.string.sources)
-                        AppRoute.ListenTogether -> stringResource(R.string.listen_together)
-                        AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
-                        AppRoute.WorldRadio -> stringResource(R.string.radio_service_world_radio)
-                        AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
-                        AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
-                        AppRoute.Equalizer -> stringResource(R.string.equalizer)
-                        AppRoute.Settings -> stringResource(R.string.settings)
-                        is AppRoute.SettingsSection -> stringResource(route.category.title)
-                        is AppRoute.PlayerEditor -> stringResource(R.string.edit_player)
-                        is AppRoute.SettingsChoice -> stringResource(route.choice.title)
-                        AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
-                        AppRoute.Replay -> stringResource(R.string.replay)
-                        null -> when {
-                            detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
-                            detail != null -> detail.title
-                            selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
-                            else -> tabs[selectedTab].let {
-                                if (it.label == "Play") stringResource(R.string.listen_now) else it.label
-                            }
-                        }
-                    },
+                    title = pushedPageTitle(
+                        route = route,
+                        detail = detail,
+                        detailActiveShelf = detailActiveShelf,
+                        selectedMoodGenre = selectedMoodGenre,
+                        tabTitle = tabs[selectedTab].let {
+                            if (it.label == "Play") stringResource(R.string.listen_now) else it.label
+                        },
+                    ),
                     // Every page, in either material, uses separated floating
                     // circles over the shared gradient — no full-width pane.
                     transparentBackdrop = true,
@@ -7191,6 +7247,16 @@ private fun BitChordApp(
                 )
             }
 
+        // Flow save asks for a name instead of stamping "Flow — Flow".
+        FlowSaveDialogHost(
+            show = showFlowSave,
+            initial = flowSaveName,
+            onDismiss = { showFlowSave = false },
+            onConfirm = { name ->
+                showFlowSave = false
+                viewModel.saveFlow(name)
+            },
+        )
             if (showNewPlaylistTypes) {
                 BackHandler { showNewPlaylistTypes = false }
                 // The account's lists, for importing one of them.
@@ -8454,6 +8520,52 @@ private fun tween(durationMillis: Int) =
  * A function of its own because BitChordApp sits at the JVM method-size
  * limit: this construction used to live inline in it.
  */
+/**
+ * The pushed page's top-bar title, computed outside BitChordApp: that
+ * function sits at the JVM method-size limit, and this 25-branch `when`
+ * is exactly the kind of weight that tips it over (same reason
+ * searchScopeOptions below lives out here).
+ */
+@Composable
+private fun pushedPageTitle(
+    route: AppRoute?,
+    detail: DetailPage?,
+    detailActiveShelf: HomeShelf?,
+    selectedMoodGenre: MoodGenre?,
+    tabTitle: String,
+): String = when (route) {
+    AppRoute.Downloads -> stringResource(R.string.downloads)
+    AppRoute.Discord -> "Discord"
+    AppRoute.History -> stringResource(R.string.history)
+    AppRoute.Flow -> stringResource(R.string.flow)
+    AppRoute.Dj -> stringResource(R.string.dj_home_title)
+    is AppRoute.LibraryShowAll -> route.shelf.title
+    is AppRoute.LibraryOther -> stringResource(R.string.library_other)
+    is AppRoute.ArtistShelf -> route.shelf.title
+    AppRoute.Moods -> stringResource(R.string.find_your_mood)
+    AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
+    AppRoute.Transfer -> stringResource(R.string.transfer_title)
+    AppRoute.Sources -> stringResource(R.string.sources)
+    AppRoute.ListenTogether -> stringResource(R.string.listen_together)
+    AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
+    AppRoute.WorldRadio -> stringResource(R.string.radio_service_world_radio)
+    AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
+    AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
+    AppRoute.Equalizer -> stringResource(R.string.equalizer)
+    AppRoute.Settings -> stringResource(R.string.settings)
+    is AppRoute.SettingsSection -> stringResource(route.category.title)
+    is AppRoute.PlayerEditor -> stringResource(R.string.edit_player)
+    is AppRoute.SettingsChoice -> stringResource(route.choice.title)
+    AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
+    AppRoute.Replay -> stringResource(R.string.replay)
+    null -> when {
+        detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
+        detail != null -> detail.title
+        selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
+        else -> tabTitle
+    }
+}
+
 @Composable
 private fun searchScopeOptions(): List<Pair<String, SearchSource>> {
     val sourceConfigs by SourceRegistry.configs.collectAsStateWithLifecycle()

@@ -27,6 +27,9 @@ sealed interface AppRoute {
     data object ListenTogether : AppRoute
     data object WearOs : AppRoute
     data object WorldRadio : AppRoute
+
+    /** Auris Flow's page: the endless personal mix, its moods and its tuner. Opened from Home's Flow card. */
+    data object Flow : AppRoute
     data object Equalizer : AppRoute
     data object Replay : AppRoute
     data object History : AppRoute
