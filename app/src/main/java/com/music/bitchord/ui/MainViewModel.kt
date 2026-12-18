@@ -172,6 +172,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Shelves of albums the configured sources file under the starter tags, for Home's tail. */
     private val _sourceTagHomeShelves = MutableStateFlow<List<HomeShelf>>(emptyList())
+
+    /** Home's mood shelves, from the on-device Home AI analysis of the local library (see [loadMoodShelves]). */
+    private val _moodHomeShelves = MutableStateFlow<List<HomeShelf>>(emptyList())
+    private var moodJob: Job? = null
     private var sourceTagHomeJob: Job? = null
 
     /**
@@ -230,12 +234,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val homeComposed: StateFlow<UiState<List<HomeShelf>>> = combine(
         combine(_home, _tasteShelves, _localHomeLoaded, _homeRecents, _listeningDepth) { feed, taste, loaded, recents, depth -> HomeInputs(feed, taste, loaded, recents, depth) },
-        combine(_localHomeShelves, _sourceTagHomeShelves) { local, tag -> local to tag },
+        combine(_localHomeShelves, _sourceTagHomeShelves, _moodHomeShelves) { local, tag, mood -> Triple(local, tag, mood) },
         AppSettings.homeLocalShelves,
         AppSettings.homeLocalWeight,
         AppSettings.meteredConnection,
     ) { inputs, localPair, kinds, weight, metered ->
-        val (local, tagShelves) = localPair
+        val (local, tagShelves) = localPair.first to localPair.second
+        val moodShelves = localPair.third
         val remote = inputs.feed
         if (!inputs.loaded && remote is UiState.Loading) return@combine UiState.Loading
         val settings = dev.auden.home.HomeSettings(
@@ -255,7 +260,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             online = metered != null,
         )
         // What was played lately leads, as it was played; then the feed and the device's own shelves.
-        val all = listOfNotNull(inputs.recents) + composed + tagShelves
+        val all = listOfNotNull(inputs.recents) + composed + tagShelves + moodShelves
         when {
             all.isNotEmpty() -> UiState.Success(all)
             remote is UiState.Error -> remote
@@ -275,6 +280,68 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // The taste shelves wait for the first look at the device's own listening.
             if (_tasteShelves.value.isEmpty() && tasteJob?.isActive != true) loadTasteShelves()
             if (_sourceTagHomeShelves.value.isEmpty() && sourceTagHomeJob?.isActive != true) loadSourceTagHomeShelves()
+            if (_moodHomeShelves.value.isEmpty() && moodJob?.isActive != true) loadMoodShelves()
+        }
+    }
+
+    /**
+     * The mood shelves of MusicBeatSP's Home AI, in this fork's home
+     * composition: the upstream model (Music2Emo over MERT, an optional
+     * on-device download) classifies local tracks as uplifting or calm,
+     * and the tracks that clearly lean one way become a shelf each.
+     * Nothing is built until the model is installed - the download is
+     * the listener's own decision, taken in Settings - and analysis of
+     * the remaining tracks is requested in the background, so the
+     * shelves grow on later visits.
+     */
+    private fun loadMoodShelves() {
+        moodJob = viewModelScope.launch {
+            val context = getApplication<Application>()
+            if (!com.music.bitchord.feature.homeai.LocalHomeAi.isModelInstalled(context)) {
+                _moodHomeShelves.value = emptyList()
+                return@launch
+            }
+            val songs = runCatching { LocalMediaRepository.getLocalMusic(context) }.getOrDefault(emptyList())
+            if (songs.isEmpty()) {
+                _moodHomeShelves.value = emptyList()
+                return@launch
+            }
+            com.music.bitchord.feature.homeai.LocalHomeAi.requestAnalysis(context, songs)
+            val scores = com.music.bitchord.feature.homeai.LocalHomeAi.cachedScores(context, songs)
+            if (scores.isEmpty()) {
+                _moodHomeShelves.value = emptyList()
+                return@launch
+            }
+            val byKey = songs.associateBy { com.music.bitchord.feature.homeai.LocalHomeAi.cacheKey(it) }
+            fun moodShelf(
+                titleRes: Int,
+                pick: (com.music.bitchord.feature.homeai.LocalHomeAi.MoodScores) -> Float,
+            ): HomeShelf? {
+                val ranked = scores.entries
+                    .mapNotNull { (key, score) -> byKey[key]?.let { it to pick(score) } }
+                    .filter { it.second >= 0.55f }
+                    .sortedByDescending { it.second }
+                    .take(24)
+                if (ranked.size < 4) return null
+                return HomeShelf(
+                    title = text(titleRes),
+                    layout = com.music.bitchord.data.model.ShelfLayout.LIST,
+                    items = ranked.map { (song, _) ->
+                        ShelfItem(
+                            title = song.title,
+                            subtitle = song.artist,
+                            thumbnailUrl = song.thumbnailUrl,
+                            videoId = song.videoId,
+                            browseId = null,
+                            localUri = song.localUri,
+                        )
+                    },
+                )
+            }
+            _moodHomeShelves.value = listOfNotNull(
+                moodShelf(R.string.home_ai_uplifting) { it.uplifting },
+                moodShelf(R.string.home_ai_calm) { it.calm },
+            )
         }
     }
 
