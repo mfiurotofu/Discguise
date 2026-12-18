@@ -1672,7 +1672,7 @@ object AudioCache {
 
     /** Whether keeping songs may run now: online, on an unmetered network, not in power saving and not warm. */
     private fun keepAllowed(): Boolean {
-        if (isOffline() || dev.auden.offline.OfflineMode.isOffline) return false
+        if (isOffline()) return false
         val context = appContext
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         if (connectivity == null || connectivity.isActiveNetworkMetered) return false
