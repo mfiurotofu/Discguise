@@ -154,7 +154,6 @@ class NavidromeMusicSource(
     }
 
     override suspend fun health(): SourceHealth {
-        if (offline) return SourceHealth.Unreachable("Offline mode is enabled")
         notConfiguredReason()?.let { return SourceHealth.Rejected(it) }
         return try {
             val response = requestSubsonic("rest/ping.view", operation = "OpenSubsonic connection check")
@@ -180,7 +179,7 @@ class NavidromeMusicSource(
         target: TrackMatcher.Target?,
     ): List<Song> {
         val term = query.trim()
-        if (term.isEmpty() || offline || !isConfigured) return emptyList()
+        if (term.isEmpty() || !isConfigured) return emptyList()
         val response = requestSubsonic("rest/search3.view", mapOf(
             "query" to term,
             "songCount" to requestLimit(limit).toString(),
@@ -193,7 +192,7 @@ class NavidromeMusicSource(
 
     override suspend fun searchAlbums(query: String, limit: Int): List<BrowseItem> {
         val term = query.trim()
-        if (term.isEmpty() || offline || !isConfigured) return emptyList()
+        if (term.isEmpty() || !isConfigured) return emptyList()
         val response = requestSubsonic("rest/search3.view", mapOf(
             "query" to term,
             "songCount" to "0",
@@ -219,7 +218,7 @@ class NavidromeMusicSource(
     }
 
     override suspend fun albumTracks(albumId: String): List<Song> {
-        if (offline || !isConfigured) return emptyList()
+        if (!isConfigured) return emptyList()
         return try {
             val album = albumObject(albumId) ?: return emptyList()
             val albumName = album.string("name")
@@ -235,7 +234,7 @@ class NavidromeMusicSource(
     }
 
     override suspend fun albumDetails(albumId: String): AlbumDetailsData? {
-        if (offline || !isConfigured) return null
+        if (!isConfigured) return null
         return try {
             val album = albumObject(albumId) ?: return null
             AlbumDetailsData(
@@ -304,7 +303,7 @@ class NavidromeMusicSource(
     }
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? {
-        if (offline || !isConfigured) return null
+        if (!isConfigured) return null
         val auth = verifiedAuth()
         val maxBitRate = (request as? StreamRequest.Capped)?.maxKbps
         val url = subsonicUrl(
