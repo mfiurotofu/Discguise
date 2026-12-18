@@ -835,6 +835,15 @@ object AppSettings {
     val fullBleedDetailArtwork = MutableStateFlow(false)
 
     /**
+     * How far the full-screen artwork is zoomed in: 1 shows the artwork as
+     * framed, up to 1.5. One number for the detail page's full-bleed sleeve
+     * and the player's full-screen cover; on the player it multiplies the
+     * cover's own play/pause zoom rather than replacing it. The framed
+     * sleeve is not full-screen and does not answer to this.
+     */
+    val artworkZoomScale = MutableStateFlow(1f)
+
+    /**
      * What the main player stands on below the artwork.
      *
      * [PlayerTheme.DEFAULT] because that is the look people asked to have back,
@@ -1508,6 +1517,7 @@ object AppSettings {
         djBlockSize.value = prefs.getInt(KEY_DJ_BLOCK_SIZE, 8).coerceIn(5, 12)
         homeLocalWeight.value = prefs.getInt(KEY_HOME_LOCAL_WEIGHT, dev.auden.home.HomeSettings.DEFAULT_WEIGHT).coerceIn(0, 100)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
+        artworkZoomScale.value = prefs.getFloat(KEY_ARTWORK_ZOOM_SCALE, 1f).coerceIn(1f, 1.5f)
         // The old legacy mesh switch answers until a theme has been picked.
         playerTheme.value = runCatching {
             PlayerTheme.valueOf(prefs.getString(KEY_PLAYER_THEME, null).orEmpty())
@@ -2198,6 +2208,12 @@ object AppSettings {
         val clamped = value.coerceIn(0f, 1.5f)
         glassOpacity.value = clamped
         prefs.edit().putFloat(KEY_GLASS_OPACITY, clamped).apply()
+    }
+
+    fun setArtworkZoomScale(value: Float) {
+        val clamped = value.coerceIn(1f, 1.5f)
+        artworkZoomScale.value = clamped
+        prefs.edit().putFloat(KEY_ARTWORK_ZOOM_SCALE, clamped).apply()
     }
 
     fun setHighPerformanceMode(value: Boolean) {
@@ -3529,6 +3545,7 @@ object AppSettings {
     private const val KEY_DJ_LANGUAGE = "dj_language"
     private const val KEY_DJ_BLOCK_SIZE = "dj_block_size"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
+    private const val KEY_ARTWORK_ZOOM_SCALE = "artwork_zoom_scale"
     private const val KEY_PLAYER_THEME = "player_theme"
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"
     private const val KEY_LAST_PLAYER_SCREEN = "last_player_screen"
