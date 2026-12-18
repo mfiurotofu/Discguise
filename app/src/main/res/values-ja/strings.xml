@@ -3142,4 +3142,10 @@
     <string name="dar_pcm_upsampling_subtitle">UCRTのFIRアップサンプラーをPCM再生に適用します（最大4倍・192kHz）。ビットパーフェクト出力ではこの処理を通りません。既定では無効です。</string>
     <string name="sony_dsee_hx">Sony DSEE HX</string>
     <string name="sony_dsee_hx_subtitle">対応するローカルのステレオWAV/FLAC/MP3/AACに、Music Center準拠のHEQ/DSXカーネルを適用します。非対応の形式とビットパーフェクト再生ではこの処理を通りません。既定では無効です。</string>
+    <string name="ebu_r128">EBU R128 正規化</string>
+    <string name="ebu_r128_description">ローカル曲をReplayGainタグではなく統合ラウドネス（LUFS）で正規化します</string>
+    <string name="ebu_r128_target">目標ラウドネス</string>
+    <string name="volume_boost">ボリュームブースト</string>
+    <string name="volume_boost_description">正規化の上にゲインを足します。音の小さい曲や出力向けです</string>
+    <string name="volume_boost_db">ブースト量</string>
 </resources>
