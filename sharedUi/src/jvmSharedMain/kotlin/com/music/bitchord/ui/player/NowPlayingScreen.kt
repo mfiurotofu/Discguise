@@ -1565,6 +1565,10 @@ fun NowPlayingScreen(
 
     // Paused, the sleeve shrinks back a little and loses some of its colour, as
     // Mochy Music's cover does; the account sheet's critically damped spring.
+    // The full-screen artwork zoom setting, shared with the detail page's
+    // full-bleed sleeve: it multiplies the cover's own play/pause zoom
+    // rather than replacing it, so pausing still lets the cover back.
+    val artworkZoom by PlayerSettings.artworkZoomScale.collectAsStateWithLifecycle()
     val artScale by animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0.94f,
         animationSpec = spring(dampingRatio = 1f, stiffness = 300f),
@@ -1589,7 +1593,7 @@ fun NowPlayingScreen(
     }
     val pauseLook = Modifier
         .graphicsLayer {
-            val zoom = 1f + 0.05f * (1f - pauseT())
+            val zoom = artworkZoom * (1f + 0.05f * (1f - pauseT()))
             scaleX = zoom
             scaleY = zoom
         }
@@ -3761,7 +3765,7 @@ fun NowPlayingScreen(
                             // Each song's cover is a page of the row, side by side and
                             // clipped to the sleeve: the next one comes in as this one goes,
                             // each drifting a little slower than its page. Mochy Music's carousel.
-                            SideEffect { songRow.zoom = { 1f + 0.05f * (1f - pauseT()) * bannerShare() } }
+                            SideEffect { songRow.zoom = { artworkZoom * (1f + 0.05f * (1f - pauseT())) * bannerShare() } }
                             for (slot in songRow.slots) key(slot.step) {
                             RowPage(songRow, slot) { pictureModifier ->
                             if (slot.step != songRow.step) {

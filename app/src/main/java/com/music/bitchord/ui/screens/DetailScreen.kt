@@ -554,6 +554,7 @@ fun DetailScreen(
     // photograph, and neither is something a label publishes a canvas for.
     val canvasEnabled by AppSettings.anyCanvas.collectAsStateWithLifecycle()
     val fullBleedArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
+    val artworkZoomScale by AppSettings.artworkZoomScale.collectAsStateWithLifecycle()
     val prioritizeSpotifyCanvas by AppSettings.prioritizeSpotifyCanvas.collectAsStateWithLifecycle()
     // The credit line the header shows is the artist as far as the catalogue
     // services are concerned. A browse card's subtitle sometimes omits it, in
@@ -684,6 +685,7 @@ fun DetailScreen(
                         palette = palette,
                         sleeveSize = sleeveSize,
                         fullBleed = fullBleedSleeve,
+                        artworkZoom = artworkZoomScale,
                         canvas = canvas,
                         songs = songs,
                         onPlay = { onPlayAll?.invoke(songs) ?: onSongClick(songs, 0) },
@@ -1037,6 +1039,8 @@ private fun ReleaseHeader(
      * one. Everything under it is unchanged.
      */
     fullBleed: Boolean,
+    /** How far the full-bleed sleeve's artwork is zoomed in (see AppSettings.artworkZoomScale); the framed sleeve ignores it. */
+    artworkZoom: Float = 1f,
     canvas: CanvasArtwork?,
     songs: List<Song>,
     onPlay: () -> Unit,
@@ -1125,7 +1129,9 @@ private fun ReleaseHeader(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         onState = { artFailed = it is AsyncImagePainter.State.Error },
-                        modifier = dissolve.background(palette.elevated),
+                        modifier = dissolve
+                            .background(palette.elevated)
+                            .graphicsLayer { scaleX = artworkZoom; scaleY = artworkZoom },
                     )
                 }
                 // Beside the still rather than inside its layer: a clip's

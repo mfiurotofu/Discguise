@@ -362,6 +362,7 @@ fun SettingsScreen(
     val djChatty by AppSettings.djChatty.collectAsStateWithLifecycle()
     val djBlockSize by AppSettings.djBlockSize.collectAsStateWithLifecycle()
     val fullBleedDetailArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
+    val artworkZoomScale by AppSettings.artworkZoomScale.collectAsStateWithLifecycle()
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val accent by AppSettings.accentColor.collectAsStateWithLifecycle()
     val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
@@ -2194,6 +2195,17 @@ fun SettingsScreen(
                 val inkColor = MaterialTheme.colorScheme.onSurface
                 val panelColor = MaterialTheme.colorScheme.surface
                 IllustrationCard(height = 120.dp) { coverModePreview(fullBleedDetailArtwork, inkColor, panelColor) }
+            }
+            val artworkZoomTitle = stringResource(R.string.artwork_zoom)
+            row(artworkZoomTitle, "artwork", "zoom", "cover", divided = false) {
+                SliderRow(
+                    title = artworkZoomTitle,
+                    value = "${(artworkZoomScale * 100).roundToInt()}%",
+                    sliderValue = artworkZoomScale,
+                    onSliderValue = AppSettings::setArtworkZoomScale,
+                    valueRange = 1f..1.5f,
+                    steps = 49,
+                )
             }
             val artistSignaturesTitle = stringResource(R.string.artist_signatures)
             row(artistSignaturesTitle, "signature", "artist", "logo") {
