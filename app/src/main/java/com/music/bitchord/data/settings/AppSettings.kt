@@ -698,6 +698,9 @@ object AppSettings {
     /** The SponsorBlock categories to skip; upstream's default is sponsor + self-promotion. */
     val sponsorBlockCategories = MutableStateFlow(SponsorBlockCategory.defaultSelection)
 
+    /** Show a local file's embedded comment tag in its track details. Upstream's default is on. */
+    val showEmbeddedComment = MutableStateFlow(true)
+
     val replayGainPreventClipping = MutableStateFlow(true)
 
     /** User selected, app-private FIR impulse response for the optional convolution stage. */
@@ -1505,6 +1508,7 @@ object AppSettings {
         volumeBoostDb.value = prefs.getFloat(KEY_VOLUME_BOOST_DB, 6f).coerceIn(0f, 12f)
         abRepeatEnabled.value = prefs.getBoolean(KEY_AB_REPEAT_ENABLED, false)
         sponsorBlockEnabled.value = prefs.getBoolean(KEY_SPONSOR_BLOCK_ENABLED, false)
+        showEmbeddedComment.value = prefs.getBoolean(KEY_SHOW_EMBEDDED_COMMENT, true)
         sponsorBlockCategories.value = prefs.getStringSet(KEY_SPONSOR_BLOCK_CATEGORIES, null)
             ?.filterTo(linkedSetOf()) { it in SponsorBlockCategory.apiValues }
             ?: SponsorBlockCategory.defaultSelection.also { defaults ->
@@ -2408,6 +2412,11 @@ object AppSettings {
     fun setVolumeBoostEnabled(value: Boolean) {
         volumeBoostEnabled.value = value
         prefs.edit().putBoolean(KEY_VOLUME_BOOST_ENABLED, value).apply()
+    }
+
+    fun setShowEmbeddedComment(value: Boolean) {
+        showEmbeddedComment.value = value
+        prefs.edit().putBoolean(KEY_SHOW_EMBEDDED_COMMENT, value).apply()
     }
 
     fun setSponsorBlockEnabled(value: Boolean) {
@@ -3646,6 +3655,7 @@ object AppSettings {
     private const val KEY_AB_REPEAT_ENABLED = "ab_repeat_enabled"
     private const val KEY_SPONSOR_BLOCK_ENABLED = "sponsor_block_enabled"
     private const val KEY_SPONSOR_BLOCK_CATEGORIES = "sponsor_block_categories"
+    private const val KEY_SHOW_EMBEDDED_COMMENT = "show_embedded_comment"
     private const val KEY_REPLAYGAIN_ALBUM_MODE = "replaygain_album_mode"
     private const val KEY_REPLAYGAIN_LEVELING_MODE = "replaygain_leveling_mode"
     private const val KEY_REPLAYGAIN_PREAMP_DB = "replaygain_preamp_db"

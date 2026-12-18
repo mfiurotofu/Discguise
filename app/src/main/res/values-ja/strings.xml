@@ -3160,4 +3160,7 @@
     <string name="sponsorblock_category_preview">予告・振り返り</string>
     <string name="sponsorblock_category_music_off_topic">音楽と無関係な区間</string>
     <string name="sponsorblock_category_filler">つなぎ区間</string>
+    <string name="show_embedded_comment">埋め込みコメントを表示</string>
+    <string name="show_embedded_comment_subtitle">ファイルにコメントタグがあれば、曲の詳細に表示します。</string>
+    <string name="embedded_comment">コメント</string>
 </resources>
