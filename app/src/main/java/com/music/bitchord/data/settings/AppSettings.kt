@@ -648,6 +648,13 @@ object AppSettings {
      */
     val waveformSeekBar = MutableStateFlow(true)
 
+    /**
+     * Play Along's neural chord stage (from ChordPlay): the listener's opt-in
+     * to the downloaded BTC chord model. Off, Play Along analyses nothing —
+     * Discguise carries no built-in fallback analyzer.
+     */
+    val playAlongNeuralModelEnabled = MutableStateFlow(false)
+
     /** The playing track's measured waveform, or null while there is none. Not persisted. */
     val activeTrackWaveform = MutableStateFlow<TrackWaveform?>(null)
 
@@ -1433,6 +1440,7 @@ object AppSettings {
         addonsEnabled.value = prefs.getBoolean(KEY_ADDONS_ENABLED, true)
         djEnabled.value = prefs.getBoolean(KEY_DJ_ENABLED, true)
         waveformSeekBar.value = prefs.getBoolean(KEY_WAVEFORM_SEEK_BAR, true)
+        playAlongNeuralModelEnabled.value = prefs.getBoolean(KEY_PLAY_ALONG_NEURAL_MODEL, false)
         queueTidyAuto.value = prefs.getBoolean(KEY_QUEUE_TIDY_AUTO, false)
         // The listener's groups of one song, for the queue's tidy work; kept in
         // this file so a settings backup carries them.
@@ -2308,6 +2316,11 @@ object AppSettings {
     fun setWaveformSeekBar(value: Boolean) {
         waveformSeekBar.value = value
         prefs.edit().putBoolean(KEY_WAVEFORM_SEEK_BAR, value).apply()
+    }
+
+    fun setPlayAlongNeuralModelEnabled(value: Boolean) {
+        playAlongNeuralModelEnabled.value = value
+        prefs.edit().putBoolean(KEY_PLAY_ALONG_NEURAL_MODEL, value).apply()
     }
 
     fun setQueueTidyAuto(value: Boolean) {
@@ -3458,6 +3471,7 @@ object AppSettings {
     private const val KEY_ADDONS_ENABLED = "addons_enabled"
     private const val KEY_DJ_ENABLED = "dj_enabled"
     private const val KEY_WAVEFORM_SEEK_BAR = "waveform_seek_bar"
+    private const val KEY_PLAY_ALONG_NEURAL_MODEL = "play_along_neural_model"
     private const val KEY_QUEUE_TIDY_AUTO = "queue_tidy_auto"
     private const val KEY_SAME_SONG_LINKS = "same_song_links"
     private const val KEY_MILKDROP_VISUALIZER = "milkdrop_visualizer_enabled"
