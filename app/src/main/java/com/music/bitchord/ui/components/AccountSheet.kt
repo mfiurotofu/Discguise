@@ -263,36 +263,6 @@ fun AccountSheet(
                     SheetTextRow(SfIcons.PartyPopper, stringResource(R.string.listen_together), partyCode, onSurface, secondary, onListenTogether)
                 }
 
-                // Offline mode, in a block of its own: detected by itself, and forced here when the listener wants it.
-                SheetCard(cardColor) {
-                    val manual by dev.auden.offline.OfflineMode.manual.collectAsStateWithLifecycle()
-                    val reason by dev.auden.offline.OfflineMode.reason.collectAsStateWithLifecycle()
-                    val noInternet by dev.auden.offline.OfflineMode.disconnected.collectAsStateWithLifecycle()
-                    Row(
-                        Modifier
-                            .sheetRow(onSurface) { if (!noInternet) dev.auden.offline.OfflineMode.setManual(!manual) }
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(SfIcons.CloudOff, null, tint = onSurface, modifier = Modifier.size(24.dp))
-                        Spacer(Modifier.width(16.dp))
-                        Text(
-                            text = stringResource(R.string.offline_mode),
-                            fontSize = 17.sp,
-                            color = onSurface,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        // On while offline for any reason; turning it off only ends the manual choice, since the
-                        // detected state ends by itself with the connection.
-                        IosSwitch(
-                            checked = reason != dev.auden.offline.OfflineReason.ONLINE,
-                            onCheckedChange = { dev.auden.offline.OfflineMode.setManual(it) },
-                            enabled = !noInternet,
-                        )
-                    }
-                }
-
                 // The version in force, large, and the way to what it brings.
                 SheetCard(cardColor) {
                     Row(
