@@ -967,7 +967,7 @@ fun NowPlayingScreen(
      */
     onOpenDj: (() -> Unit)? = null,
     onDjSurprise: (() -> Unit)? = null,
-    onOpenAlbum: (String) -> Unit,
+    onOpenAlbum: (Song) -> Unit,
     /**
      * Opens an artist's page. [browseId] is null for anyone but the lead credit:
      * a track carries a channel id for its main artist and nothing for the rest,
@@ -4135,9 +4135,12 @@ fun NowPlayingScreen(
                                                 null
                                             },
                                             onOverflowChange = { if (live) titleOverflowing = it },
-                                            // Only the tracks YouTube hands us a browse id for
-                                            // lead anywhere; the rest stay plain text.
-                                            modifier = Modifier.opensPage(rowSong.albumId, onOpenAlbum),
+                                            // Any track that names an album leads to it;
+                                            // the host resolves the page — a browse id
+                                            // where the track carries one, its album in
+                                            // the device library or at its source
+                                            // where it does not.
+                                            modifier = Modifier.opensSongPage(rowSong, onOpenAlbum),
                                         )
                                         ArtistCreditsMarquee(
                                             text = rowSong.artist,

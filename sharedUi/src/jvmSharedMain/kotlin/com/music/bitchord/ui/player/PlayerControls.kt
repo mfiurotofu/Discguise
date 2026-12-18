@@ -1389,6 +1389,19 @@ internal fun Modifier.opensPage(browseId: String?, onOpen: (String) -> Unit): Mo
     }
 
 /**
+ * The title's version of [opensPage]: the host resolves the song's album
+ * page itself, so a track with no browse id for its album — a local file,
+ * a source track — still leads somewhere when it names an album, and a
+ * track that names none stays plain text.
+ */
+internal fun Modifier.opensSongPage(song: Song, onOpen: (Song) -> Unit): Modifier =
+    if (song.albumId == null && song.albumName.isNullOrBlank()) {
+        this
+    } else {
+        clip(LinkPressShape).clickable { onOpen(song) }
+    }
+
+/**
  * The press shape of anything in the player that links somewhere.
  *
  * Shared with [opensPage] so a credited name inside the artist line and a whole
