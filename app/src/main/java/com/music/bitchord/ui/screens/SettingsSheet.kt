@@ -344,6 +344,8 @@ fun SettingsScreen(
     val replayGainPreventClipping by AppSettings.replayGainPreventClipping.collectAsStateWithLifecycle()
     val replayGainScanState by ReplayGainScanner.state.collectAsStateWithLifecycle()
     val convolutionEqEnabled by AppSettings.convolutionEqEnabled.collectAsStateWithLifecycle()
+    val darPcmUpsamplingEnabled by AppSettings.darPcmUpsamplingEnabled.collectAsStateWithLifecycle()
+    val dseeHxEnabled by AppSettings.dseeHxEnabled.collectAsStateWithLifecycle()
     val dlnaRendererEnabled by AppSettings.dlnaRendererEnabled.collectAsStateWithLifecycle()
     val convolutionEqImpulseName by AppSettings.convolutionEqImpulseName.collectAsStateWithLifecycle()
     val dolbyAtmos by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
@@ -1298,6 +1300,36 @@ fun SettingsScreen(
                         },
                     )
                 }
+            }
+            val darTitle = stringResource(R.string.dar_pcm_upsampling)
+            row(darTitle, "dar", "pcm", "upsampling", "アップサンプリング") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = darTitle,
+                    subtitle = stringResource(R.string.dar_pcm_upsampling_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = darPcmUpsamplingEnabled,
+                            onCheckedChange = AppSettings::setDarPcmUpsamplingEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setDarPcmUpsamplingEnabled(!darPcmUpsamplingEnabled) },
+                )
+            }
+            val dseeTitle = stringResource(R.string.sony_dsee_hx)
+            row(dseeTitle, "dsee", "sony", "hx", "upsampling", "アップサンプリング") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = dseeTitle,
+                    subtitle = stringResource(R.string.sony_dsee_hx_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = dseeHxEnabled,
+                            onCheckedChange = AppSettings::setDseeHxEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setDseeHxEnabled(!dseeHxEnabled) },
+                )
             }
             if (replayGainEnabled) {
                 val albumGainTitle = stringResource(R.string.album_gain)
