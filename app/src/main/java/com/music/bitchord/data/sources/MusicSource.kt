@@ -224,6 +224,23 @@ interface MusicSource {
     suspend fun tagAlbums(tag: String): List<BrowseItem> = emptyList()
 
     /**
+     * This source's own recommendation shelf, as album rows: what the
+     * source itself surfaces for a listener who has asked it nothing
+     * (a discovery or best-selling rail). Asked when Home is composed,
+     * so it stays at one listing call. Sources with no such rail keep
+     * the default: no rows.
+     */
+    suspend fun recommendationAlbums(): List<BrowseItem> = emptyList()
+
+    /**
+     * The track-shaped companion of [recommendationAlbums]: a source
+     * whose recommendation rail is a chart of tracks rather than
+     * albums answers here, as playable songs. A source answers at most
+     * one of the two.
+     */
+    suspend fun recommendationTracks(): List<Song> = emptyList()
+
+    /**
      * Named collections in this source's own library — see [LibraryGroup].
      * Metadata only: this is asked when the library screen is composed, so
      * it must stay cheap (a listing call or two, never a per-group track

@@ -175,6 +175,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Home's mood shelves, from the on-device Home AI analysis of the local library (see [loadMoodShelves]). */
     private val _moodHomeShelves = MutableStateFlow<List<HomeShelf>>(emptyList())
+
+    /** Home's source recommendation shelves - Bandcamp's Discover and SoundCloud's chart (see [loadSourceRecoShelves]). */
+    private val _recoHomeShelves = MutableStateFlow<List<HomeShelf>>(emptyList())
+    private var recoJob: Job? = null
     private var moodJob: Job? = null
     private var sourceTagHomeJob: Job? = null
 
@@ -230,17 +234,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     private val _listeningDepth = MutableStateFlow(0)
 
+    private class HomeParts(
+        val local: List<dev.auden.home.LocalShelf>,
+        val tag: List<HomeShelf>,
+        val mood: List<HomeShelf>,
+        val reco: List<HomeShelf>,
+    )
+
     private class HomeInputs(val feed: UiState<List<HomeShelf>>, val taste: List<HomeShelf>, val loaded: Boolean, val recents: HomeShelf?, val depth: Int)
 
     val homeComposed: StateFlow<UiState<List<HomeShelf>>> = combine(
         combine(_home, _tasteShelves, _localHomeLoaded, _homeRecents, _listeningDepth) { feed, taste, loaded, recents, depth -> HomeInputs(feed, taste, loaded, recents, depth) },
-        combine(_localHomeShelves, _sourceTagHomeShelves, _moodHomeShelves) { local, tag, mood -> Triple(local, tag, mood) },
+        combine(_localHomeShelves, _sourceTagHomeShelves, _moodHomeShelves, _recoHomeShelves) { local, tag, mood, reco -> HomeParts(local, tag, mood, reco) },
         AppSettings.homeLocalShelves,
         AppSettings.homeLocalWeight,
         AppSettings.meteredConnection,
     ) { inputs, localPair, kinds, weight, metered ->
-        val (local, tagShelves) = localPair.first to localPair.second
-        val moodShelves = localPair.third
+        val local = localPair.local
+        val tagShelves = localPair.tag
+        val moodShelves = localPair.mood
+        val recoShelves = localPair.reco
         val remote = inputs.feed
         if (!inputs.loaded && remote is UiState.Loading) return@combine UiState.Loading
         val settings = dev.auden.home.HomeSettings(
@@ -260,7 +273,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             online = metered != null,
         )
         // What was played lately leads, as it was played; then the feed and the device's own shelves.
-        val all = listOfNotNull(inputs.recents) + composed + tagShelves + moodShelves
+        val all = listOfNotNull(inputs.recents) + composed + tagShelves + moodShelves + recoShelves
         when {
             all.isNotEmpty() -> UiState.Success(all)
             remote is UiState.Error -> remote
@@ -281,6 +294,63 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (_tasteShelves.value.isEmpty() && tasteJob?.isActive != true) loadTasteShelves()
             if (_sourceTagHomeShelves.value.isEmpty() && sourceTagHomeJob?.isActive != true) loadSourceTagHomeShelves()
             if (_moodHomeShelves.value.isEmpty() && moodJob?.isActive != true) loadMoodShelves()
+            if (_recoHomeShelves.value.isEmpty() && recoJob?.isActive != true) loadSourceRecoShelves()
+        }
+    }
+
+    /**
+     * The recommendation rails the configured sources themselves
+     * publish: Bandcamp's Discover (its site-wide best-selling
+     * albums) and SoundCloud's chart (its top tracks), one shelf per
+     * source that answers, asked the same way as [sourceTagShelves] -
+     * in parallel, under a budget, every failure held inside its own
+     * source. Album rows open through the source album page, chart
+     * rows play where they sit.
+     */
+    private fun loadSourceRecoShelves() {
+        recoJob = viewModelScope.launch {
+            val shelves = coroutineScope {
+                val sources = runCatching { SourceRegistry.active() }.getOrNull().orEmpty()
+                sources.map { source ->
+                    async {
+                        val albums = withTimeoutOrNull(SOURCE_TAG_TIMEOUT_MS) {
+                            runCatching { source.recommendationAlbums() }.getOrNull()
+                        }.orEmpty()
+                        if (albums.isNotEmpty()) {
+                            return@async HomeShelf(
+                                title = "${source.displayName} · ${text(R.string.home_reco_discover)}",
+                                items = albums.map { album ->
+                                    ShelfItem(
+                                        title = album.title,
+                                        subtitle = album.subtitle,
+                                        thumbnailUrl = album.thumbnailUrl,
+                                        videoId = null,
+                                        browseId = sourceAlbumPageId(source.configId, album.browseId),
+                                    )
+                                },
+                            )
+                        }
+                        val tracks = withTimeoutOrNull(SOURCE_TAG_TIMEOUT_MS) {
+                            runCatching { source.recommendationTracks() }.getOrNull()
+                        }.orEmpty()
+                        if (tracks.isEmpty()) null
+                        else HomeShelf(
+                            title = "${source.displayName} · ${text(R.string.home_reco_charts)}",
+                            layout = com.music.bitchord.data.model.ShelfLayout.LIST,
+                            items = tracks.map { song ->
+                                ShelfItem(
+                                    title = song.title,
+                                    subtitle = song.artist,
+                                    thumbnailUrl = song.thumbnailUrl,
+                                    videoId = song.videoId,
+                                    browseId = null,
+                                )
+                            },
+                        )
+                    }
+                }.awaitAll().filterNotNull()
+            }
+            if (shelves.isNotEmpty()) _recoHomeShelves.value = shelves
         }
     }
 
@@ -2307,7 +2377,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _moodGenreShelves.value = ytShelves.await().fold(
                 onSuccess = { shelves ->
                     if (shelves.isEmpty() && tagShelves.isEmpty()) UiState.Error(text(R.string.nothing_to_explore))
-                    else UiState.Success(shelves + tagShelves)
+                    // The genre IS the tag query: the shelves the sources
+                    // file under it lead, and YouTube's own shelves for
+                    // the genre follow, instead of the other way round.
+                    else UiState.Success(tagShelves + shelves)
                 },
                 onFailure = { error ->
                     if (tagShelves.isNotEmpty()) UiState.Success(tagShelves)
