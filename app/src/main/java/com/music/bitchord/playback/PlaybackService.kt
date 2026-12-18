@@ -876,6 +876,21 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /**
+     * Every stereo width stage built into a sink, armed the same way: the
+     * stage copies PCM byte-for-byte while it is off or at 100%.
+     */
+    private val stereoWidthProcessors =
+        java.util.Collections.synchronizedList(mutableListOf<StereoWidthAudioProcessor>())
+
+    private fun armStereoWidthProcessors() {
+        synchronized(stereoWidthProcessors) {
+            stereoWidthProcessors.forEach { processor ->
+                processor.setConfig(AppSettings.stereoWidthEnabled.value, AppSettings.stereoWidthPercent.value)
+            }
+        }
+    }
+
     private val loudnessA = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private val loudnessB = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private var loudnessRetryJob: Job? = null
@@ -7955,6 +7970,10 @@ class PlaybackService : MediaLibraryService() {
                                 parametricEqProcessors.add(processor)
                                 armParametricEqProcessors()
                             },
+                            StereoWidthAudioProcessor().also { processor ->
+                                stereoWidthProcessors.add(processor)
+                                armStereoWidthProcessors()
+                            },
                         ),
                         SilenceSkippingAudioProcessor(
                             MIN_SILENCE_US,
@@ -8345,6 +8364,8 @@ class PlaybackService : MediaLibraryService() {
             AppSettings.convolutionEqEnabled.collect { armConvolutionProcessors() }
             AppSettings.convolutionEqImpulseName.collect { armConvolutionProcessors() }
             AppSettings.parametricEqConfig.collect { armParametricEqProcessors() }
+            AppSettings.stereoWidthEnabled.collect { armStereoWidthProcessors() }
+            AppSettings.stereoWidthPercent.collect { armStereoWidthProcessors() }
         }
         scope.launch {
             // The queue as it stands is re-judged at once, rather than at the
