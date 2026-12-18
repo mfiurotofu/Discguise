@@ -58,7 +58,7 @@ import kotlin.coroutines.resumeWithException
  * Ported from the MusicBeatSP fork's source of the same name for
  * Discguise. Adaptations to this codebase, recorded here rather than
  * silently:
- *  - Offline follows [AppSettings.offlineForced]; the HTTP plumbing is
+ *  - The HTTP plumbing is
  *    this source's own, in the Internet Archive source's shape (Auden
  *    has no shared `Http` helper); search takes Auden's five-argument
  *    signature (request/target ignored — one catalogue, no tiers).
@@ -118,7 +118,6 @@ class SoundCloudSource(
     }
 
     override suspend fun health(): SourceHealth = withContext(Dispatchers.IO) {
-        if (AppSettings.offlineForced.value) return@withContext SourceHealth.Unreachable("Offline mode is enabled")
         if (ClientIdProvider.current() == null) {
             SourceHealth.Unreachable("Could not extract a SoundCloud client_id")
         } else {
@@ -134,7 +133,7 @@ class SoundCloudSource(
         target: TrackMatcher.Target?,
     ): List<Song> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val clientId = ClientIdProvider.current() ?: return@withContext emptyList()
             val url = API_BASE.newBuilder()
                 .addPathSegments("search/tracks")
@@ -155,7 +154,7 @@ class SoundCloudSource(
      */
     override suspend fun searchAlbums(query: String, limit: Int): List<BrowseItem> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val clientId = ClientIdProvider.current() ?: return@withContext emptyList()
             val url = API_BASE.newBuilder()
                 .addPathSegments("search/playlists")
@@ -206,7 +205,6 @@ class SoundCloudSource(
      * standing rather than taking the whole source's groups down.
      */
     override suspend fun libraryGroups(): List<LibraryGroup> = withContext(Dispatchers.IO) {
-        if (AppSettings.offlineForced.value) return@withContext emptyList()
         val clientId = ClientIdProvider.current()
         if (clientId == null) {
             TrackLog.d(TAG, "groups: no client_id available, returning 0")
@@ -268,7 +266,6 @@ class SoundCloudSource(
      */
     override suspend fun libraryGroupTracks(groupId: String): List<Song> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val clientId = ClientIdProvider.current() ?: return@withContext emptyList()
             if (groupId == LIKES_GROUP_ID) {
                 val user = resolveUser(clientId) ?: return@withContext emptyList()
@@ -299,7 +296,6 @@ class SoundCloudSource(
      */
     override suspend fun albumTracks(albumId: String): List<Song> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             if (!isSoundCloudUrl(albumId)) return@withContext emptyList()
             val clientId = ClientIdProvider.current() ?: return@withContext emptyList()
             val resolveUrl = API_BASE.newBuilder()
@@ -444,7 +440,6 @@ class SoundCloudSource(
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext null
             if (!isSoundCloudUrl(trackId)) return@withContext null
             val clientId = ClientIdProvider.current() ?: return@withContext null
             val resolveUrl = API_BASE.newBuilder()

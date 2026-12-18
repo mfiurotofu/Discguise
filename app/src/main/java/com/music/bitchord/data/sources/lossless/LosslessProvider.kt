@@ -105,7 +105,6 @@ internal sealed class LosslessProvider(
             body: String? = null,
             bodyType: okhttp3.MediaType = JSON_TYPE,
         ): JSONObject = withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) throw IOException("Offline mode is enabled")
             val parsed = url.toHttpUrlOrNull()?.takeIf { it.isHttps }
                 ?: throw IOException("Provider returned an invalid HTTPS URL")
             val request = Request.Builder().url(parsed)
@@ -280,8 +279,7 @@ internal sealed class LosslessProvider(
 
 /** MusicSource wrapper so Tidal/Qobuz tracks participate in the normal search/playback ladder.
  *
- * Ported from the MusicBeatSP fork for Discguise: the offline switch is this
- * build's [AppSettings.offlineForced], the transport is [LosslessHttp]
+ * Ported from the MusicBeatSP fork for Discguise: the transport is [LosslessHttp]
  * (this build's shared Http has no credential-free client), the search
  * override carries this build's request/target parameters, and the fork's
  * `publicInternetOnly` / `localDashManifest` stream flags have no counterpart
@@ -311,14 +309,14 @@ internal class LosslessMusicSource(
         request: StreamRequest?,
         target: TrackMatcher.Target?,
     ): List<Song> {
-        if (AppSettings.offlineForced.value || !provider.session.verified.value || query.isBlank()) return emptyList()
+        if (!provider.session.verified.value || query.isBlank()) return emptyList()
         return provider.search(query.trim(), limit.coerceIn(1, 50)).map { song ->
             song.copy(videoId = SourceRegistry.trackKey(config.id, song.videoId))
         }
     }
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? {
-        if (!provider.session.verified.value || AppSettings.offlineForced.value) return null
+        if (!provider.session.verified.value) return null
         // These providers only return lossless tracks. Do not silently spend a lossless stream when
         // the active network quality ceiling asks for a capped rendition.
         if (request is StreamRequest.Capped) return null

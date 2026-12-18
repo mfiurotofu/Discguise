@@ -90,7 +90,7 @@ import kotlin.coroutines.resume
  * thirty days (catalogues grow), and a pass some stage failed out of
  * for one day. Enrichment runs off the caller's critical path,
  * isolates every failure, and changes nothing when the layer's
- * switch is off or the app is offline.
+ * switch is off.
  */
 object MetadataEnricher {
 
@@ -240,7 +240,7 @@ object MetadataEnricher {
      * year-hunting a single intake can afford is not spent here.
      */
     suspend fun enrichAll(songs: List<Song>): List<Song> {
-        if (AppSettings.offlineForced.value || layerConfig() == null) return songs
+        if (layerConfig() == null) return songs
         var budget = MAX_LIST_PASS_SONGS
         return songs.map { song ->
             if (budget <= 0 || !hasGaps(song)) {
@@ -253,7 +253,6 @@ object MetadataEnricher {
     }
 
     private suspend fun enrichOne(song: Song, deep: Boolean): Song {
-        if (AppSettings.offlineForced.value) return song
         val config = layerConfig() ?: return song
         if (!hasGaps(song)) return song
         val key = cacheKey(song)
@@ -287,7 +286,6 @@ object MetadataEnricher {
      * only, as everywhere in this layer.
      */
     suspend fun enrichArtistPage(page: DetailPage): DetailPage {
-        if (AppSettings.offlineForced.value) return page
         val config = layerConfig() ?: return page
         if (page.title.isBlank()) return page
         if (!page.description.isNullOrBlank() && !page.thumbnailUrl.isNullOrBlank()) return page
