@@ -334,6 +334,8 @@ fun SettingsScreen(
     val volumeBoostEnabled by AppSettings.volumeBoostEnabled.collectAsStateWithLifecycle()
     val volumeBoostDb by AppSettings.volumeBoostDb.collectAsStateWithLifecycle()
     val abRepeatEnabled by AppSettings.abRepeatEnabled.collectAsStateWithLifecycle()
+    val sponsorBlockEnabled by AppSettings.sponsorBlockEnabled.collectAsStateWithLifecycle()
+    val sponsorBlockCategories by AppSettings.sponsorBlockCategories.collectAsStateWithLifecycle()
     val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
     val replayGainLevelingMode by AppSettings.replayGainLevelingMode.collectAsStateWithLifecycle()
     val replayGainPreampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
@@ -1212,6 +1214,49 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setAbRepeatEnabled(!abRepeatEnabled) },
                 )
+            }
+            val sponsorBlockTitle = stringResource(R.string.sponsorblock_settings_title)
+            row(sponsorBlockTitle, "sponsorblock", "sponsor", "skip", "segments") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = sponsorBlockTitle,
+                    subtitle = stringResource(R.string.sponsorblock_enabled_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = sponsorBlockEnabled,
+                            onCheckedChange = AppSettings::setSponsorBlockEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setSponsorBlockEnabled(!sponsorBlockEnabled) },
+                )
+            }
+            if (sponsorBlockEnabled) {
+                com.music.bitchord.data.settings.SponsorBlockCategory.entries.forEach { category ->
+                    val categoryTitle = stringResource(
+                        when (category) {
+                            com.music.bitchord.data.settings.SponsorBlockCategory.SPONSOR -> R.string.sponsorblock_category_sponsor
+                            com.music.bitchord.data.settings.SponsorBlockCategory.SELF_PROMOTION -> R.string.sponsorblock_category_self_promotion
+                            com.music.bitchord.data.settings.SponsorBlockCategory.INTERACTION -> R.string.sponsorblock_category_interaction
+                            com.music.bitchord.data.settings.SponsorBlockCategory.INTRO -> R.string.sponsorblock_category_intro
+                            com.music.bitchord.data.settings.SponsorBlockCategory.OUTRO -> R.string.sponsorblock_category_outro
+                            com.music.bitchord.data.settings.SponsorBlockCategory.PREVIEW -> R.string.sponsorblock_category_preview
+                            com.music.bitchord.data.settings.SponsorBlockCategory.MUSIC_OFF_TOPIC -> R.string.sponsorblock_category_music_off_topic
+                            com.music.bitchord.data.settings.SponsorBlockCategory.FILLER -> R.string.sponsorblock_category_filler
+                        },
+                    )
+                    row(categoryTitle, "sponsorblock", "category", divided = false) {
+                        SettingsSubRow(
+                            title = categoryTitle,
+                            checked = category.apiValue in sponsorBlockCategories,
+                            onCheckedChange = { checked ->
+                                AppSettings.setSponsorBlockCategories(
+                                    if (checked) sponsorBlockCategories + category.apiValue
+                                    else sponsorBlockCategories - category.apiValue,
+                                )
+                            },
+                        )
+                    }
+                }
             }
             val convolutionTitle = stringResource(R.string.convolution_eq)
             row(convolutionTitle, "convolution", "fir", "impulse", "eq") {
