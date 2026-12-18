@@ -3132,4 +3132,5 @@
     <string name="artwork_zoom">アートワークの拡大率</string>
     <string name="stereo_width">ステレオ幅</string>
     <string name="stereo_width_subtitle">ステレオPCMのミッド/サイドの広がりを調整します。既定では無効です。ビットパーフェクト再生ではこの処理を通りません。</string>
+    <string name="artwork_zoom_editor_subtitle">全画面アートワークの拡大率です。プレイヤーと詳細ページに効きます</string>
 </resources>

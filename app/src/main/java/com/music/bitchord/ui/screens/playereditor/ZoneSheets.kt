@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.BackdropMotion
@@ -169,6 +170,7 @@ private fun coverCards(windowWidth: Dp): List<OptionCard> {
     val fullBleed by AppSettings.fullBleedArtwork.collectAsStateWithLifecycle()
     val animatedCanvas by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
     val squareVideo by AppSettings.squareVideoThumbnails.collectAsStateWithLifecycle()
+    val artworkZoom by AppSettings.artworkZoomScale.collectAsStateWithLifecycle()
     return buildList {
         // Left out where the player won't honour it — see [fullBleedArtworkAvailable].
         if (fullBleedArtworkAvailable(windowWidth)) {
@@ -190,6 +192,20 @@ private fun coverCards(windowWidth: Dp): List<OptionCard> {
                 null, SfIcons.EdCrop, stringResource(R.string.square_video_thumbnails), stringResource(R.string.element_cover_square_desc),
                 onClick = { AppSettings.setSquareVideoThumbnails(!squareVideo) },
             ) { EditorSwitch(squareVideo, AppSettings::setSquareVideoThumbnails) },
+        )
+        // The artwork zoom lives here, with the player's other cover
+        // options: the editor's slider runs 0-100 in steps of five, mapped
+        // onto the setting's 0.5-1.5 range, and its label shows the zoom
+        // itself rather than the slider's position.
+        add(
+            OptionCard(
+                null, SfIcons.EdSliders, stringResource(R.string.artwork_zoom), stringResource(R.string.artwork_zoom_editor_subtitle),
+                slider = CardSlider(
+                    value = ((artworkZoom - 0.5f) * 100).roundToInt(),
+                    label = "${(artworkZoom * 100).roundToInt()}%",
+                    onValue = { AppSettings.setArtworkZoomScale(0.5f + it / 100f) },
+                ),
+            ),
         )
     }
 }

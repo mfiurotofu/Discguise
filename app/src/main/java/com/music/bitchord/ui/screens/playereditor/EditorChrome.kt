@@ -222,7 +222,7 @@ internal class OptionCard(
     val control: @Composable () -> Unit = {},
 )
 
-internal class CardSlider(val value: Int, val onValue: (Int) -> Unit)
+internal class CardSlider(val value: Int, val label: String? = null, val onValue: (Int) -> Unit)
 
 @Composable
 private fun mainCards(): List<OptionCard> {
@@ -292,7 +292,7 @@ private fun lyricsCards(actions: EditorActions): List<OptionCard> {
                 add(
                     OptionCard(
                         PlayerEditorOption.BLUR_AMOUNT, SfIcons.EdSliders, stringResource(R.string.lyrics_blur_amount),
-                        slider = CardSlider(lyricsBlurAmount) { AppSettings.setLyricsBlurAmount(it) },
+                        slider = CardSlider(lyricsBlurAmount, onValue = { AppSettings.setLyricsBlurAmount(it) }),
                     ),
                 )
             }
@@ -534,7 +534,7 @@ private fun OptionCardView(card: OptionCard, reduce: Boolean, plain: Boolean = f
                 EditorIcon(card.icon)
                 Spacer(Modifier.width(14.dp))
                 Text(card.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
-                if (card.slider != null) Text("${card.slider.value}%", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+                if (card.slider != null) Text(card.slider.label ?: "${card.slider.value}%", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
             }
             Spacer(Modifier.height(if (card.choice != null) 10.dp else 4.dp))
             if (card.slider != null) CompactSlider(card.slider.value, card.slider.onValue, reduce) else card.choice?.invoke()
