@@ -572,8 +572,13 @@ object LocalTagWriter {
      * that could not be written into the file still shows in the library.
      * Called by LocalMediaRepository on its scan output.
      */
-    fun applyTagOverrides(songs: List<Song>): List<Song> {
-        val overrides = AppSettings.localMusicTagOverrides.value
+    fun applyTagOverrides(songs: List<Song>): List<Song> =
+        applyTagOverrides(songs, AppSettings.localMusicTagOverrides.value)
+
+    internal fun applyTagOverrides(
+        songs: List<Song>,
+        overrides: Map<String, LocalTagOverride>,
+    ): List<Song> {
         if (overrides.isEmpty()) return songs
         return songs.map { song ->
             val ov = overrides[song.localUri ?: song.videoId] ?: overrides[song.videoId] ?: return@map song
