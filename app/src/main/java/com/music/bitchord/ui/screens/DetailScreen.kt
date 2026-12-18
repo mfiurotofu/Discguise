@@ -1039,7 +1039,7 @@ private fun ReleaseHeader(
      * one. Everything under it is unchanged.
      */
     fullBleed: Boolean,
-    /** How far the full-bleed sleeve's artwork is zoomed in (see AppSettings.artworkZoomScale); the framed sleeve ignores it. */
+    /** How far the full-bleed sleeve's artwork is zoomed (see AppSettings.artworkZoomScale); the framed sleeve ignores it. */
     artworkZoom: Float = 1f,
     canvas: CanvasArtwork?,
     songs: List<Song>,
