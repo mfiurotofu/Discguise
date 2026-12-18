@@ -144,6 +144,7 @@ import com.music.bitchord.data.innertube.PlayerClient
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.model.durationMillis
 import com.music.bitchord.data.model.isUnresolvedSpotify
 import com.music.bitchord.data.remote.RemoteArtworkStore
 import com.music.bitchord.data.scrobbling.LastFM
@@ -4839,6 +4840,7 @@ class PlaybackService : MediaLibraryService() {
         // is precisely what carries the applied gain across the swap.
         setupLoudness(mediaItem?.mediaId)
         scheduleLoudnessRetry(mediaItem?.mediaId)
+        restoreLongTrackPosition(exoPlayer, mediaItem?.let { runCatching { it.toSong() }.getOrNull() })
 
         // Keep a real, bounded history in the player rather than merely hiding
         // old rows in Compose. MediaController mirrors the playlist across the
@@ -7322,6 +7324,39 @@ class PlaybackService : MediaLibraryService() {
         return null
     }
 
+    /**
+     * MusicBeatSP's long-track bookmark: the position of a track of
+     * fifteen minutes or more is kept per track, apart from the queue
+     * snapshot, and a replay that starts at the top resumes from it.
+     */
+    private fun saveLongTrackPosition(player: ExoPlayer, song: Song) {
+        val durationMs = player.duration.takeIf { it > 0L } ?: song.durationMillis()
+        LongTrackResumeStore.save(
+            context = applicationContext,
+            song = song,
+            durationMs = durationMs,
+            positionMs = player.currentPosition.coerceAtLeast(0L),
+        )
+    }
+
+    /** A long song keeps its own bookmark when it leaves the active queue slot. */
+    private fun restoreLongTrackPosition(player: ExoPlayer, song: Song?) {
+        song ?: return
+        if (song.isLiveRadio) return
+        val durationMs = player.duration.takeIf { it > 0L } ?: song.durationMillis()
+        if (durationMs < LongTrackResumeStore.MIN_DURATION_MS) return
+        // Queue snapshots can already supply an explicit start position. Only
+        // use the per-track bookmark when this item is starting at the top.
+        if (player.currentPosition > 1_500L) return
+        val savedPosition = LongTrackResumeStore.positionMs(applicationContext, song)
+        if (savedPosition <= 0L) return
+        if (savedPosition >= durationMs - 5_000L) {
+            LongTrackResumeStore.clear(applicationContext, song)
+            return
+        }
+        player.seekTo(player.currentMediaItemIndex, savedPosition)
+    }
+
     /** Serialize only the bounded window needed for a future cold-start resume. */
     private fun saveQueueSnapshot(player: ExoPlayer) {
         if (ListenTogether.state.value.inParty) return
@@ -7343,6 +7378,9 @@ class PlaybackService : MediaLibraryService() {
         LastPlayed.saveQueue(songs = kept, index = keptIndex)
         saveBoundedContextSnapshot(player)
         savePlaybackState(player)
+        player.currentMediaItem?.let { item ->
+            runCatching { saveLongTrackPosition(player, item.toSong()) }
+        }
     }
 
     /** Make the newly installed radio queue the durable cold-start boundary. */
