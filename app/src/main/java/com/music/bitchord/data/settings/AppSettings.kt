@@ -671,6 +671,10 @@ object AppSettings {
     val convolutionEqEnabled = MutableStateFlow(false)
     val convolutionEqImpulseName = MutableStateFlow("")
 
+    /** Tinque's parametric EQ (independent L/R biquads): the live config and its saved presets. */
+    val parametricEqConfig = MutableStateFlow(ParametricEqConfig())
+    val parametricEqPresets = MutableStateFlow<List<ParametricEqPreset>>(emptyList())
+
     /** Advertises the phone as a local UPnP/DLNA MediaRenderer while enabled. */
     val dlnaRendererEnabled = MutableStateFlow(false)
 
@@ -1448,6 +1452,12 @@ object AppSettings {
         replayGainPreventClipping.value = prefs.getBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, true)
         convolutionEqEnabled.value = prefs.getBoolean(KEY_CONVOLUTION_EQ_ENABLED, false)
         convolutionEqImpulseName.value = prefs.getString(KEY_CONVOLUTION_EQ_IMPULSE_NAME, "").orEmpty()
+        parametricEqConfig.value = ParametricEqConfig.fromJsonString(
+            prefs.getString(KEY_PARAMETRIC_EQ_CONFIG_JSON, null),
+        ) ?: ParametricEqConfig()
+        parametricEqPresets.value = ParametricEqPreset.decodeList(
+            prefs.getString(KEY_PARAMETRIC_EQ_PRESETS_JSON, null),
+        )
         dlnaRendererEnabled.value = prefs.getBoolean(KEY_DLNA_RENDERER_ENABLED, false)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
         recentSources.value = runCatching {
@@ -2360,6 +2370,102 @@ object AppSettings {
             .putString(KEY_CONVOLUTION_EQ_IMPULSE_NAME, safeName)
             .putBoolean(KEY_CONVOLUTION_EQ_ENABLED, convolutionEqEnabled.value)
             .apply()
+    }
+
+    fun setParametricEqConfig(newConfig: ParametricEqConfig) {
+        val safe = newConfig.sanitized()
+        parametricEqConfig.value = safe
+        prefs.edit().putString(KEY_PARAMETRIC_EQ_CONFIG_JSON, safe.toJsonString()).apply()
+    }
+
+    fun setParametricEqEnabled(value: Boolean) {
+        setParametricEqConfig(parametricEqConfig.value.copy(enabled = value))
+    }
+
+    fun setParametricEqChannelBands(target: ParametricEqChannelTarget, bands: List<ParametricEqBand>) {
+        val current = parametricEqConfig.value
+        val updated = when (target) {
+            ParametricEqChannelTarget.GLOBAL ->
+                current.copy(globalBands = bands, activePresetId = null, activePresetName = null)
+            ParametricEqChannelTarget.LEFT ->
+                current.copy(leftBands = bands, activePresetId = null, activePresetName = null)
+            ParametricEqChannelTarget.RIGHT ->
+                current.copy(rightBands = bands, activePresetId = null, activePresetName = null)
+        }
+        setParametricEqConfig(updated)
+    }
+
+    fun setParametricEqBand(target: ParametricEqChannelTarget, index: Int, band: ParametricEqBand) {
+        val current = parametricEqConfig.value
+        val bands = when (target) {
+            ParametricEqChannelTarget.GLOBAL -> current.globalBands
+            ParametricEqChannelTarget.LEFT -> current.leftBands
+            ParametricEqChannelTarget.RIGHT -> current.rightBands
+        }.toMutableList()
+        if (index !in bands.indices) return
+        bands[index] = band
+        setParametricEqChannelBands(target, bands)
+    }
+
+    /** The two preamp stages Tinque keeps apart stay in the config; the screen drives the total and the two channel offsets. */
+    fun setParametricEqPreamps(globalDb: Float, leftDb: Float, rightDb: Float) {
+        setParametricEqConfig(
+            parametricEqConfig.value.copy(
+                globalPreampDb = globalDb,
+                leftGainDb = leftDb,
+                rightGainDb = rightDb,
+                activePresetId = null,
+                activePresetName = null,
+            ),
+        )
+    }
+
+    fun setParametricEqSwap(swap: Boolean, beforeEq: Boolean) {
+        setParametricEqConfig(
+            parametricEqConfig.value.copy(swapChannels = swap, swapBeforeEq = beforeEq),
+        )
+    }
+
+    fun saveParametricEqPreset(name: String): ParametricEqPreset {
+        val current = parametricEqConfig.value
+        val preset = ParametricEqPreset(
+            name = name,
+            swapChannels = current.swapChannels,
+            swapBeforeEq = current.swapBeforeEq,
+            globalPreampDb = current.globalPreampDb,
+            lrPreampDb = current.lrPreampDb,
+            leftGainDb = current.leftGainDb,
+            rightGainDb = current.rightGainDb,
+            globalBands = current.globalBands,
+            leftBands = current.leftBands,
+            rightBands = current.rightBands,
+        )
+        parametricEqPresets.value = parametricEqPresets.value + preset
+        prefs.edit()
+            .putString(KEY_PARAMETRIC_EQ_PRESETS_JSON, ParametricEqPreset.encodeList(parametricEqPresets.value))
+            .apply()
+        setParametricEqConfig(current.copy(activePresetId = preset.id, activePresetName = preset.name))
+        return preset
+    }
+
+    fun selectParametricEqPreset(presetId: String) {
+        val preset = parametricEqPresets.value.firstOrNull { it.id == presetId } ?: return
+        setParametricEqConfig(preset.toConfig(enabled = true))
+    }
+
+    fun deleteParametricEqPreset(presetId: String) {
+        parametricEqPresets.value = parametricEqPresets.value.filterNot { it.id == presetId }
+        prefs.edit()
+            .putString(KEY_PARAMETRIC_EQ_PRESETS_JSON, ParametricEqPreset.encodeList(parametricEqPresets.value))
+            .apply()
+        val current = parametricEqConfig.value
+        if (current.activePresetId == presetId) {
+            setParametricEqConfig(current.copy(activePresetId = null, activePresetName = null))
+        }
+    }
+
+    fun resetParametricEq() {
+        setParametricEqConfig(ParametricEqConfig())
     }
 
     fun setAccentColor(choice: com.music.bitchord.ui.components.AccentChoice) {
@@ -3363,6 +3469,8 @@ object AppSettings {
     private const val KEY_REPLAYGAIN_PREVENT_CLIPPING = "replaygain_prevent_clipping"
     private const val KEY_CONVOLUTION_EQ_ENABLED = "convolution_eq_enabled"
     private const val KEY_CONVOLUTION_EQ_IMPULSE_NAME = "convolution_eq_impulse_name"
+    private const val KEY_PARAMETRIC_EQ_CONFIG_JSON = "parametric_eq_config_json"
+    private const val KEY_PARAMETRIC_EQ_PRESETS_JSON = "parametric_eq_presets_json"
     private const val KEY_DLNA_RENDERER_ENABLED = "dlna_renderer_enabled"
     private const val KEY_SHOW_LIBRARY_STATS = "show_library_stats"
     private const val KEY_RECENT_SOURCES = "recent_sources"
