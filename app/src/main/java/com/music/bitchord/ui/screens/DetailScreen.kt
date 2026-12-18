@@ -1127,7 +1127,10 @@ private fun ReleaseHeader(
                     AsyncImage(
                         model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
                         contentDescription = null,
-                        contentScale = ContentScale.Crop,
+                        // Below a zoom of 1 the sleeve's artwork is fitted
+                        // whole into the page's width, as the player's cover
+                        // is; the crop only ever showed a smaller crop.
+                        contentScale = if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                         onState = { artFailed = it is AsyncImagePainter.State.Error },
                         modifier = dissolve
                             .background(palette.elevated)

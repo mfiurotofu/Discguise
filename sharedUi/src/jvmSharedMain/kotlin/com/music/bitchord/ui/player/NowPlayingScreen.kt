@@ -3780,7 +3780,11 @@ fun NowPlayingScreen(
                             for (slot in songRow.slots) key(slot.step) {
                             RowPage(songRow, slot) { pictureModifier ->
                             if (slot.step != songRow.step) {
-                                RowNeighbourArt(slot.song, pictureModifier)
+                                RowNeighbourArt(
+                                    slot.song,
+                                    pictureModifier,
+                                    if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                                )
                                 return@RowPage
                             }
                             AsyncImage(
@@ -3802,7 +3806,10 @@ fun NowPlayingScreen(
                                 contentDescription = null,
                                 // Video thumbnails are 16:9; letterboxing them inside
                                 // the square sleeve looks like a broken frame.
-                                contentScale = ContentScale.Crop,
+                                // Below a zoom of 1 the cover is fitted whole into
+                                // its page instead: shrinking a cropped cover only
+                                // ever showed a smaller crop, never the jacket.
+                                contentScale = if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                                 onState = art::onState,
                                 // TextureView-backed canvas frames can arrive
                                 // before Coil has decoded the sleeve. Alpha alone
