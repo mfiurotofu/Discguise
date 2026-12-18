@@ -58,7 +58,7 @@ class PlayerPreviewData(
 
 private val SampleSong = Song(
     videoId = "preview",
-    title = "Auden",
+    title = "Discguise",
     artist = "Preview",
     thumbnailUrl = null,
 )

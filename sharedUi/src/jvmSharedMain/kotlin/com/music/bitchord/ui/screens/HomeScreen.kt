@@ -590,7 +590,7 @@ private fun HomeTitle(
             Spacer(Modifier.width(12.dp))
             // The name beside the mark, sized from the same heading so the two keep their proportion.
             Text(
-                text = "Auden",
+                text = "Discguise",
                 style = style,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-1.5).sp,
