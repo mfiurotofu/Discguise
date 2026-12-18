@@ -3209,4 +3209,6 @@
     <string name="import_playlist_failed">Couldn\'t read that playlist file</string>
     <string name="import_playlist_file_subtitle">M3U, PLS, XSPF, WPL or CUE — matched against the music on this device</string>
     <string name="artwork_zoom">Artwork zoom</string>
+    <string name="stereo_width">Stereo width</string>
+    <string name="stereo_width_subtitle">Adjust mid/side width for stereo PCM. Disabled by default; bit-perfect playback bypasses it.</string>
 </resources>

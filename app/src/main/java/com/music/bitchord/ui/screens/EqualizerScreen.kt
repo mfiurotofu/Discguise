@@ -263,6 +263,8 @@ fun EqualizerScreen(
         // block, with a switch of its own.
         ParametricEqSection()
 
+        StereoWidthSection()
+
         SettingsGroup(footer = stringResource(R.string.system_equalizer_footer)) {
             SettingsRow(
                 icon = SfIcons.GraphicEq,
@@ -880,3 +882,39 @@ private const val ZERO_DETENT_DB = 0.6f
 
 /** Same, for the balance trim's own centre. */
 private const val BALANCE_DETENT = 0.04f
+
+/**
+ * MusicBeatSP's mid/side stereo width: a sink-chain stage of its own, like
+ * the parametric EQ above, with its own switch. Off or at 100% the stage
+ * copies PCM byte-for-byte; the bit-perfect route bypasses it with the rest
+ * of the sink chain.
+ */
+@Composable
+private fun StereoWidthSection() {
+    val enabled by AppSettings.stereoWidthEnabled.collectAsStateWithLifecycle()
+    val percent by AppSettings.stereoWidthPercent.collectAsStateWithLifecycle()
+    SettingsGroup(header = stringResource(R.string.stereo_width)) {
+        SettingsRow(
+            title = stringResource(R.string.stereo_width),
+            subtitle = stringResource(R.string.stereo_width_subtitle),
+            trailing = {
+                IosSwitch(
+                    checked = enabled,
+                    onCheckedChange = { AppSettings.setStereoWidthEnabled(it) },
+                )
+            },
+            onClick = { AppSettings.setStereoWidthEnabled(!enabled) },
+        )
+        if (enabled) {
+            RowDivider()
+            SliderRow(
+                title = stringResource(R.string.stereo_width),
+                value = "$percent%",
+                sliderValue = percent.toFloat(),
+                onSliderValue = { AppSettings.setStereoWidthPercent(it.roundToInt()) },
+                valueRange = 0f..200f,
+                steps = 0,
+            )
+        }
+    }
+}

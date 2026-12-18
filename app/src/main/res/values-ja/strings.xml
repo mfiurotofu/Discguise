@@ -3130,4 +3130,6 @@
     <string name="import_playlist_failed">プレイリストファイルを読み込めませんでした</string>
     <string name="import_playlist_file_subtitle">M3U・PLS・XSPF・WPL・CUE形式のファイルを、端末の曲と照合して取り込みます</string>
     <string name="artwork_zoom">アートワークの拡大率</string>
+    <string name="stereo_width">ステレオ幅</string>
+    <string name="stereo_width_subtitle">ステレオPCMのミッド/サイドの広がりを調整します。既定では無効です。ビットパーフェクト再生ではこの処理を通りません。</string>
 </resources>
