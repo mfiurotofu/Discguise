@@ -1469,6 +1469,7 @@
     <string name="settings_developer">Utvecklare</string>
     <string name="settings_credit_services">YouTube Music &amp; Listen Together-backend</string>
     <string name="source_addon">Tillägg</string>
+    <string name="source_local">Lokala filer</string>
     <string name="source_custom_module">Anpassad modul</string>
     <string name="source_module">Modulkälla</string>
     <string name="source_quality_lossless">Förlustfri</string>

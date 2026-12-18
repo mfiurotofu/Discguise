@@ -1711,6 +1711,7 @@
     <string name="settings_developer">למפתחים</string>
     <string name="settings_credit_services">YouTube Music ושירות Listen Together</string>
     <string name="source_addon">תוסף</string>
+    <string name="source_local">\u05e7\u05d1\u05e6\u05d9\u05dd \u05de\u05e7\u05d5\u05de\u05d9\u05d9\u05dd</string>
     <string name="source_custom_module">מודול מותאם אישית</string>
     <string name="source_module">מקור מודולים</string>
     <string name="source_quality_lossless">ללא אובדן איכות</string>

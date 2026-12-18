@@ -1749,6 +1749,7 @@
     <string name="settings_developer">นักพัฒนา</string>
     <string name="settings_credit_services">บริการเบื้องหลัง YouTube Music และ Listen Together</string>
     <string name="source_addon">ส่วนเสริม</string>
+    <string name="source_local">\u0e44\u0e1f\u0e25\u0e4c\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07</string>
     <string name="source_custom_module">โมดูลที่กำหนดเอง</string>
     <string name="source_module">แหล่งโมดูล</string>
     <string name="source_quality_hi_res">เสียงความละเอียดสูง</string>

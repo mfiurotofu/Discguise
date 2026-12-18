@@ -789,6 +789,7 @@ object SourceRegistry {
         SourceKind.MODULE -> ModuleSource(config)
         SourceKind.MONOCHROME -> MonochromeSource(config)
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
+        SourceKind.LOCAL -> LocalMusicSource(config, appContext)
         SourceKind.INTERNET_ARCHIVE -> InternetArchiveSource(config)
         SourceKind.JAMENDO -> JamendoSource(config)
         SourceKind.BANDCAMP -> BandcampSource(config, appContext)
@@ -895,6 +896,7 @@ object SourceRegistry {
         listOfNotNull(
             SourceKind.MONOCHROME.takeIf { monochromeAvailable },
             SourceKind.JIOSAAVN,
+            SourceKind.LOCAL,
             SourceKind.INTERNET_ARCHIVE,
             SourceKind.JAMENDO,
             SourceKind.BANDCAMP,

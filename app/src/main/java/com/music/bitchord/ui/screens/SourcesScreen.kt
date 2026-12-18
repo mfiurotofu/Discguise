@@ -1001,6 +1001,7 @@ private fun SourceRow(
                 SourceKind.QOBUZ -> SfIcons.GraphicEq
                 SourceKind.METADATA -> SfIcons.GraphicEq
                 SourceKind.NOW_PLAYING_POST -> SfIcons.GraphicEq
+                SourceKind.LOCAL -> SfIcons.LibraryMusic
                 SourceKind.YOUTUBE -> SfIcons.PlayCircle
             },
             contentDescription = null,
@@ -1237,6 +1238,7 @@ private fun SourceKind.localizedLabelRes(): Int = when (this) {
     SourceKind.QOBUZ -> R.string.source_qobuz
     SourceKind.METADATA -> R.string.source_metadata
     SourceKind.NOW_PLAYING_POST -> R.string.source_now_playing
+    SourceKind.LOCAL -> R.string.source_local
     SourceKind.YOUTUBE -> R.string.source_youtube_music
 }
 

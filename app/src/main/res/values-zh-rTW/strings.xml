@@ -1762,6 +1762,7 @@
     <string name="settings_developer">開發者</string>
     <string name="settings_credit_services">YouTube Music 和一起聆聽後端</string>
     <string name="source_addon">外掛</string>
+    <string name="source_local">\u672c\u5730\u6a94\u6848</string>
     <string name="source_custom_module">自定義模組</string>
     <string name="source_module">模組來源</string>
     <string name="source_quality_hi_res">高解析度</string>

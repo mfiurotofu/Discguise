@@ -1469,6 +1469,7 @@
     <string name="settings_developer">توسعه‌دهنده</string>
     <string name="settings_credit_services">سرویس پشتیبان YouTube Music و Listen Together</string>
     <string name="source_addon">افزونه</string>
+    <string name="source_local">\u0641\u0627\u06cc\u0644\u200c\u0647\u0627\u06cc \u0645\u062d\u0644\u06cc</string>
     <string name="source_custom_module">ماژول سفارشی</string>
     <string name="source_module">منبع ماژول</string>
     <string name="source_quality_lossless">بی‌افت</string>

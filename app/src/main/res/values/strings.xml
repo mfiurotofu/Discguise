@@ -1333,6 +1333,7 @@
     <string name="settings_developer">Developer</string>
     <string name="settings_credit_services">YouTube Music &amp; Listen Together backend</string>
     <string name="source_addon">Addon</string>
+    <string name="source_local">Local files</string>
     <string name="addons_feature">Addon servers</string>
     <string name="addons_feature_on">Addon servers take part in search, playback and downloads</string>
     <string name="addons_feature_off">Off: addon servers take no part in search, playback or downloads. Their settings are kept.</string>
