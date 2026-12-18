@@ -258,6 +258,11 @@ fun EqualizerScreen(
         // Outside the dimmed block on purpose: the device's own panel works
         // whether or not ours is switched on, and greying out a route to
         // somebody else's equaliser would be claiming ground we do not hold.
+        // The parametric EQ is a stage of its own — sink chain, not the float
+        // chain this screen's controls drive — so it sits outside the dimmed
+        // block, with a switch of its own.
+        ParametricEqSection()
+
         SettingsGroup(footer = stringResource(R.string.system_equalizer_footer)) {
             SettingsRow(
                 icon = SfIcons.GraphicEq,
