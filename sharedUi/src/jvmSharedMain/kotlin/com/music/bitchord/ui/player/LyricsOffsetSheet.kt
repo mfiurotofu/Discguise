@@ -60,6 +60,7 @@ import com.music.bitchord.ui.components.liveMenuFrost
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import dev.chrisbanes.haze.HazeState
+import com.music.bitchord.data.lyrics.LyricLine
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -76,9 +77,15 @@ internal fun LyricsOffsetSheet(
     hazeState: HazeState,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    songId: String = "",
+    lyrics: List<LyricLine> = emptyList(),
+    isPlaying: Boolean = false,
+    currentPositionMs: () -> Long = { 0L },
 ) {
     val offsetMs by PlayerSettings.lyricsOffsetMs.collectAsStateWithLifecycle()
     val perSong by PlayerSettings.lyricsOffsetPerSong.collectAsStateWithLifecycle()
+    val autoSyncState by PlayerPlatform.host.lyricsAutoSync.collectAsStateWithLifecycle()
+    val hasTimedLyrics = remember(lyrics) { lyrics.any { !it.isGap && (it.timeMs > 0L || it.sungUntilMs != null) } }
     val haptics = rememberHaptics()
     var drag by remember { mutableFloatStateOf(0f) }
     var height by remember { mutableIntStateOf(0) }
@@ -238,6 +245,104 @@ internal fun LyricsOffsetSheet(
                             haptics.play(Haptic.Select)
                             PlayerSettings.setLyricsOffsetMs(offsetMs + StepMs)
                         }
+                    }
+                }
+
+                // One-tap vocal auto-sync (ReChord's engine, behind the host):
+                // it listens to the playing song's vocal band for a few seconds
+                // and saves the offset it finds for this song.
+                if (songId.isNotEmpty()) {
+                    val activeSync = when (val st = autoSyncState) {
+                        is LyricsAutoSyncState.Listening -> if (st.songId == songId) st else null
+                        is LyricsAutoSyncState.Synced -> if (st.songId == songId) st else null
+                        is LyricsAutoSyncState.Failed -> if (st.songId == songId) st else null
+                        LyricsAutoSyncState.Idle -> null
+                    }
+                    if (activeSync is LyricsAutoSyncState.Listening) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(top = 12.dp, start = 4.dp, end = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = "${stringResource(Res.string.lyrics_auto_sync_listening)} ${(activeSync.progress * 100).roundToInt()}%",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.78f),
+                            )
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { activeSync.progress.coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                                color = Color.White.copy(alpha = 0.85f),
+                                trackColor = Color.White.copy(alpha = 0.14f),
+                            )
+                        }
+                    } else if (activeSync is LyricsAutoSyncState.Synced) {
+                        Row(
+                            Modifier.padding(top = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.lyrics_auto_sync_synced, formatOffset(activeSync.offsetMs)),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.78f),
+                            )
+                            Text(
+                                text = stringResource(Res.string.lyrics_auto_sync_undo),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = Color.White,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.14f))
+                                    .clickable {
+                                        haptics.play(Haptic.Tap)
+                                        PlayerSettings.setLyricsOffsetFor(songId, activeSync.previousOffsetMs)
+                                        PlayerPlatform.host.cancelLyricsAutoSync()
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                            )
+                        }
+                    } else if (activeSync is LyricsAutoSyncState.Failed) {
+                        Text(
+                            text = stringResource(
+                                if (activeSync.needsPlayback) Res.string.lyrics_auto_sync_play_first
+                                else Res.string.lyrics_auto_sync_failed,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White.copy(alpha = 0.65f),
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val listening = activeSync is LyricsAutoSyncState.Listening
+                        Text(
+                            text = if (listening) stringResource(Res.string.cancel) else stringResource(Res.string.lyrics_auto_sync),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = Color.White.copy(alpha = if (hasTimedLyrics) 0.92f else 0.35f),
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = if (hasTimedLyrics) 0.14f else 0.05f))
+                                .clickable(enabled = hasTimedLyrics) {
+                                    haptics.play(Haptic.Tap)
+                                    if (listening) {
+                                        PlayerPlatform.host.cancelLyricsAutoSync()
+                                    } else {
+                                        PlayerPlatform.host.startLyricsAutoSync(
+                                            songId = songId,
+                                            lines = lyrics,
+                                            isPlaying = { isPlaying },
+                                            currentPositionMs = currentPositionMs,
+                                            previousOffsetMs = offsetMs,
+                                        )
+                                    }
+                                }
+                                .padding(horizontal = 18.dp, vertical = 9.dp),
+                        )
                     }
                 }
 

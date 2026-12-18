@@ -53,6 +53,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -125,6 +126,9 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override fun setLastPlayerScreen(value: LastPlayerScreen) = AppSettings.setLastPlayerScreen(value)
         override fun setLyricsOffsetMs(value: Int) = dev.auden.library.lyrics.SongLyricsOffset.set(value)
         override fun setLyricsOffsetPerSong(enabled: Boolean) = dev.auden.library.lyrics.SongLyricsOffset.setPerSong(enabled)
+        override fun setLyricsOffsetFor(songId: String, offsetMs: Int) {
+            scope.launch { dev.auden.library.lyrics.LyricsStore.setOffset(app, songId, offsetMs) }
+        }
         override fun downloadLyricsProvider(source: LyricsSource) = dev.auden.library.lyrics.CurrentLyrics.onDownload(source)
         override fun removeStoredLyrics(source: LyricsSource) = dev.auden.library.lyrics.CurrentLyrics.onRemove(source)
         override fun setSmartFadeEnabled(value: Boolean) = AppSettings.setSmartFadeEnabled(value)
@@ -132,6 +136,28 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
             AppSettings.mixViewOpen.value = open
         }
     }
+
+    // Lyrics auto-sync (ReChord's engine): its saves land in the per-song
+    // offset store, which SongLyricsOffset picks up through LyricsStore's
+    // own change feed — the same seat the sheet's undo writes to.
+    private val lyricsAutoSyncEngine = com.music.bitchord.playback.audio.LyricsAutoSyncEngine(
+        saveOffset = { songId, offsetMs ->
+            scope.launch { dev.auden.library.lyrics.LyricsStore.setOffset(app, songId, offsetMs) }
+        },
+    )
+
+    override val lyricsAutoSync: StateFlow<LyricsAutoSyncState>
+        get() = lyricsAutoSyncEngine.state
+
+    override fun startLyricsAutoSync(
+        songId: String,
+        lines: List<LyricLine>,
+        isPlaying: () -> Boolean,
+        currentPositionMs: () -> Long,
+        previousOffsetMs: Int,
+    ) = lyricsAutoSyncEngine.start(songId, lines, isPlaying, currentPositionMs, previousOffsetMs)
+
+    override fun cancelLyricsAutoSync() = lyricsAutoSyncEngine.cancel()
 
     override fun cachedCanvas(song: Song): CanvasArtwork? = CanvasRepository.cached(song)
 
