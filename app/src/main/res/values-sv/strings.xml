@@ -2912,4 +2912,9 @@
     <string name="flow_feature_on">The Flow card, page and mixes are available</string>
     <string name="flow_feature_off">Off: no Flow card, page or new mixes anywhere</string>
     <string name="flow_card_setting">Flow card on Home</string>
+    <string name="upsampling_section">Upsampling</string>
+    <string name="dar_pcm_upsampling">DAR PCM upsampling</string>
+    <string name="dar_pcm_upsampling_subtitle">Apply the UCRT FIR upsampler to PCM playback at up to 4x and 192 kHz. Bit-perfect output bypasses it. Off by default.</string>
+    <string name="sony_dsee_hx">Sony DSEE HX</string>
+    <string name="sony_dsee_hx_subtitle">Run the Music Center-aligned HEQ/DSX kernel on supported local stereo WAV, FLAC, MP3 and AAC. Unsupported formats and bit-perfect playback bypass it. Off by default.</string>
 </resources>

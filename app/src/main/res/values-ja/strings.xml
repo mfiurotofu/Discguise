@@ -3137,4 +3137,9 @@
     <string name="flow_feature_on">Flowカード・ページ・ミックスが使えます</string>
     <string name="flow_feature_off">オフの間、Flowカード・ページ・新しいミックスは一切出ません</string>
     <string name="flow_card_setting">ホームにFlowカードを表示</string>
+    <string name="upsampling_section">アップサンプリング</string>
+    <string name="dar_pcm_upsampling">DAR PCMアップサンプリング</string>
+    <string name="dar_pcm_upsampling_subtitle">UCRTのFIRアップサンプラーをPCM再生に適用します（最大4倍・192kHz）。ビットパーフェクト出力ではこの処理を通りません。既定では無効です。</string>
+    <string name="sony_dsee_hx">Sony DSEE HX</string>
+    <string name="sony_dsee_hx_subtitle">対応するローカルのステレオWAV/FLAC/MP3/AACに、Music Center準拠のHEQ/DSXカーネルを適用します。非対応の形式とビットパーフェクト再生ではこの処理を通りません。既定では無効です。</string>
 </resources>
