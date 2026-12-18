@@ -1096,7 +1096,7 @@ private fun ReleaseHeader(
     fullBleed: Boolean,
     /** How far the page is pulled down past its top, which a [fullBleed] sleeve grows by. */
     pull: () -> Float,
-    /** How far the full-bleed sleeve's artwork is zoomed in (see AppSettings.artworkZoomScale); the framed sleeve ignores it. */
+    /** How far the full-bleed sleeve's artwork is zoomed (see AppSettings.artworkZoomScale); the framed sleeve ignores it. */
     artworkZoom: Float = 1f,
     canvas: CanvasArtwork?,
     songs: List<Song>,
