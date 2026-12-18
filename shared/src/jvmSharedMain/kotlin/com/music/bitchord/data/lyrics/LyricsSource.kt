@@ -45,6 +45,17 @@ enum class LyricsSource(
         detail = "Apple timings by recording, syllable by syllable",
         wordSynced = true,
     ),
+    // MusicBeatSP's first source, carried over in the sweep: the
+    // Japanese catalogue with character-level timings, which the
+    // Apple hosts do not have. It sits directly behind LRC_RED -
+    // upstream puts it ahead of everything; here the direct Apple
+    // source keeps the head it earned, and PetitLyrics leads
+    // everything else.
+    PETIT_LYRICS(
+        label = "PetitLyrics",
+        detail = "Japanese lyrics with character timings, from PetitLyrics",
+        wordSynced = true,
+    ),
     BINI_LYRICS(
         label = "BiniLyrics",
         detail = "The same Apple timings, matched on the recording itself",
@@ -101,6 +112,23 @@ enum class LyricsSource(
         label = "LRCLIB",
         detail = "Whole lines only, and always up",
         wordSynced = false,
+    ),
+    // Not a database: the on-device estimator that gives plain
+    // lyrics estimated timings, weighted by each line's sung length
+    // (MusicBeatSP's Heuristic Sync, from its CtcLrcGenerator). It is
+    // never fetched - the repository applies it to a plain result
+    // when nothing timed was found - and a result it touched says so
+    // in its source, so an estimate is never mistaken for a timing
+    // somebody published.
+    HEURISTIC_SYNC(
+        label = "Heuristic Sync",
+        detail = "Estimated timings generated on the device from plain lyrics",
+        wordSynced = false,
+    ),
+    HEURISTIC_SYNC_CHARACTER(
+        label = "Heuristic Sync · 1\u6587\u5B57",
+        detail = "Estimated character timings generated on the device from plain lyrics",
+        wordSynced = true,
     ),
     GENIUS(
         label = "Genius",
