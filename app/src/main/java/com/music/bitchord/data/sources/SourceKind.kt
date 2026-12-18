@@ -168,6 +168,30 @@ enum class SourceKind(
     ),
 
     /**
+     * The music on this device: its own files, the songs downloaded
+     * whole and the ones the cache holds complete, answered for by
+     * [LocalMusicSource] out of the on-device pool.
+     *
+     * First of the built-in catalogues on purpose — the app is
+     * local-first, and this is the one source that is always here.
+     * Nothing is configured: the only gate is the system's own audio
+     * permission, which [LocalMusicSource.health] reports.
+     *
+     * Brought in for Discguise when the local files stopped living
+     * outside the registry.
+     */
+    LOCAL(
+        label = "Local files",
+        detail = "The music on this device \u2014 its own files, downloads and the " +
+            "songs held whole in the cache \u2014 searched and played from the device itself.",
+        labels = listOf("On device"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 1,
+        askedAtHigh = true,
+    ),
+
+    /**
      * The Internet Archive's audio collections, the Live Music Archive
      * among them. Keyless and read-only: a search names items, each
      * item's own metadata names the files it publishes, and a file
