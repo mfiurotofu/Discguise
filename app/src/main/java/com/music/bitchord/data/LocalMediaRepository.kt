@@ -15,6 +15,7 @@ import com.music.bitchord.data.DebugLog as Log
 import androidx.core.content.ContextCompat
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.LocalTagOverride
 import com.music.bitchord.download.DownloadStore
 import com.music.bitchord.download.Downloads
 import kotlinx.coroutines.Dispatchers
@@ -199,7 +200,7 @@ object LocalMediaRepository {
         // A scan reads every audio row on the device, and several surfaces ask for it in the same breath (a page, the
         // library index, a search). One scan answers them all until MediaStore says something changed.
         // A build with its own source (the TV's USB drives) has no change signal for it, so it always scans.
-        if (extraLocalMusic != null) return@withContext scanLocalMusic(context)
+        if (extraLocalMusic != null) return@withContext LocalTagWriter.applyTagOverrides(scanLocalMusic(context))
         val appContext = context.applicationContext
         watchMediaStore(appContext)
         val key = ScanKey(
@@ -207,13 +208,14 @@ object LocalMediaRepository {
             filterNonMusic = AppSettings.filterNonMusicAudio.value,
             folder = AppSettings.localMusicFolderUri.value,
             saved = Downloads.saved.value,
+            tagOverrides = AppSettings.localMusicTagOverrides.value,
             permitted = hasStoragePermission(appContext),
         )
-        scanCache?.let { if (it.key == key && System.nanoTime() - it.at < SCAN_TTL_NANOS) return@withContext it.songs }
+        scanCache?.let { if (it.key == key && System.nanoTime() - it.at < SCAN_TTL_NANOS) return@withContext LocalTagWriter.applyTagOverrides(it.songs) }
         val songs = scanLocalMusic(context)
         // An empty answer may be a scan that failed; never keep one of those.
         if (songs.isNotEmpty()) scanCache = CachedScan(key, songs, System.nanoTime())
-        songs
+        LocalTagWriter.applyTagOverrides(songs)
     }
 
     private class ScanKey(
@@ -222,10 +224,11 @@ object LocalMediaRepository {
         val folder: String,
         val saved: Map<String, String>,
         val permitted: Boolean,
+        val tagOverrides: Map<String, LocalTagOverride>,
     ) {
         override fun equals(other: Any?) = other is ScanKey && version == other.version &&
             filterNonMusic == other.filterNonMusic && folder == other.folder &&
-            saved === other.saved && permitted == other.permitted
+            saved === other.saved && permitted == other.permitted && tagOverrides === other.tagOverrides
         override fun hashCode() = version.hashCode()
     }
 
