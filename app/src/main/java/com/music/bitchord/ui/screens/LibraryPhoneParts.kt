@@ -72,28 +72,23 @@ fun libraryLinks(
     // your music", never what an account holds live. Nothing carries a mark of where it came from.
     val followed by dev.auden.library.FollowedArtists.items(androidx.compose.ui.platform.LocalContext.current)
         .collectAsStateWithLifecycle(emptyList())
-    // Offline only: the artists and the albums of the music that can be played with no connection stand in the sections
-    // alongside what the library holds, with the photos kept for them. Online they are not there.
+    // The artists and the albums of the music on this device stand in the
+    // sections alongside what the library holds, with the photos kept for
+    // them — always: the library is the device's own first, and these
+    // cards used to appear only while a connection was missing.
     val context = androidx.compose.ui.platform.LocalContext.current
-    val offline by dev.auden.offline.OfflineMode.offline.collectAsStateWithLifecycle()
-    // Offline with streaming left off: only what has something to play on the device is listed.
-    val onlyHere by dev.auden.offline.OfflineMode.remoteBlockedFlow.collectAsStateWithLifecycle(false)
-    val offlineArtists by androidx.compose.runtime.produceState(emptyList<ShelfItem>(), offline) {
-        value = if (offline) runCatching { dev.auden.offline.OfflineSearch.artistCards(context) }.getOrDefault(emptyList()) else emptyList()
+    val deviceArtists by androidx.compose.runtime.produceState(emptyList<ShelfItem>()) {
+        value = runCatching { dev.auden.offline.OfflineSearch.artistCards(context) }.getOrDefault(emptyList())
     }
-    val offlineAlbums by androidx.compose.runtime.produceState(emptyList<ShelfItem>(), offline) {
-        value = if (offline) runCatching { dev.auden.offline.OfflineSearch.albumCards(context) }.getOrDefault(emptyList()) else emptyList()
+    val deviceAlbums by androidx.compose.runtime.produceState(emptyList<ShelfItem>()) {
+        value = runCatching { dev.auden.offline.OfflineSearch.albumCards(context) }.getOrDefault(emptyList())
     }
-    val offlineArtistNames = offlineArtists.mapTo(HashSet()) { it.title.trim().lowercase() }
-    // Offline with streaming left off: an artist is the one the device's own music has (its page opens what is here),
-    // not the YouTube Music page of a followed one, which would need the connection.
     val followedArtists = followed.filterNot { it.browseId?.startsWith(PODCAST_PREFIX) == true }
-        .filter { !onlyHere }
     val heldArtistNames = followedArtists.mapTo(HashSet()) { it.title.trim().lowercase() }
-    val artistItems = followedArtists + offlineArtists.filter { it.title.trim().lowercase() !in heldArtistNames }
+    val artistItems = followedArtists + deviceArtists.filter { it.title.trim().lowercase() !in heldArtistNames }
     val heldAlbumTitles = albumItems.mapTo(HashSet()) { it.title.trim().lowercase() }
-    val allAlbumItems = albumItems + offlineAlbums.filter { it.title.trim().lowercase() !in heldAlbumTitles }
-    val podcastItems = if (onlyHere) emptyList() else followed.filter { it.browseId?.startsWith(PODCAST_PREFIX) == true }
+    val allAlbumItems = albumItems + deviceAlbums.filter { it.title.trim().lowercase() !in heldAlbumTitles }
+    val podcastItems = followed.filter { it.browseId?.startsWith(PODCAST_PREFIX) == true }
     fun sectionRow(id: String, title: String, icon: ImageVector, items: List<ShelfItem>, always: Boolean = false): LibraryLink? {
         // One row per list, however many sources hold it: Mis favoritas comes both as the device's liked list and as one
         // of its offline playlists, and a list keyed twice is a crash the moment it scrolls into view.
