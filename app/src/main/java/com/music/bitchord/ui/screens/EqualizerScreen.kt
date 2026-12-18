@@ -266,6 +266,7 @@ fun EqualizerScreen(
         StereoWidthSection()
 
         UpsamplingSection()
+        SurroundSection()
 
         SettingsGroup(footer = stringResource(R.string.system_equalizer_footer)) {
             SettingsRow(
@@ -928,6 +929,49 @@ private fun StereoWidthSection() {
  * each other, as upstream's do; both are off by default and the
  * bit-perfect route bypasses both with the rest of the chain.
  */
+/**
+ * MusicBeatSP's 360 pair: the surround upmixer that feeds the
+ * platform spatializer, and its panorama mode. Both off by default,
+ * as upstream; the processor sits last in the PCM chain.
+ */
+@Composable
+private fun SurroundSection() {
+    val surround by AppSettings.surround360Enabled.collectAsStateWithLifecycle()
+    val panorama by AppSettings.panorama360Enabled.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().clickable { AppSettings.setSurround360Enabled(!surround) }
+                .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.surround_360), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.surround_360_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IosSwitch(checked = surround, onCheckedChange = AppSettings::setSurround360Enabled)
+        }
+        Row(
+            Modifier.fillMaxWidth().clickable { AppSettings.setPanorama360Enabled(!panorama) }
+                .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.panorama_360), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.panorama_360_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IosSwitch(checked = panorama, onCheckedChange = AppSettings::setPanorama360Enabled)
+        }
+    }
+}
+
 @Composable
 private fun UpsamplingSection() {
     val darEnabled by AppSettings.darPcmUpsamplingEnabled.collectAsStateWithLifecycle()

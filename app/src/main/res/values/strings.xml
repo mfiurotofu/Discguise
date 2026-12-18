@@ -3044,4 +3044,8 @@
     <string name="home_ai_delete_model">Delete mood analysis model</string>
     <string name="home_reco_discover">Discover</string>
     <string name="home_reco_charts">Charts</string>
+    <string name="surround_360">Enable 360\u00B0 Surround</string>
+    <string name="surround_360_subtitle">Head-tracked binaural rendering through Android Spatializer on compatible devices and headphones. Headphones recommended. Off by default.</string>
+    <string name="panorama_360">Enable 360\u00B0 Panorama</string>
+    <string name="panorama_360_subtitle">Adds pinna and height cues, early reflections, and light room reverb to the surround mix. Headphones recommended. Off by default.</string>
 </resources>

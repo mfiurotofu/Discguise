@@ -3171,4 +3171,8 @@
     <string name="home_ai_delete_model">気分分析モデルを削除</string>
     <string name="home_reco_discover">ディスカバー</string>
     <string name="home_reco_charts">チャート</string>
+    <string name="surround_360">360\u00B0サラウンドを有効化</string>
+    <string name="surround_360_subtitle">対応端末とヘッドホンで、Android Spatializerによるヘッドトラッキング付きバイノーラル再生を行います。ヘッドホン推奨。既定はオフです。</string>
+    <string name="panorama_360">360\u00B0パノラマを有効化</string>
+    <string name="panorama_360_subtitle">サラウンドミックスに耳介と高さの手がかり、初期反射、軽い部屋の残響を加えます。ヘッドホン推奨。既定はオフです。</string>
 </resources>
