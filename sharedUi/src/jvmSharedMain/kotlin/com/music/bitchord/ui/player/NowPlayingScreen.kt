@@ -1589,9 +1589,12 @@ fun NowPlayingScreen(
         label = "pauseSaturation",
     )
     SideEffect { songRow.saturation = { pauseSaturation } }
-    // 0 playing, 1 paused: what a full-bleed cover's zoom follows. A banner cannot shrink
-    // without opening bare backdrop down its edges, so playing it sits 5% closer and
-    // pausing lets it back to its frame, as Mochy Music's edge-to-edge cover does.
+    // 0 playing, 1 paused: what a full-bleed cover's zoom follows. The setting's
+    // zoom is the playing size itself: at 100% the cover sits at its frame while
+    // it plays, and pausing lets it back 5% from there - Mochy Music's
+    // edge-to-edge move turned around, so the number in the settings means what
+    // it says. What the paused shrink opens at the edges is the backdrop's
+    // full-cover blur, which is laid over the whole player either way.
     val pauseT = { ((1f - artScale) / 0.06f).coerceIn(0f, 1f) }
     val pauseColour = Modifier.graphicsLayer {
         colorFilter = if (pauseSaturation < 0.999f) {
@@ -1602,7 +1605,7 @@ fun NowPlayingScreen(
     }
     val pauseLook = Modifier
         .graphicsLayer {
-            val zoom = artworkZoom * (1f + 0.05f * (1f - pauseT()))
+            val zoom = artworkZoom * (1f - 0.05f * pauseT())
             scaleX = zoom
             scaleY = zoom
         }
@@ -2724,9 +2727,14 @@ fun NowPlayingScreen(
                 // Legacy mesh is the whole backdrop on every page, so the lyrics and
                 // queue panels must not crossfade the blurred artwork over it.
                 //
-                // Default: the artwork's own mesh under the main player, with the
-                // blurred cover fading in over it for the lyrics and queue, which
-                // have no sleeve for a mesh to carry on from.
+                // Default: the blurred cover is the backdrop on every page of
+                // the player, the main one included - one blur over the whole
+                // player, laid down independently of the artwork's own zoom, so
+                // a cover shrunk inside its frame never opens a cut edge of
+                // backdrop at its foot. The artwork's own mesh stays mounted
+                // underneath it: it carries the player until a new cover's blur
+                // is ready, and is covered whole once the blur covers it, as it
+                // already was for the lyrics and queue.
                 val legacyMeshBackdrop = !tabletArtworkBackdrop && !spotifyCanvasPresentation &&
                     playerTheme == PlayerTheme.LEGACY
                 val artworkMeshBackdrop = !tabletArtworkBackdrop && playerTheme == PlayerTheme.DEFAULT
@@ -2734,8 +2742,7 @@ fun NowPlayingScreen(
                     targetValue = if (
                         !legacyMeshBackdrop &&
                         (tabletArtworkBackdrop || fullArtworkBlurImage != null) &&
-                        (!spotifyCanvasPresentation || lyricsOpen || queueOpen) &&
-                        !artworkMeshBackdrop
+                        (!spotifyCanvasPresentation || lyricsOpen || queueOpen)
                     ) 1f else 0f,
                     animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
                     label = "fullArtworkBackdropCrossfade",
@@ -3776,7 +3783,7 @@ fun NowPlayingScreen(
                             // Each song's cover is a page of the row, side by side and
                             // clipped to the sleeve: the next one comes in as this one goes,
                             // each drifting a little slower than its page. Mochy Music's carousel.
-                            SideEffect { songRow.zoom = { artworkZoom * (1f + 0.05f * (1f - pauseT())) * bannerShare() } }
+                            SideEffect { songRow.zoom = { artworkZoom * (1f - 0.05f * pauseT()) * bannerShare() } }
                             for (slot in songRow.slots) key(slot.step) {
                             RowPage(songRow, slot) { pictureModifier ->
                             if (slot.step != songRow.step) {
