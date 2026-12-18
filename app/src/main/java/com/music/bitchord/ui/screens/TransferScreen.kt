@@ -137,7 +137,7 @@ fun TransferScreen(
     ) {
         SettingsPageTitle(stringResource(R.string.transfer_title))
         when (val s = state) {
-            TransferSession.State.Idle -> Sources(ytConnected, spotifyConnected, onConnectYt, onConnectSpotify, onOpenImportFlow, ytChannelName, onSwitchYtAccount, onSignOutYt, com.music.bitchord.ui.components.rememberOffline())
+            TransferSession.State.Idle -> Sources(ytConnected, spotifyConnected, onConnectYt, onConnectSpotify, onOpenImportFlow, ytChannelName, onSwitchYtAccount, onSignOutYt)
             is TransferSession.State.Loading -> Message(stringResource(R.string.transfer_loading), busy = true)
             // Its message is here; the button to try again is the one pinned at the foot (see TransferActionBar).
             is TransferSession.State.Failed -> Message(stringResource(R.string.transfer_failed))
@@ -166,15 +166,11 @@ private fun Sources(
     ytChannelName: String?,
     onSwitchYtAccount: () -> Unit,
     onSignOutYt: () -> Unit,
-    offline: Boolean,
 ) {
     val likes by TransferMigrations.accountLikes.collectAsStateWithLifecycle()
     val connected = stringResource(R.string.transfer_connected)
     val connect = stringResource(R.string.transfer_connect)
-    // Reading another service's library needs the internet; a file on the device does not.
-    if (offline) {
-        Message(stringResource(R.string.offline_unavailable_sub))
-    } else SettingsGroup(
+    SettingsGroup(
         header = stringResource(R.string.transfer_sources_header),
         footer = stringResource(R.string.transfer_footer),
         topSpacing = 0.dp,

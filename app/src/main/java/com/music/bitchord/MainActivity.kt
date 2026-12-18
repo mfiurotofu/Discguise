@@ -635,23 +635,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                     if ((welcomeDone || !welcoming) && (!splashing || appStarted)) {
-                        // With no internet for real, the app gives up a strip at the top to a banner, and its corners round.
-                        // It is always laid out this way, the strip closed while there is a connection, so the app is the same
-                        // composition with and without the banner.
-                        val noInternet by dev.auden.offline.OfflineMode.disconnected.collectAsStateWithLifecycle()
-                        val bannerOpen by androidx.compose.animation.core.animateFloatAsState(
-                            targetValue = if (noInternet) 1f else 0f,
-                            animationSpec = androidx.compose.animation.core.tween(320, easing = FastOutSlowInEasing),
-                            label = "no internet banner",
-                        )
-                        val bannerDensity = androidx.compose.ui.platform.LocalDensity.current
-                        val statusTop = WindowInsets.statusBars.getTop(bannerDensity)
-                        val bodyPx = with(bannerDensity) { NO_INTERNET_BODY.toPx() }
-                        val stripPx = (statusTop + bodyPx) * bannerOpen
-                        // Not the whole status bar is hidden under the banner: what is left is the gap between the rounded edge and the bars.
-                        val shiftPx = Math.round(((statusTop - with(bannerDensity) { NO_INTERNET_GAP.toPx() }).coerceAtLeast(0f)) * bannerOpen)
-                        val corner = NO_INTERNET_CORNER * bannerOpen
-                        // While the splash is up the app is composed but must not be seen by a screen reader.
                         Box(
                             Modifier
                                 .fillMaxSize()
@@ -676,70 +659,16 @@ class MainActivity : AppCompatActivity() {
                                 }
                                 .then(if (splashing) Modifier.clearAndSetSemantics { } else Modifier),
                         ) {
-                            // Behind the app, reaching down past its rounded corners: they are cut out of the banner's colour.
-                            if (bannerOpen > 0f) Box(
-                                Modifier
-                                    .align(Alignment.TopCenter)
-                                    .fillMaxWidth()
-                                    .height(with(bannerDensity) { stripPx.toDp() } + corner)
-                                    .background(com.music.bitchord.ui.components.accentColor()),
-                            )
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .padding(top = with(bannerDensity) { stripPx.toDp() })
-                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = corner, topEnd = corner))
-                                    .layout { measurable, constraints ->
-                                        // Laid out as a screen as tall as it was, its status bar above the cut: what is drawn
-                                        // under the banner is the part of the app that the banner already stands for.
-                                        val placeable = measurable.measure(
-                                            constraints.copy(
-                                                minHeight = constraints.maxHeight + shiftPx,
-                                                maxHeight = constraints.maxHeight + shiftPx,
-                                            ),
-                                        )
-                                        layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, -shiftPx) }
-                                    },
-                            ) {
-                                BoxWithConstraints(Modifier.fillMaxSize()) {
-                                    BitChordApp(
-                                        stagedStart = splashing,
-                                        onStartSettled = { appSettled = true },
-                                        darkTheme = darkTheme,
-                                        windowWidth = maxWidth,
-                                        windowHeight = maxHeight,
-                                        appBackdrop = appBackdrop,
-                                    )
-                                }
+                            BoxWithConstraints(Modifier.fillMaxSize()) {
+                                BitChordApp(
+                                    stagedStart = splashing,
+                                    onStartSettled = { appSettled = true },
+                                    darkTheme = darkTheme,
+                                    windowWidth = maxWidth,
+                                    windowHeight = maxHeight,
+                                    appBackdrop = appBackdrop,
+                                )
                             }
-                            if (bannerOpen > 0f) {
-                                val accent = com.music.bitchord.ui.components.accentColor()
-                                val onAccent = if (accent.luminance() > 0.5f) Color.Black else Color.White
-                                Row(
-                                    Modifier
-                                        .align(Alignment.TopCenter)
-                                        .fillMaxWidth()
-                                        .height(with(bannerDensity) { stripPx.toDp() })
-                                        .clipToBounds()
-                                        .padding(top = with(bannerDensity) { statusTop.toDp() }),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center,
-                                ) {
-                                    Icon(
-                                        com.music.bitchord.ui.icons.SfIcons.CloudOff,
-                                        contentDescription = null,
-                                        tint = onAccent,
-                                        modifier = Modifier.size(15.dp),
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(
-                                        stringResource(R.string.no_internet_banner),
-                                        color = onAccent,
-                                        fontSize = 12.sp,
-                                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                        maxLines = 1,
-                                    )
-                                }
                             }
                         }
                     }
@@ -973,21 +902,6 @@ private fun BitChordApp(
     /** Which story card the share sheet is for, or null for the whole Replay. */
     var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
     var showSpotifyCanvasAuth by remember { mutableStateOf(false) }
-    // Offline mode, detected on its own: what needs the internet is not offered while it is on.
-    val offlineNow = com.music.bitchord.ui.components.rememberOffline()
-    // Back online, everything that was left to the device is read again.
-    var wasOffline by remember { mutableStateOf(offlineNow) }
-    LaunchedEffect(offlineNow) {
-        if (wasOffline && !offlineNow) {
-            viewModel.loadHome()
-            viewModel.loadLibrary()
-        } else if (!wasOffline && offlineNow) {
-            // The connection went: Home is the device's own from this moment, not at the next pull.
-            viewModel.loadHome()
-        }
-        wasOffline = offlineNow
-    }
-
     // Hosted here rather than inside SourcesScreen so its frosted card has
     // something to blur: that screen is drawn inside the `hazeSource` subtree,
     // and a haze effect sampling the layer it is itself part of renders with no
@@ -1249,36 +1163,12 @@ private fun BitChordApp(
      */
     val playlistLocalFiles by com.music.bitchord.data.PlaylistLocalFiles.files.collectAsStateWithLifecycle()
     val playlistNotes by dev.auden.library.PlaylistNotes.notes.collectAsStateWithLifecycle()
-    // Offline with streaming left off: what has nothing to play on the device is not shown, and a list shows its songs
-    // that are here. [hereIds] is what can be played with no connection.
-    val hideStreaming by dev.auden.offline.OfflineMode.remoteBlockedFlow.collectAsStateWithLifecycle(false)
-    val savedForHere by Downloads.saved.collectAsStateWithLifecycle()
-    // The files tied to streamed songs by what they are change when the library is indexed again: the rows check again then.
-    val linksRevision by dev.auden.library.links.LocalLinks.revision.collectAsStateWithLifecycle()
-    val hereIds by androidx.compose.runtime.produceState(emptySet<String>(), hideStreaming, savedForHere.size, linksRevision) {
-        value = if (hideStreaming) runCatching { dev.auden.offline.OfflineSearch.availableIds(context) }.getOrDefault(emptySet()) else emptySet()
-    }
-    // Offline, a list keeps every one of its songs: those with nothing to play here stand dark and blocked (see [LocalOfflineBlocked]).
+    // Nothing stands dark or blocked for want of a connection: every list
+    // shows all of its songs, and one that cannot be played says so at
+    // play time. (The offline mode's here-ids and blocked-rows provider
+    // were computed here; the provision below now always passes null,
+    // and the page filter beside it is the identity it already was.)
     val onlyHereSongs: (com.music.bitchord.data.model.DetailPage) -> com.music.bitchord.data.model.DetailPage = { it }
-    val offlineBlocked = remember(hideStreaming, hereIds, savedForHere.size, linksRevision) {
-        val contentHere = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
-        if (!hideStreaming) null
-        else com.music.bitchord.ui.components.OfflineBlocked(
-            song = { !dev.auden.offline.OfflineSearch.isHere(it, hereIds) },
-            item = { item ->
-                if (item.videoId != null) {
-                    !(item.localUri != null || item.videoId in hereIds ||
-                        dev.auden.library.links.LocalLinks.has(
-                            com.music.bitchord.data.model.Song(item.videoId!!, item.title, item.subtitle, null),
-                        ))
-                } else {
-                    // Asked by every card at each composition, and a list is searched song by song: answered once per list.
-                    val key = item.browseId.orEmpty()
-                    contentHere.getOrPut(key) { dev.auden.offline.OfflineSearch.hasContentHere(item.browseId, hereIds) }.not()
-                }
-            },
-        )
-    }
     // What the listener wrote about a playlist of their own shows as its description. Applied to every page that is
     // drawn, not only the top one: the page itself is read off the stack, which does not hold the note.
     val withNote: (com.music.bitchord.data.model.DetailPage) -> com.music.bitchord.data.model.DetailPage = { page ->
@@ -2223,9 +2113,7 @@ private fun BitChordApp(
         // A Spotify page lists songs it has not found on YouTube Music yet (or
         // never will); those can't be queued, so play the rest in their order.
         if (allSongs.getOrNull(allIndex)?.isUnresolvedSpotify == true) return
-        // Offline, the songs that stand blocked in the list are not queued: the rest play in their order.
-        if (allSongs.getOrNull(allIndex)?.let { offlineBlocked?.song?.invoke(it) } == true) return
-        val songs = allSongs.filterNot { it.isUnresolvedSpotify || offlineBlocked?.song?.invoke(it) == true }
+        val songs = allSongs.filterNot { it.isUnresolvedSpotify }
         val index = songs.indexOf(allSongs.getOrNull(allIndex)).coerceAtLeast(0)
         playRequestGeneration++
         activeRadioSeed = null
@@ -2471,7 +2359,7 @@ private fun BitChordApp(
     }
     val playMix: (TopPick) -> Unit = { pick ->
         val mix = pick.browseId?.let { dev.auden.home.GeneratedMixes.get(it) }
-        val songs = if (hideStreaming) mix?.songs?.filter { dev.auden.offline.OfflineSearch.isHere(it, hereIds) } else mix?.songs
+        val songs = mix?.songs
         if (mix != null && !songs.isNullOrEmpty()) {
             playFrom(songs, 0, QueueSource(mixTitle(pick), PlaybackSourceType.BROWSE, mix.pageId))
         }
@@ -3531,17 +3419,6 @@ private fun BitChordApp(
                     )
                 } else {
                     scope.launch {
-                        // With no connection the lookup cannot be made: the artist the music on this device has under that
-                        // name is the one to open.
-                        val here = if (dev.auden.offline.OfflineMode.offline.value) {
-                            runCatching { dev.auden.offline.OfflineSearch.savedArtistByName(context, name) }.getOrNull()
-                        } else {
-                            null
-                        }
-                        if (here != null) {
-                            viewModel.openDetail(here, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
-                            return@launch
-                        }
                         val found = YtMusicRepository.findArtistPageId(name).getOrNull()
                         if (found != null) {
                             viewModel.openDetail(
@@ -4139,13 +4016,10 @@ private fun BitChordApp(
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
                                 contentPadding = listPadding,
-                                networkUnavailable = offlineNow,
+                                networkUnavailable = false,
                             )
                         } else if (pageRoute.isDriveRoute()) {
                             DriveBackupPages(pageRoute, navigator, listPadding)
-                        } else if (pageRoute == AppRoute.ListenTogether && offlineNow) {
-                            // Listening together is the internet; it is back by itself with the connection.
-                            com.music.bitchord.ui.components.OfflineNotice(contentPadding = listPadding)
                         } else if (pageRoute == AppRoute.ListenTogether) {
                             ListenTogetherScreen(
                                 signedIn = signedIn,
@@ -4654,9 +4528,7 @@ private fun BitChordApp(
                                     }
                                 },
                             )
-                            TAB_EXPLORE -> if (offlineNow) {
-                                com.music.bitchord.ui.components.OfflineNotice(contentPadding = titledListPadding)
-                            } else selectedMoodGenre?.let { category ->
+                            TAB_EXPLORE -> selectedMoodGenre?.let { category ->
                                 MoodGenrePlaylistsScreen(
                                     title = category.title,
                                     state = moodGenreShelves,
@@ -5068,7 +4940,7 @@ private fun BitChordApp(
                         CompositionLocalProvider(
                             LocalPlayingBarsMotion provides barsMotion,
                             com.music.bitchord.ui.components.LocalNowPlayingList provides nowPlayingList,
-                            com.music.bitchord.ui.components.LocalOfflineBlocked provides offlineBlocked,
+                            com.music.bitchord.ui.components.LocalOfflineBlocked provides null,
                             com.music.bitchord.ui.components.LocalCoverTransition provides
                                 com.music.bitchord.ui.components.CoverTransitionScopes(this@SharedTransitionLayout, this@AnimatedContent),
                             com.music.bitchord.ui.components.LocalCoverClaims provides
@@ -5691,8 +5563,7 @@ private fun BitChordApp(
                 val djLabel = stringResource(R.string.dj_nav_tab)
                 // Explore needs the internet and has nothing to show without it: its tab leaves the bar while offline. The
                 // rest of the app keeps counting its four tabs; [shownTabs] says which of them the bar draws, in order.
-                val shownTabs = remember(offlineNow) { listOf(TAB_HOME, TAB_EXPLORE, TAB_LIBRARY, TAB_SEARCH).filter { !(offlineNow && it == TAB_EXPLORE) } }
-                LaunchedEffect(offlineNow) { if (offlineNow && selectedTab == TAB_EXPLORE) selectedTab = TAB_HOME }
+                val shownTabs = remember { listOf(TAB_HOME, TAB_EXPLORE, TAB_LIBRARY, TAB_SEARCH) }
                 // Always just before Library, as it is with Explore in the bar.
                 val djSlot = shownTabs.indexOf(TAB_LIBRARY).coerceAtLeast(0)
                 val navTabs = remember(tabs, showDjTab, djLabel, shownTabs) {
@@ -6676,7 +6547,7 @@ private fun BitChordApp(
                         backdrop = if (playerLiveCanvas) livePlayerBackdrop else playerBackdrop,
                     ) {
                         DjAskMenu(
-                            askable = !dev.auden.offline.OfflineMode.djOffline.value,
+                            askable = true,
                             canSteer = djStarted.running && DjSession.isDjSong(playerSong?.videoId),
                             onSend = { text ->
                                 djMenuUp = false
@@ -9070,13 +8941,6 @@ private suspend fun LazyListState.scrollToTopEased() {
         this.animateScrollToItem(0)
     }
 }
-
-/** The banner shown with no internet: its height under the status bar, and the corners the app takes while it is up. */
-private val NO_INTERNET_BODY = 22.dp
-private val NO_INTERNET_CORNER = 34.dp
-
-/** How much of the app's own status bar room stays under the rounded edge, so its top bar does not touch it. */
-private val NO_INTERNET_GAP = 12.dp
 
 private const val TAB_HOME = 0
 private const val TAB_EXPLORE = 1
