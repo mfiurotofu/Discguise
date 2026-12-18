@@ -905,8 +905,16 @@ class PlaybackService : MediaLibraryService() {
     /** Automix's DSP analyzer — see [com.music.bitchord.playback.smart.TrackAnalyzer]. */
     private val trackAnalyzer = com.music.bitchord.playback.smart.TrackAnalyzer(this, AudioCache)
 
-    /** The waveform seek bar's background measurer — see [com.music.bitchord.playback.smart.WaveformExtractor]. */
-    private val waveformExtractor = com.music.bitchord.playback.smart.WaveformExtractor(this, trackAnalyzer)
+    /**
+     * The waveform seek bar's background measurer — see [com.music.bitchord.playback.smart.WaveformExtractor].
+     *
+     * Lazy, for the reason [trackAnalyzer]'s thermal watch is registered on first use rather than at
+     * construction: the extractor's store asks its context for the application context and the files
+     * directory as it is built, and a service has no base context until it is attached, so building it
+     * in a field initializer crashed every startup. First use is a track becoming current, or the
+     * release in [onDestroy] — both long after attachment.
+     */
+    private val waveformExtractor by lazy { com.music.bitchord.playback.smart.WaveformExtractor(this, trackAnalyzer) }
 
     /** Buzzes when playback is paused or resumed, or the track is changed, from outside the app's own controls. */
     private val playbackHaptics by lazy { hapticsFor(this) }
