@@ -191,7 +191,7 @@
     <string name="subscriptions">Abonnements</string>
     <string name="your_replay">Votre Replay</string>
     <string name="your_listening_experience">Votre expérience d\'écoute</string>
-    <string name="default_replay_holder">Auditeur Auden</string>
+    <string name="default_replay_holder">Auditeur Discguise</string>
     <string name="member_since">Membre depuis</string>
     <string name="import_spotify">Importer depuis Spotify</string>
     <string name="import_spotify_subtitle">Depuis un lien de playlist</string>
@@ -199,16 +199,16 @@
     <string name="search_library_hint">Titres, artistes et albums</string>
     <string name="search_library_no_results">Rien dans Musique locale ne correspond à « %1$s ».</string>
     <string name="import_playlist_file">Importer un fichier</string>
-    <string name="import_playlist_file_subtitle">M3U, XSPF ou Auden</string>
+    <string name="import_playlist_file_subtitle">M3U, XSPF ou Discguise</string>
     <string name="new_playlist_subtitle">Compte ou cet appareil</string>
     <string name="lyrics_offset_this_song">Ce titre</string>
     <string name="lyrics_offset_all_songs">Tous</string>
     <string name="lyrics_provider_downloaded">Téléchargées</string>
     <string name="lyrics_provider_download">Télécharger ces paroles</string>
     <string name="lyrics_provider_remove">Retirer le téléchargement</string>
-    <string name="dj_title">Auden DJ</string>
+    <string name="dj_title">Discguise DJ</string>
     <string name="dj_subtitle">Des sets thématiques de votre musique, avec une voix entre les titres</string>
-    <string name="dj_now_speaking">Le DJ Auden parle</string>
+    <string name="dj_now_speaking">Le DJ Discguise parle</string>
     <string name="dj_skip_line">Passer</string>
     <string name="dj_ask">Demander au DJ</string>
     <string name="dj_no_words">Le DJ parle</string>
@@ -296,7 +296,7 @@
     <string name="mix_view_one_bar">1 mesure</string>
     <string name="mix_view_seconds">%1$d s</string>
     <string name="mix_view_bpm">%1$d bpm</string>
-    <string name="connect_devices">Appareils Auden</string>
+    <string name="connect_devices">Appareils Discguise</string>
     <string name="connect_playing">En lecture</string>
     <string name="connect_this_device">Cet appareil</string>
     <string name="connect_playing_on">Lecture sur %1$s</string>

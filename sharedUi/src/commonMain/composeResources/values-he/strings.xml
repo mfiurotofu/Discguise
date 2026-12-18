@@ -191,7 +191,7 @@
     <string name="subscriptions">מנויים</string>
     <string name="your_replay">ה-Replay שלך</string>
     <string name="your_listening_experience">חווית ההאזנה שלך</string>
-    <string name="default_replay_holder">מאזין Auden</string>
+    <string name="default_replay_holder">מאזין Discguise</string>
     <string name="member_since">חבר מאז</string>
     <string name="import_spotify">ייבוא מ-Spotify</string>
     <string name="import_spotify_subtitle">מקישור לפלייליסט</string>
@@ -199,16 +199,16 @@
     <string name="search_library_hint">שירים, אמנים ואלבומים</string>
     <string name="search_library_no_results">אין דבר במוזיקה המקומית שתואם ל-„%1$s”.</string>
     <string name="import_playlist_file">ייבוא קובץ</string>
-    <string name="import_playlist_file_subtitle">M3U, XSPF או Auden</string>
+    <string name="import_playlist_file_subtitle">M3U, XSPF או Discguise</string>
     <string name="new_playlist_subtitle">החשבון או המכשיר הזה</string>
     <string name="lyrics_offset_this_song">השיר הזה</string>
     <string name="lyrics_offset_all_songs">כל השירים</string>
     <string name="lyrics_provider_downloaded">הורדו</string>
     <string name="lyrics_provider_download">הורדת המילים האלה</string>
     <string name="lyrics_provider_remove">הסרת ההורדה</string>
-    <string name="dj_title">התקליטן של Auden</string>
+    <string name="dj_title">התקליטן של Discguise</string>
     <string name="dj_subtitle">סטים לפי נושא מתוך המוזיקה שלכם, עם קטעי דיבור ביניהם</string>
-    <string name="dj_now_speaking">התקליטן של Auden מדבר</string>
+    <string name="dj_now_speaking">התקליטן של Discguise מדבר</string>
     <string name="dj_skip_line">דילוג</string>
     <string name="dj_ask">שאלו את התקליטן</string>
     <string name="dj_no_words">התקליטן מדבר</string>
@@ -296,7 +296,7 @@
     <string name="mix_view_one_bar">תיבה אחת</string>
     <string name="mix_view_seconds">%1$d שניות</string>
     <string name="mix_view_bpm">%1$d פעימות לדקה</string>
-    <string name="connect_devices">מכשירי Auden</string>
+    <string name="connect_devices">מכשירי Discguise</string>
     <string name="connect_playing">מתנגן</string>
     <string name="connect_this_device">המכשיר הזה</string>
     <string name="connect_playing_on">מתנגן ב-%1$s</string>
