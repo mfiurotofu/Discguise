@@ -6008,12 +6008,22 @@ private fun BitChordApp(
                         })
                     }
                 },
-                onOpenAlbum = { id ->
-                    if (fromPlayer) {
+                onOpenAlbum = {
+                    val albumId = song.albumId
+                    if (fromPlayer || albumId == null) {
+                        // The player's title tap's route: a carried browse
+                        // id opens directly, a local file its library
+                        // album, a source track the album its sources
+                        // answer with. From a list the sheet and the player
+                        // come down first, as they do for openPage.
+                        if (!fromPlayer) {
+                            songActions = null
+                            dismissPlayer()
+                        }
                         viewModel.openAlbumPageForSong(song)
                     } else {
                         openPage(
-                            id,
+                            albumId,
                             song.albumName ?: song.title,
                             song.artist,
                             BrowseType.ALBUM,
