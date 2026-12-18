@@ -8709,19 +8709,34 @@ class PlaybackService : MediaLibraryService() {
         ?: 1f
 
     private fun loudnessGainMb(mediaId: String?): Int? {
-        val rgId = mediaId?.takeIf { it.isNotBlank() }
-        if (rgId != null && AppSettings.replayGainEnabled.value) {
-            replayGainDbByMediaId[rgId]?.let { gainDb ->
-                return (gainDb * 100).roundToInt().coerceIn(-2400, 1200)
-            }
+        // MusicBeatSP's volume boost rides on top of whatever figure the
+        // track already earns — and applies on its own when it earns none,
+        // the way upstream's boost sits in its ReplayGain stage whether or
+        // not a gain tag was read.
+        val boostMb = if (AppSettings.volumeBoostEnabled.value) {
+            (AppSettings.volumeBoostDb.value * 100).roundToInt()
+        } else {
+            0
         }
-        if (!AppSettings.loudnessNormalization.value) return null
-        if (AppSettings.loudnessOffOnSpeaker.value &&
-            AudioOutputStatus.current.value.routeKind == AudioRouting.Kind.PHONE
-        ) return null
-        val id = mediaId?.takeIf { it.isNotBlank() } ?: return null
-        val loudnessDb = StreamResolver.loudnessDbFor(id) ?: return null
-        return (-loudnessDb * 100.0).roundToInt().coerceIn(MIN_LOUDNESS_GAIN_MB, MAX_LOUDNESS_GAIN_MB)
+        val base: Int? = run {
+            val rgId = mediaId?.takeIf { it.isNotBlank() }
+            if (rgId != null &&
+                (AppSettings.replayGainEnabled.value || AppSettings.ebuR128Enabled.value)
+            ) {
+                replayGainDbByMediaId[rgId]?.let { gainDb ->
+                    return@run (gainDb * 100).roundToInt().coerceIn(-2400, 1200)
+                }
+            }
+            if (!AppSettings.loudnessNormalization.value) return@run null
+            if (AppSettings.loudnessOffOnSpeaker.value &&
+                AudioOutputStatus.current.value.routeKind == AudioRouting.Kind.PHONE
+            ) return@run null
+            val id = mediaId?.takeIf { it.isNotBlank() } ?: return@run null
+            val loudnessDb = StreamResolver.loudnessDbFor(id) ?: return@run null
+            (-loudnessDb * 100.0).roundToInt().coerceIn(MIN_LOUDNESS_GAIN_MB, MAX_LOUDNESS_GAIN_MB)
+        }
+        if (base == null && boostMb == 0) return null
+        return ((base ?: 0) + boostMb).coerceIn(-2400, 2400)
     }
 
     /**
@@ -8747,7 +8762,7 @@ class PlaybackService : MediaLibraryService() {
      * carry no local file to read.
      */
     private fun prefetchReplayGain(exoPlayer: ExoPlayer, mediaId: String?) {
-        if (!AppSettings.replayGainEnabled.value) return
+        if (!AppSettings.replayGainEnabled.value && !AppSettings.ebuR128Enabled.value) return
         val id = mediaId?.takeIf { it.isNotBlank() } ?: return
         if (replayGainDbByMediaId.containsKey(id)) return
         val item = (0 until exoPlayer.mediaItemCount)
@@ -8757,14 +8772,35 @@ class PlaybackService : MediaLibraryService() {
         if (song.localUri.isNullOrBlank() && song.localPath.isNullOrBlank()) return
         scope.launch {
             val gainDb = runCatching {
-                ReplayGainReader.readGainDb(
-                    this@PlaybackService,
-                    song,
-                    AppSettings.replayGainAlbumMode.value,
-                    AppSettings.replayGainPreampDb.value,
-                    AppSettings.replayGainPreventClipping.value,
-                    AppSettings.replayGainLevelingMode.value,
-                )
+                // EBU R128 on: the figure is a LUFS one against the chosen
+                // target (ReplayGainReader.readLufsGainDb, which nothing
+                // called until now); a track with no loudness measurement
+                // falls back to the ReplayGain figure, as upstream's does.
+                if (AppSettings.ebuR128Enabled.value) {
+                    ReplayGainReader.readLufsGainDb(
+                        this@PlaybackService,
+                        song,
+                        AppSettings.ebuR128TargetLufs.value,
+                        AppSettings.replayGainAlbumMode.value,
+                        AppSettings.replayGainPreventClipping.value,
+                    ) ?: ReplayGainReader.readGainDb(
+                        this@PlaybackService,
+                        song,
+                        AppSettings.replayGainAlbumMode.value,
+                        AppSettings.replayGainPreampDb.value,
+                        AppSettings.replayGainPreventClipping.value,
+                        AppSettings.replayGainLevelingMode.value,
+                    )
+                } else {
+                    ReplayGainReader.readGainDb(
+                        this@PlaybackService,
+                        song,
+                        AppSettings.replayGainAlbumMode.value,
+                        AppSettings.replayGainPreampDb.value,
+                        AppSettings.replayGainPreventClipping.value,
+                        AppSettings.replayGainLevelingMode.value,
+                    )
+                }
             }.getOrNull() ?: return@launch
             replayGainDbByMediaId[id] = gainDb
         }

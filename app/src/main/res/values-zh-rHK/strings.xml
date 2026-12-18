@@ -3143,4 +3143,10 @@
     <string name="dar_pcm_upsampling_subtitle">Apply the UCRT FIR upsampler to PCM playback at up to 4x and 192 kHz. Bit-perfect output bypasses it. Off by default.</string>
     <string name="sony_dsee_hx">Sony DSEE HX</string>
     <string name="sony_dsee_hx_subtitle">Run the Music Center-aligned HEQ/DSX kernel on supported local stereo WAV, FLAC, MP3 and AAC. Unsupported formats and bit-perfect playback bypass it. Off by default.</string>
+    <string name="ebu_r128">EBU R128 normalization</string>
+    <string name="ebu_r128_description">Normalize local tracks by integrated loudness (LUFS) instead of ReplayGain tags</string>
+    <string name="ebu_r128_target">Target loudness</string>
+    <string name="volume_boost">Volume boost</string>
+    <string name="volume_boost_description">Add gain on top of normalization, for quiet tracks and quiet outputs</string>
+    <string name="volume_boost_db">Boost amount</string>
 </resources>

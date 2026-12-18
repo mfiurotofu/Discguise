@@ -329,6 +329,10 @@ fun SettingsScreen(
     val waveformSeekBar by AppSettings.waveformSeekBar.collectAsStateWithLifecycle()
     val vocalSeparationEnabled by AppSettings.vocalSeparationEnabled.collectAsStateWithLifecycle()
     val replayGainEnabled by AppSettings.replayGainEnabled.collectAsStateWithLifecycle()
+    val ebuR128Enabled by AppSettings.ebuR128Enabled.collectAsStateWithLifecycle()
+    val ebuR128TargetLufs by AppSettings.ebuR128TargetLufs.collectAsStateWithLifecycle()
+    val volumeBoostEnabled by AppSettings.volumeBoostEnabled.collectAsStateWithLifecycle()
+    val volumeBoostDb by AppSettings.volumeBoostDb.collectAsStateWithLifecycle()
     val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
     val replayGainLevelingMode by AppSettings.replayGainLevelingMode.collectAsStateWithLifecycle()
     val replayGainPreampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
@@ -1136,6 +1140,62 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setReplayGainEnabled(!replayGainEnabled) },
                 )
+            }
+            val ebuTitle = stringResource(R.string.ebu_r128)
+            row(ebuTitle, "ebu", "r128", "lufs", "loudness", "normalization") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = ebuTitle,
+                    subtitle = stringResource(R.string.ebu_r128_description),
+                    trailing = {
+                        IosSwitch(
+                            checked = ebuR128Enabled,
+                            onCheckedChange = AppSettings::setEbuR128Enabled,
+                        )
+                    },
+                    onClick = { AppSettings.setEbuR128Enabled(!ebuR128Enabled) },
+                )
+            }
+            if (ebuR128Enabled) {
+                val ebuTargetTitle = stringResource(R.string.ebu_r128_target)
+                row(ebuTargetTitle, "ebu", "r128", "lufs", "target", divided = false) {
+                    SliderRow(
+                        title = ebuTargetTitle,
+                        value = "%.0f LUFS".format(ebuR128TargetLufs),
+                        sliderValue = ebuR128TargetLufs,
+                        onSliderValue = AppSettings::setEbuR128TargetLufs,
+                        valueRange = -23f..-9f,
+                        steps = 13,
+                    )
+                }
+            }
+            val boostTitle = stringResource(R.string.volume_boost)
+            row(boostTitle, "volume", "boost", "gain", "loudness") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = boostTitle,
+                    subtitle = stringResource(R.string.volume_boost_description),
+                    trailing = {
+                        IosSwitch(
+                            checked = volumeBoostEnabled,
+                            onCheckedChange = AppSettings::setVolumeBoostEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setVolumeBoostEnabled(!volumeBoostEnabled) },
+                )
+            }
+            if (volumeBoostEnabled) {
+                val boostDbTitle = stringResource(R.string.volume_boost_db)
+                row(boostDbTitle, "volume", "boost", "db", divided = false) {
+                    SliderRow(
+                        title = boostDbTitle,
+                        value = "+%.0f dB".format(volumeBoostDb),
+                        sliderValue = volumeBoostDb,
+                        onSliderValue = AppSettings::setVolumeBoostDb,
+                        valueRange = 0f..12f,
+                        steps = 11,
+                    )
+                }
             }
             val convolutionTitle = stringResource(R.string.convolution_eq)
             row(convolutionTitle, "convolution", "fir", "impulse", "eq") {

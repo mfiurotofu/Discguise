@@ -674,6 +674,18 @@ object AppSettings {
     val replayGainAlbumMode = MutableStateFlow(false)
     val replayGainLevelingMode = MutableStateFlow(ReplayGainLevelingMode.STANDARD)
     val replayGainPreampDb = MutableStateFlow(0f)
+
+    /** MusicBeatSP's EBU R128 normalization: LUFS figures against a chosen target. Off by default. */
+    val ebuR128Enabled = MutableStateFlow(false)
+
+    /** The EBU R128 target loudness, -23..-9 LUFS. Upstream's default is -14. */
+    val ebuR128TargetLufs = MutableStateFlow(-14f)
+
+    /** MusicBeatSP's independent volume boost, added over whatever gain a track already gets. Off by default. */
+    val volumeBoostEnabled = MutableStateFlow(false)
+
+    /** The boost's size, 0..12 dB. Upstream's default is 6. */
+    val volumeBoostDb = MutableStateFlow(6f)
     val replayGainPreventClipping = MutableStateFlow(true)
 
     /** User selected, app-private FIR impulse response for the optional convolution stage. */
@@ -1475,6 +1487,10 @@ object AppSettings {
             )
         }.getOrDefault(ReplayGainLevelingMode.STANDARD)
         replayGainPreampDb.value = prefs.getFloat(KEY_REPLAYGAIN_PREAMP_DB, 0f).coerceIn(-12f, 12f)
+        ebuR128Enabled.value = prefs.getBoolean(KEY_EBU_R128_ENABLED, false)
+        ebuR128TargetLufs.value = prefs.getFloat(KEY_EBU_R128_TARGET_LUFS, -14f).coerceIn(-23f, -9f)
+        volumeBoostEnabled.value = prefs.getBoolean(KEY_VOLUME_BOOST_ENABLED, false)
+        volumeBoostDb.value = prefs.getFloat(KEY_VOLUME_BOOST_DB, 6f).coerceIn(0f, 12f)
         replayGainPreventClipping.value = prefs.getBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, true)
         convolutionEqEnabled.value = prefs.getBoolean(KEY_CONVOLUTION_EQ_ENABLED, false)
         convolutionEqImpulseName.value = prefs.getString(KEY_CONVOLUTION_EQ_IMPULSE_NAME, "").orEmpty()
@@ -2357,6 +2373,28 @@ object AppSettings {
     fun setReplayGainEnabled(value: Boolean) {
         replayGainEnabled.value = value
         prefs.edit().putBoolean(KEY_REPLAYGAIN_ENABLED, value).apply()
+    }
+
+    fun setEbuR128Enabled(value: Boolean) {
+        ebuR128Enabled.value = value
+        prefs.edit().putBoolean(KEY_EBU_R128_ENABLED, value).apply()
+    }
+
+    fun setEbuR128TargetLufs(value: Float) {
+        val normalized = value.takeIf(Float::isFinite)?.coerceIn(-23f, -9f) ?: -14f
+        ebuR128TargetLufs.value = normalized
+        prefs.edit().putFloat(KEY_EBU_R128_TARGET_LUFS, normalized).apply()
+    }
+
+    fun setVolumeBoostEnabled(value: Boolean) {
+        volumeBoostEnabled.value = value
+        prefs.edit().putBoolean(KEY_VOLUME_BOOST_ENABLED, value).apply()
+    }
+
+    fun setVolumeBoostDb(value: Float) {
+        val normalized = value.coerceIn(0f, 12f)
+        volumeBoostDb.value = normalized
+        prefs.edit().putFloat(KEY_VOLUME_BOOST_DB, normalized).apply()
     }
 
     fun setReplayGainAlbumMode(value: Boolean) {
@@ -3565,6 +3603,10 @@ object AppSettings {
     private const val KEY_MILKDROP_VISUALIZER = "milkdrop_visualizer_enabled"
     private const val KEY_VOCAL_SEPARATION_ENABLED = "vocal_separation_enabled"
     private const val KEY_REPLAYGAIN_ENABLED = "replaygain_enabled"
+    private const val KEY_EBU_R128_ENABLED = "ebu_r128_enabled"
+    private const val KEY_EBU_R128_TARGET_LUFS = "ebu_r128_target_lufs"
+    private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
+    private const val KEY_VOLUME_BOOST_DB = "volume_boost_db"
     private const val KEY_REPLAYGAIN_ALBUM_MODE = "replaygain_album_mode"
     private const val KEY_REPLAYGAIN_LEVELING_MODE = "replaygain_leveling_mode"
     private const val KEY_REPLAYGAIN_PREAMP_DB = "replaygain_preamp_db"
