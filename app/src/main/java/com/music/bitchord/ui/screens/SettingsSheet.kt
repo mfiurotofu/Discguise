@@ -349,6 +349,8 @@ fun SettingsScreen(
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val showDjTab by AppSettings.showDjTab.collectAsStateWithLifecycle()
     val djEnabled by AppSettings.djEnabled.collectAsStateWithLifecycle()
+    val flowEnabled by AppSettings.flowEnabled.collectAsStateWithLifecycle()
+    val showFlowCard by AppSettings.showFlowCard.collectAsStateWithLifecycle()
     val showLibraryStats by AppSettings.showLibraryStats.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
@@ -1779,6 +1781,42 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setSyncDownloadedPlaylists(!syncDownloadedPlaylists) },
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.HOME)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.flow),
+            dividerStart = ROW_INSET,
+        ) {
+            val flowFeatureTitle = stringResource(R.string.flow_feature)
+            row(flowFeatureTitle, "flow", "feature", "enable", "disable") {
+                SettingsRow(
+                    title = flowFeatureTitle,
+                    subtitle = stringResource(
+                        if (flowEnabled) R.string.flow_feature_on else R.string.flow_feature_off,
+                    ),
+                    trailing = {
+                        IosSwitch(
+                            checked = flowEnabled,
+                            onCheckedChange = AppSettings::setFlowEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setFlowEnabled(!flowEnabled) },
+                )
+            }
+            val flowCardTitle = stringResource(R.string.flow_card_setting)
+            row(flowCardTitle, "flow", "card", "home", "display", "show", "hide") {
+                SettingsRow(
+                    title = flowCardTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = showFlowCard,
+                            onCheckedChange = AppSettings::setShowFlowCard,
+                        )
+                    },
+                    onClick = { AppSettings.setShowFlowCard(!showFlowCard) },
                 )
             }
         }

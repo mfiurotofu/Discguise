@@ -4872,6 +4872,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * list never interrupts what is playing.
      */
     private fun maybeAutoRefreshFlow() {
+        if (!AppSettings.flowEnabled.value) return
         if (flowAutoRefreshing || _flowSaved.value) return
         if ((_flowQueue.value as? UiState.Success)?.data.isNullOrEmpty()) return
         if ((FlowStore.snapshotAgeMs() ?: return) < FlowStore.FLOW_AUTO_REFRESH_MS) return
@@ -4923,6 +4924,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * Returns tagged Flow tracks ready for playSongs().
      */
     suspend fun buildFlowQueue(limit: Int = FlowEngine.INITIAL_TRACKS): List<Song> {
+        if (!AppSettings.flowEnabled.value) return emptyList()
         val lib = (_library.value as? UiState.Success)?.data
         val favorites = lib?.likedSongs.orEmpty() + lib?.librarySongs.orEmpty()
         val history = (_history.value as? UiState.Success)?.data
@@ -4941,6 +4943,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshFlow(limit: Int = FlowEngine.INITIAL_TRACKS) {
+        if (!AppSettings.flowEnabled.value) return
         if (_flowLoading.value) return
         viewModelScope.launch {
             _flowLoading.value = true

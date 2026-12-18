@@ -1620,6 +1620,13 @@ private fun BitChordApp(
     // The feature switch, watched so turning it off mid-session folds the
     // session away: stop() hands the player back and its songs play on.
     val djEnabledSetting by AppSettings.djEnabled.collectAsStateWithLifecycle()
+    val flowEnabledSetting by AppSettings.flowEnabled.collectAsStateWithLifecycle()
+    val showFlowCardSetting by AppSettings.showFlowCard.collectAsStateWithLifecycle()
+    // Flow's feature switch, watched like the DJ's: off while its page is
+    // open, the page is folded away — its entries are already gone.
+    LaunchedEffect(flowEnabledSetting) {
+        if (!flowEnabledSetting && route == AppRoute.Flow) navigator.clear()
+    }
     LaunchedEffect(djEnabledSetting) {
         if (!djEnabledSetting) {
             DjSession.stop()
@@ -3436,7 +3443,7 @@ private fun BitChordApp(
                         replayLandingPage = ReplayStoryPage.INTRO
                         navigator.push(AppRoute.Replay)
                     }
-                    PlaybackSourceType.EXPLORE -> if (sourceId == com.music.bitchord.data.flow.FlowRules.FLOW_BROWSE_ID) {
+                    PlaybackSourceType.EXPLORE -> if (flowEnabledSetting && sourceId == com.music.bitchord.data.flow.FlowRules.FLOW_BROWSE_ID) {
                         navigator.push(AppRoute.Flow)
                     } else {
                         selectedTab = TAB_EXPLORE
@@ -4452,10 +4459,11 @@ private fun BitChordApp(
                                 } else {
                                     null
                                 },
-                                // Home carries the Flow card only once Flow is unlocked:
-                                // locked, the callback is null and HomeScreen leaves
-                                // the card out altogether, like the DJ's.
-                                onOpenFlow = if (flowUi.status.unlocked) {
+                                // Home carries the Flow card only once Flow is unlocked,
+                                // switched on, and not hidden: otherwise the callback
+                                // is null and HomeScreen leaves the card out
+                                // altogether, like the DJ's.
+                                onOpenFlow = if (flowEnabledSetting && showFlowCardSetting && flowUi.status.unlocked) {
                                     { navigator.push(AppRoute.Flow) }
                                 } else {
                                     null
