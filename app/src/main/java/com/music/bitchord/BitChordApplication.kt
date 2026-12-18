@@ -200,9 +200,6 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         com.music.bitchord.playback.smart.NativeAnalysisLibrary.install {
             check(com.music.bitchord.playback.smart.AutomixEngine.load("libbitchord_analysis.so")) { "The Automix engine is not installed" }
         }
-        // Offline mode: detected on its own, and what the YouTube client reads before it opens a connection.
-        dev.auden.offline.OfflineMode.start(this)
-        com.music.bitchord.data.NetworkGate.offline = { dev.auden.offline.OfflineMode.remoteBlocked }
         dev.auden.library.lyrics.SongLyricsOffset.init(this)
         // Library copies of cloud playlists are not refreshed by themselves: only when the listener asks
         // (dev.auden.transfer.PlaylistRefresher).
