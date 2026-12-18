@@ -362,7 +362,6 @@ fun SettingsScreen(
     val djChatty by AppSettings.djChatty.collectAsStateWithLifecycle()
     val djBlockSize by AppSettings.djBlockSize.collectAsStateWithLifecycle()
     val fullBleedDetailArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
-    val artworkZoomScale by AppSettings.artworkZoomScale.collectAsStateWithLifecycle()
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val accent by AppSettings.accentColor.collectAsStateWithLifecycle()
     val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
@@ -2158,6 +2157,7 @@ fun SettingsScreen(
             editorRow(stringResource(R.string.animated_cover_cellular), null, PlayerEditorOption.CELLULAR, "canvas", "cellular")
             editorRow(stringResource(R.string.integrate_spotify_canvas), PlayerEditorZone.BACKGROUND, null, "spotify", "canvas")
             editorRow(stringResource(R.string.square_video_thumbnails), PlayerEditorZone.COVER, null, "video", "thumbnail", "cover", "artwork", "player")
+            editorRow(stringResource(R.string.artwork_zoom), PlayerEditorZone.COVER, null, "artwork", "zoom", "cover", "player")
             editorRow(stringResource(R.string.hide_player_handle), PlayerEditorZone.TOP_BAR, null, "handle", "dash", "pill", "grabber", "player")
             editorRow(stringResource(R.string.keep_screen_on), null, PlayerEditorOption.KEEP_SCREEN_ON, "screen", "awake", "display", "timeout", "player")
             editorRow(stringResource(R.string.hide_volume_bar), PlayerEditorZone.VOLUME, null, "volume", "player")
@@ -2195,17 +2195,6 @@ fun SettingsScreen(
                 val inkColor = MaterialTheme.colorScheme.onSurface
                 val panelColor = MaterialTheme.colorScheme.surface
                 IllustrationCard(height = 120.dp) { coverModePreview(fullBleedDetailArtwork, inkColor, panelColor) }
-            }
-            val artworkZoomTitle = stringResource(R.string.artwork_zoom)
-            row(artworkZoomTitle, "artwork", "zoom", "cover", divided = false) {
-                SliderRow(
-                    title = artworkZoomTitle,
-                    value = "${(artworkZoomScale * 100).roundToInt()}%",
-                    sliderValue = artworkZoomScale,
-                    onSliderValue = AppSettings::setArtworkZoomScale,
-                    valueRange = 0.5f..1.5f,
-                    steps = 99,
-                )
             }
             val artistSignaturesTitle = stringResource(R.string.artist_signatures)
             row(artistSignaturesTitle, "signature", "artist", "logo") {

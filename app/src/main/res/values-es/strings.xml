@@ -3125,4 +3125,5 @@
     <string name="artwork_zoom">Artwork zoom</string>
     <string name="stereo_width">Stereo width</string>
     <string name="stereo_width_subtitle">Adjust mid/side width for stereo PCM. Disabled by default; bit-perfect playback bypasses it.</string>
+    <string name="artwork_zoom_editor_subtitle">How far the full-screen artwork is scaled, in the player and on detail pages</string>
 </resources>
