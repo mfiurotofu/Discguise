@@ -58,7 +58,6 @@ class JamendoSource(
         config.settings["client_id"]?.trim()?.takeIf { it.isNotBlank() }
 
     override suspend fun health(): SourceHealth = withContext(Dispatchers.IO) {
-        if (AppSettings.offlineForced.value) return@withContext SourceHealth.Unreachable("Offline mode is enabled")
         val id = clientId ?: return@withContext SourceHealth.Rejected(
             "Jamendo's API needs your own client_id — none is configured for this source",
         )
@@ -75,7 +74,7 @@ class JamendoSource(
         target: TrackMatcher.Target?,
     ): List<Song> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val id = clientId ?: return@withContext emptyList()
             val url = apiUrl(
                 id, "tracks",
@@ -103,7 +102,6 @@ class JamendoSource(
      */
     override suspend fun tagAlbums(tag: String): List<BrowseItem> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val id = clientId ?: return@withContext emptyList()
             val norm = normalizeTagName(tag)
             if (norm.isEmpty()) return@withContext emptyList()
@@ -137,7 +135,6 @@ class JamendoSource(
     /** One tag album's tracks, fetched when its row is opened. */
     override suspend fun albumTracks(albumId: String): List<Song> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val id = clientId ?: return@withContext emptyList()
             if (!albumId.all { it.isDigit() }) return@withContext emptyList()
             val url = apiUrl(
@@ -177,7 +174,6 @@ class JamendoSource(
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext null
             val id = clientId ?: return@withContext null
             if (!trackId.all { it.isDigit() }) return@withContext null
             val url = apiUrl(id, "tracks", mapOf("id" to trackId))
@@ -213,10 +209,6 @@ class JamendoSource(
 
     private suspend fun fetchJson(url: HttpUrl): JsonObject? =
         suspendCancellableCoroutine { continuation ->
-            if (AppSettings.offlineForced.value) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "application/json")

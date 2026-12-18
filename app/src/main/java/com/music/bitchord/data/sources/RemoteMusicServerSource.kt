@@ -73,7 +73,6 @@ abstract class RemoteMusicServerSource(
         ?.takeIf { it.isHttps }
         ?.takeIf { it.username.isEmpty() && it.password.isEmpty() && it.query == null && it.fragment == null }
 
-    protected val offline: Boolean get() = AppSettings.offlineForced.value
 
     /** The stored credentials and their binding state, read fresh — the config is the identity. */
     protected fun credentialState(): BoundServerCredentials =
@@ -196,7 +195,6 @@ abstract class RemoteMusicServerSource(
      * not have.
      */
     protected fun notConfiguredReason(): String? = when {
-        offline -> null // health reports offline separately, as Unreachable
         baseUrl == null ->
             "No server is configured — set an https server address in this source's settings"
         credentialState().boundToOtherOrigin ->

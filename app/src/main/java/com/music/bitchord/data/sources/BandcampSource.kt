@@ -93,7 +93,7 @@ import kotlin.coroutines.resumeWithException
  *    secret simply means every request is the anonymous one, which
  *    reads any public list. The `username` setting, a public string,
  *    rides the schema plumbing as in the fork ([SourceUserSettings]).
- *  - Offline follows [AppSettings.offlineForced]; the HTTP plumbing is
+ *  - The HTTP plumbing is
  *    this source's own, in the Internet Archive source's shape (Auden
  *    has no shared `Http` helper); search takes Auden's five-argument
  *    signature (request/target ignored — one catalogue, no tiers).
@@ -159,7 +159,6 @@ class BandcampSource(
             ?.takeIf { it.isNotEmpty() }
 
     override suspend fun health(): SourceHealth = withContext(Dispatchers.IO) {
-        if (AppSettings.offlineForced.value) return@withContext SourceHealth.Unreachable("Offline mode is enabled")
         val html = fetchHtml(SEARCH_BASE, cookie = IDENTITY_COOKIE)
             ?: return@withContext SourceHealth.Unreachable("Bandcamp did not answer")
         if (isChallengePage(html)) {
@@ -177,7 +176,7 @@ class BandcampSource(
         target: TrackMatcher.Target?,
     ): List<Song> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val boundedLimit = limit.coerceIn(1, MAX_RESULTS)
             fetchSearchRows(query).tracks
                 .filter { it.title.isNotBlank() }
@@ -197,7 +196,7 @@ class BandcampSource(
      */
     override suspend fun searchAlbums(query: String, limit: Int): List<BrowseItem> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val boundedLimit = limit.coerceIn(1, MAX_RESULTS)
             fetchSearchRows(query).albums
                 .distinctBy { it.browseId }
@@ -207,7 +206,6 @@ class BandcampSource(
     /** One search album's tracks, fetched when its row is opened. */
     override suspend fun albumTracks(albumId: String): List<Song> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val albumUrl = safeBandcampUrl(albumId) ?: return@withContext emptyList()
             fetchAlbumTracks(albumUrl)
         }
@@ -226,7 +224,6 @@ class BandcampSource(
      */
     override suspend fun tagAlbums(tag: String): List<BrowseItem> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val norm = normalizeTagName(tag)
             if (norm.isEmpty()) return@withContext emptyList()
             val albums = discoverAlbums(tagNormNames = listOf(norm), size = TAG_PAGE_SIZE)
@@ -383,7 +380,6 @@ class BandcampSource(
      */
     override suspend fun albumDetails(albumId: String): AlbumDetailsData? =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext null
             val albumUrl = safeBandcampUrl(albumId) ?: return@withContext null
             val html = fetchHtml(albumUrl, cookie = cartClientIdCookie())
                 ?: return@withContext null
@@ -462,10 +458,6 @@ class BandcampSource(
     /** One JSON call in the site's API shape, parsed or null. */
     private suspend fun jsonRequest(request: Request): JsonObject? =
         suspendCancellableCoroutine { continuation ->
-            if (AppSettings.offlineForced.value) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
             val call = client.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
@@ -607,7 +599,6 @@ class BandcampSource(
                 COLLECTION_GROUP_ID -> "collection_items"
                 else -> return@withContext emptyList()
             }
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val cookie = identityCookie()
             val fan = resolveFan(cookie) ?: return@withContext emptyList()
 
@@ -738,7 +729,6 @@ class BandcampSource(
      */
     private suspend fun resolveFan(cookie: String?): FanProfile? {
         val name = username ?: return null
-        if (AppSettings.offlineForced.value) return null
         val profileUrl = "https://bandcamp.com/$name".toHttpUrlOrNull() ?: return null
         val html = fetchProfileHtml(profileUrl, cookie) ?: return null
         if (isChallengePage(html)) return null
@@ -773,10 +763,6 @@ class BandcampSource(
         cookie: String?,
     ): JsonObject? =
         suspendCancellableCoroutine { continuation ->
-            if (AppSettings.offlineForced.value) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
             val body = buildJsonObject {
                 put("fan_id", fanId)
                 put("older_than_token", token)
@@ -822,7 +808,6 @@ class BandcampSource(
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext null
             // A queued album track is "<album page>#t<trackinfo index>"; a
             // plain track is its own page and always index 0.
             val pagePart = trackId.substringBefore('#')
@@ -852,10 +837,6 @@ class BandcampSource(
 
     private suspend fun fetchHtml(url: HttpUrl, cookie: String): String? =
         suspendCancellableCoroutine { continuation ->
-            if (AppSettings.offlineForced.value) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5")
@@ -896,10 +877,6 @@ class BandcampSource(
      */
     private suspend fun fetchProfileHtml(url: HttpUrl, cookie: String?): String? =
         suspendCancellableCoroutine { continuation ->
-            if (AppSettings.offlineForced.value) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5")

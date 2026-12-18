@@ -34,8 +34,8 @@ import kotlin.coroutines.resumeWithException
  * are used. Every page and media URL is HTTPS and checked against the site's
  * known hosts before it is handed to the app/player.
  *
- * Ported from the MusicBeatSP fork for Discguise: the offline switch is
- * this build's, the transport is this build's shared one, and album
+ * Ported from the MusicBeatSP fork for Discguise: the transport is
+ * this build's shared one, and album
  * rows take the shape this build's search asks for — [searchAlbums]
  * names the albums a search finds and [albumTracks] opens one, where
  * the fork's search expanded a bounded number of albums inline. The
@@ -61,7 +61,7 @@ class KhinsiderSource(
         target: TrackMatcher.Target?,
     ): List<Song> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val boundedLimit = limit.coerceIn(1, MAX_RESULTS)
             searchAlbumPages(query, boundedLimit)
                 .flatMap { it.tracks }
@@ -72,7 +72,7 @@ class KhinsiderSource(
     /** The albums a search names, as rows to open — see [MusicSource.searchAlbums]. */
     override suspend fun searchAlbums(query: String, limit: Int): List<BrowseItem> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             searchAlbumPages(query, limit.coerceIn(1, MAX_RESULTS))
                 .take(limit.coerceIn(1, MAX_RESULTS))
                 .map { page ->
@@ -89,7 +89,6 @@ class KhinsiderSource(
     /** One album's tracks, fetched when its row is opened. */
     override suspend fun albumTracks(albumId: String): List<Song> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val albumUrl = safeSiteUrl(albumId)?.takeIf(::isAlbumPage) ?: return@withContext emptyList()
             fetchAlbumPage(albumUrl, MAX_RESULTS)?.tracks.orEmpty()
         }
@@ -130,7 +129,6 @@ class KhinsiderSource(
 
     /** One album page read whole: its name, its artist, its artwork and its tracks. */
     private suspend fun fetchAlbumPage(albumUrl: HttpUrl, limit: Int): AlbumPage? {
-        if (AppSettings.offlineForced.value) return null
         val html = fetchHtml(albumUrl) ?: return null
         val document = Jsoup.parse(html, albumUrl.toString())
         val albumName = pageTitle(document).ifBlank { albumUrl.pathSegments.last() }
@@ -165,7 +163,6 @@ class KhinsiderSource(
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext null
             val trackPage = safeSiteUrl(trackId)?.takeIf(::isTrackPage) ?: return@withContext null
             val html = fetchHtml(trackPage) ?: return@withContext null
             val document = Jsoup.parse(html, trackPage.toString())
@@ -201,7 +198,7 @@ class KhinsiderSource(
         }
 
     private suspend fun fetchHtml(url: HttpUrl): String? = suspendCancellableCoroutine { continuation ->
-        if (AppSettings.offlineForced.value || !isSafeSitePage(url)) {
+        if (!isSafeSitePage(url)) {
             continuation.resume(null)
             return@suspendCancellableCoroutine
         }
