@@ -6342,6 +6342,16 @@ private fun BitChordApp(
                 } else {
                     null
                 },
+                // Tag editing is for songs backed by a file on the device,
+                // from any menu — the library's as much as the player's.
+                onEditTags = if (song.localUri != null || song.localPath != null) {
+                    {
+                        songActions = null
+                        com.music.bitchord.ui.components.LocalTagEditorRequest.show(song)
+                    }
+                } else {
+                    null
+                },
                 // The popup lives in the player, so the menu only has to close
                 // and ask for it; it lays the next transition out on its own.
                 onAutomixOverview = if (fromPlayer && automixOn) {
@@ -6642,6 +6652,9 @@ private fun BitChordApp(
                         // Audio Effects, opened from the player's ⋯ menu: the
                         // same window and the same frost as the song's info.
                         com.music.bitchord.ui.components.AudioEffectsHost(hazeState)
+                        // The tag editor, from the player's song menu: the
+                        // same window tier as the song's info and effects.
+                        com.music.bitchord.ui.components.LocalTagEditorAlert(hazeState)
                         // Play Along, opened from the player's ⋯ menu: the
                         // same window and the same frost as the effects. Its
                         // playhead is the player's own leaf-read position.
@@ -6825,6 +6838,7 @@ private fun BitChordApp(
             // The song's information, from a page. Raised, the player is a sheet in a window of its own that nothing
             // drawn here can be over, and the sheet draws it itself (above).
             if (!playerRaised) com.music.bitchord.ui.components.SongInfoAlert(hazeState)
+            if (!playerRaised) com.music.bitchord.ui.components.LocalTagEditorAlert(hazeState)
             // A closed menu forgets where it was held and what it hung off, so
             // whatever opens it next starts from nothing.
             LaunchedEffect(songActions == null) {

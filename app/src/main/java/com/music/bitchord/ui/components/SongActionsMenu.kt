@@ -203,6 +203,8 @@ fun SongActionsMenu(
     onCopyLog: (() -> Unit)? = null,
     /** Opens the timing control offered only by the main player's menu. */
     onLyricsOffset: (() -> Unit)? = null,
+    /** Edit a local file's tags (LocalTagWriter). Offered only for songs backed by a file on the device. */
+    onEditTags: (() -> Unit)? = null,
     /**
      * Opens the Automix mix popup on the next transition. Null hides the row —
      * the player passes one only while Automix is on.
@@ -507,6 +509,14 @@ fun SongActionsMenu(
             ActionRow(
                 icon = SfIcons.Sliders,
                 label = stringResource(R.string.lyrics_offset),
+                accent = palette.accent,
+                onClick = it,
+            )
+        }
+        onEditTags?.let {
+            ActionRow(
+                icon = SfIcons.Label,
+                label = stringResource(R.string.edit_tags),
                 accent = palette.accent,
                 onClick = it,
             )
