@@ -964,6 +964,14 @@ object AppSettings {
      */
     val detailSongSorts = MutableStateFlow<Map<String, SongSort>>(emptyMap())
 
+    /**
+     * App-only tag edits for local files whose bytes could not be rewritten
+     * (unsupported format, or no write access), keyed by local URI, else the
+     * song's video id. Written by LocalTagWriter, applied by
+     * LocalMediaRepository over the scanned rows.
+     */
+    val localMusicTagOverrides = MutableStateFlow<Map<String, LocalTagOverride>>(emptyMap())
+
     /** Empty means every MediaStore folder; otherwise this is a persisted SAF tree URI. */
     val localMusicFolderUri = MutableStateFlow("")
 
@@ -1586,6 +1594,7 @@ object AppSettings {
             ?.let { saved -> LibrarySort.entries.firstOrNull { it.name == saved } }
             ?: LibrarySort.DEFAULT
         detailSongSorts.value = readDetailSongSorts()
+        localMusicTagOverrides.value = readLocalMusicTagOverrides()
         localMusicFolderUri.value = prefs.getString(KEY_LOCAL_MUSIC_FOLDER_URI, "").orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
         webdavUsername.value = prefs.getString(KEY_WEBDAV_USERNAME, "").orEmpty()
@@ -3071,6 +3080,34 @@ object AppSettings {
         ).apply()
     }
 
+    fun setLocalTagOverride(key: String, value: LocalTagOverride) {
+        localMusicTagOverrides.value = localMusicTagOverrides.value + (key to value)
+        writeLocalMusicTagOverrides()
+    }
+
+    fun removeLocalTagOverrides(keys: List<String>) {
+        if (keys.isEmpty()) return
+        localMusicTagOverrides.value = localMusicTagOverrides.value - keys.toSet()
+        writeLocalMusicTagOverrides()
+    }
+
+    private fun writeLocalMusicTagOverrides() {
+        val root = org.json.JSONObject()
+        for ((key, ov) in localMusicTagOverrides.value) {
+            val item = org.json.JSONObject()
+            item.put("title", ov.title)
+            item.put("artist", ov.artist)
+            item.put("album", ov.album)
+            item.put("albumArtist", ov.albumArtist)
+            ov.trackNumber?.let { item.put("track", it) }
+            ov.discNumber?.let { item.put("disc", it) }
+            item.put("genre", ov.genre)
+            item.put("year", ov.year)
+            root.put(key, item)
+        }
+        prefs.edit().putString(KEY_LOCAL_MUSIC_TAG_OVERRIDES, root.toString()).apply()
+    }
+
     fun setLocalMusicViewType(value: LibraryViewType) {
         localMusicViewType.value = value
         prefs.edit().putString(KEY_LOCAL_MUSIC_VIEW_TYPE, value.name).apply()
@@ -3252,6 +3289,30 @@ object AppSettings {
             }
             ?.toMap()
             ?: emptyMap()
+
+    private fun readLocalMusicTagOverrides(): Map<String, LocalTagOverride> {
+        val stored = prefs.getString(KEY_LOCAL_MUSIC_TAG_OVERRIDES, null) ?: return emptyMap()
+        return runCatching {
+            val root = org.json.JSONObject(stored)
+            val out = LinkedHashMap<String, LocalTagOverride>()
+            val keys = root.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val item = root.optJSONObject(key) ?: continue
+                out[key] = LocalTagOverride(
+                    title = item.optString("title"),
+                    artist = item.optString("artist"),
+                    album = item.optString("album"),
+                    albumArtist = item.optString("albumArtist"),
+                    trackNumber = if (item.has("track")) item.optInt("track") else null,
+                    discNumber = if (item.has("disc")) item.optInt("disc") else null,
+                    genre = item.optString("genre"),
+                    year = item.optString("year"),
+                )
+            }
+            out
+        }.getOrDefault(emptyMap())
+    }
 
     private fun readPinnedPlaylists(): List<String> {
         val stored = prefs.getString(KEY_PINNED_PLAYLISTS, null) ?: return emptyList()
@@ -3543,6 +3604,7 @@ object AppSettings {
     private const val KEY_LIBRARY_SORT = "library_sort"
     private const val KEY_LIBRARY_SECTION_VIEW_TYPE = "library_section_view_type"
     private const val KEY_DETAIL_SONG_SORTS = "detail_song_sorts"
+    private const val KEY_LOCAL_MUSIC_TAG_OVERRIDES = "local_music_tag_overrides"
     private const val KEY_LOCAL_MUSIC_VIEW_TYPE = "local_music_view_type"
     private const val KEY_DOWNLOADED_MUSIC_VIEW_TYPE = "downloaded_music_view_type"
     private const val KEY_LOCAL_MUSIC_FOLDER_URI = "local_music_folder_uri"
