@@ -672,7 +672,6 @@ class MainActivity : AppCompatActivity() {
                                     appBackdrop = appBackdrop,
                                 )
                             }
-                            }
                         }
                     }
                     androidx.compose.animation.AnimatedVisibility(
