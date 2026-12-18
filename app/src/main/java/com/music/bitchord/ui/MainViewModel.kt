@@ -3079,7 +3079,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         fun stillWanted(input: String) = _query.value == input && !searchSubmitted
 
         suggestRequests
-            .debounce { if (dev.auden.offline.OfflineMode.isOffline) OFFLINE_PREVIEW_DEBOUNCE_MS else SUGGEST_DEBOUNCE_MS }
+            .debounce(SUGGEST_DEBOUNCE_MS)
             .collectLatest { input ->
                 if (!stillWanted(input)) return@collectLatest
                 val fetched = YtMusicRepository.searchSuggestions(input).getOrNull()
@@ -3099,7 +3099,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     @OptIn(FlowPreview::class)
     private fun startTypeaheadMediaPipeline() = viewModelScope.launch {
         suggestRequests
-            .debounce { if (dev.auden.offline.OfflineMode.isOffline) OFFLINE_PREVIEW_DEBOUNCE_MS else TYPEAHEAD_MEDIA_DEBOUNCE_MS }
+            .debounce(TYPEAHEAD_MEDIA_DEBOUNCE_MS)
             .collectLatest { input ->
                 if (input.isBlank()) {
                     _typeaheadResults.value = emptyList()
@@ -3320,7 +3320,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         const val TYPEAHEAD_MEDIA_DEBOUNCE_MS = 350L
 
         /** The phone answers in a few milliseconds and the network is not spent, so the offline preview follows the keys closely. */
-        const val OFFLINE_PREVIEW_DEBOUNCE_MS = 60L
 
         /**
          * Maximum number of live media results shown in the typeahead dropdown.
