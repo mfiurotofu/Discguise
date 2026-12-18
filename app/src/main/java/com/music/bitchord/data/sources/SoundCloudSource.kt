@@ -183,6 +183,30 @@ class SoundCloudSource(
             }
         }
 
+    /**
+     * SoundCloud's recommendation rail is its chart: the top tracks
+     * across all music, from the same api-v2 the search reads, with
+     * the runtime-extracted client id. A chart entry wraps its track;
+     * an entry without one is skipped.
+     */
+    override suspend fun recommendationTracks(): List<Song> =
+        withContext(Dispatchers.IO) {
+            val clientId = ClientIdProvider.current() ?: return@withContext emptyList()
+            val url = API_BASE.newBuilder()
+                .addPathSegments("charts")
+                .addQueryParameter("kind", "top")
+                .addQueryParameter("genre", "soundcloud:genres:all-music")
+                .addQueryParameter("client_id", clientId)
+                .addQueryParameter("limit", "24")
+                .build()
+            val json = fetchJson(url, clientId) ?: return@withContext emptyList()
+            val collection = json["collection"]?.jsonArray ?: return@withContext emptyList()
+            collection.mapNotNull { element ->
+                val track = element.jsonObject["track"]?.jsonObject ?: element.jsonObject
+                trackSong(track)
+            }
+        }
+
     /** One api-v2 track object as a [Song] keyed by its permalink, as in [search]. */
     private fun trackSong(track: JsonObject): Song? {
         val permalink = track["permalink_url"]?.jsonPrimitive?.contentOrNull
