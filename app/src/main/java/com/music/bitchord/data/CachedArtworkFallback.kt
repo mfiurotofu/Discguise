@@ -6,7 +6,6 @@ import coil3.request.CachePolicy
 import coil3.request.ErrorResult
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
-import dev.auden.offline.OfflineMode
 import com.music.bitchord.data.model.artworkAt
 
 /**
@@ -17,18 +16,13 @@ import com.music.bitchord.data.model.artworkAt
  * was never fetched: with no connection they come back grey, although the picture is on the phone. This tries the sizes of the
  * same cover, largest first, that the disk cache does hold, reading them from disk alone, and Coil scales it down.
  *
- * With no connection the disk is read first, without asking the network; otherwise only after the request failed. Anything that
- * is not a web address passes through untouched.
+ * The disk is read after the request failed. Anything that is not a web address passes through untouched.
  */
 class CachedArtworkFallback : Interceptor {
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
         val request = chain.request
         val url = request.data as? String
         val http = url != null && url.startsWith("http", ignoreCase = true)
-        // No connection: nothing to ask the network, and no timeout to wait out. The picture is read from disk, stale or not.
-        if (http && OfflineMode.disconnected.value) {
-            fromDisk(chain, url!!, withSelf = true)?.let { return it }
-        }
         val result = chain.proceed()
         if (result !is ErrorResult || !http) return result
         return fromDisk(chain, url!!, withSelf = true) ?: result
