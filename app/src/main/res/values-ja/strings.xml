@@ -3150,4 +3150,14 @@
     <string name="volume_boost_db">ブースト量</string>
     <string name="ab_repeat">A-Bリピート</string>
     <string name="ab_repeat_subtitle">プレイヤーにA点・B点を打ってその区間を繰り返すコントロールを表示します。既定では無効です。</string>
+    <string name="sponsorblock_settings_title">SponsorBlock</string>
+    <string name="sponsorblock_enabled_subtitle">YouTubeの曲の再生中に、選んだカテゴリの区間をスキップします。既定では無効です。</string>
+    <string name="sponsorblock_category_sponsor">スポンサー区間</string>
+    <string name="sponsorblock_category_self_promotion">自己宣伝</string>
+    <string name="sponsorblock_category_interaction">登録・高評価の呼びかけ</string>
+    <string name="sponsorblock_category_intro">イントロ</string>
+    <string name="sponsorblock_category_outro">アウトロ</string>
+    <string name="sponsorblock_category_preview">予告・振り返り</string>
+    <string name="sponsorblock_category_music_off_topic">音楽と無関係な区間</string>
+    <string name="sponsorblock_category_filler">つなぎ区間</string>
 </resources>

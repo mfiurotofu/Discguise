@@ -941,6 +941,114 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
+     * SponsorBlock, upstream's observer with two terms dropped: the
+     * manual offline mode this fork removed in the local-first pass (an
+     * offline listener simply gets no answer from the lookup, and the
+     * failure path retries quietly), and upstream's .nointernet build
+     * variant, which this fork does not ship.
+     */
+    private fun observeSponsorBlock() {
+        scope.launch {
+            combine(
+                AppSettings.sponsorBlockEnabled,
+                AppSettings.sponsorBlockCategories,
+            ) { enabled, categories -> enabled to categories }
+                .collectLatest { (enabled, categories) ->
+                SponsorBlockSegments.clear()
+                try {
+                    if (!enabled || categories.isEmpty()) return@collectLatest
+
+                    coroutineScope {
+                    var observedItemId: String? = null
+                    var lookup: kotlinx.coroutines.Deferred<List<SponsorBlockSegments.Segment>?>? = null
+                    var segments: List<SponsorBlockSegments.Segment> = emptyList()
+                    var skippedSegmentKey: String? = null
+                    var retryLookupAtMs = 0L
+                    while (isActive) {
+                        val active = player
+                        val item = active?.currentMediaItem
+                        val videoId = item?.let(SponsorBlockSegments::youtubeVideoId)
+                        val mediaId = item?.mediaId
+                        if (active == null || item == null || videoId == null || mediaId == null) {
+                            lookup?.cancel()
+                            lookup = null
+                            observedItemId = null
+                            segments = emptyList()
+                            skippedSegmentKey = null
+                            retryLookupAtMs = 0L
+                            SponsorBlockSegments.clear()
+                            delay(750L)
+                            continue
+                        }
+
+                        if (observedItemId != mediaId) {
+                            lookup?.cancel()
+                            lookup = null
+                            observedItemId = mediaId
+                            skippedSegmentKey = null
+                            segments = emptyList()
+                            retryLookupAtMs = 0L
+                            SponsorBlockSegments.clear()
+                        }
+
+                        // Start while the item buffers, and retry only failed
+                        // requests. A successful empty result means this video
+                        // has no selected segments and must not be polled again.
+                        if (lookup == null && SystemClock.elapsedRealtime() >= retryLookupAtMs) {
+                            lookup = async(Dispatchers.IO) { SponsorBlockSegments.segments(videoId, categories) }
+                        }
+                        lookup?.takeIf { it.isCompleted }?.let { completed ->
+                            val result = try {
+                                completed.await()
+                            } catch (cancelled: CancellationException) {
+                                if (!isActive) throw cancelled
+                                null
+                            } catch (failure: Exception) {
+                                android.util.Log.w("BitChord", "SponsorBlock segment lookup failed", failure)
+                                null
+                            }
+                            if (result == null) {
+                                retryLookupAtMs = SystemClock.elapsedRealtime() + 20_000L
+                            } else {
+                                segments = result
+                                SponsorBlockSegments.publish(mediaId, result)
+                                retryLookupAtMs = Long.MAX_VALUE
+                            }
+                            lookup = null
+                        }
+
+                        // The queue item's canonical YouTube ID remains valid
+                        // when its bytes are served from the disk cache, a
+                        // preferred source, or a quality-upgraded stream.
+                        if (segments.isNotEmpty() &&
+                            active.isPlaying && player === active &&
+                            active.currentMediaItem?.mediaId == mediaId
+                        ) {
+                            val positionMs = active.currentPosition.coerceAtLeast(0L)
+                            val targetSegment = segments.firstOrNull { segment ->
+                                val key = "$mediaId:${segment.startMs}"
+                                positionMs >= segment.startMs && positionMs < segment.endMs - 100L &&
+                                    key != skippedSegmentKey
+                            }
+                            if (targetSegment != null && active.currentMediaItem?.mediaId == mediaId) {
+                                skippedSegmentKey = "$mediaId:${targetSegment.startMs}"
+                                active.seekTo(active.currentMediaItemIndex, targetSegment.endMs + 80L)
+                            }
+                            if (segments.none { positionMs in it.startMs until it.endMs }) {
+                                skippedSegmentKey = null
+                            }
+                        }
+                        delay(if (active.isPlaying) 100L else 350L)
+                    }
+                }
+                } finally {
+                    SponsorBlockSegments.clear()
+                }
+            }
+        }
+    }
+
+    /**
      * The codec DSEE's kernel accepts, identified from a local item's own
      * file name, as MusicBeatSP identifies it; null for anything else, and
      * an unidentified codec leaves the stage a pass-through.
@@ -1819,6 +1927,7 @@ class PlaybackService : MediaLibraryService() {
         // here. Observe its state so either surface's icon follows the queue
         // edit once that single service-side transaction has completed.
         ABRepeatController.observe(scope) { player }
+        observeSponsorBlock()
         scope.launch {
             QueueShuffle.enabled
                 .collectLatest { enabled ->

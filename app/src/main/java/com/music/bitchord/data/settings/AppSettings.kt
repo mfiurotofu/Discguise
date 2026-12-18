@@ -691,6 +691,13 @@ object AppSettings {
 
     /** MusicBeatSP's A-B repeat: a player control to mark A, mark B and loop between them. Off by default. */
     val abRepeatEnabled = MutableStateFlow(false)
+
+    /** MusicBeatSP's SponsorBlock: skip community-marked segments on YouTube tracks. Off by default. */
+    val sponsorBlockEnabled = MutableStateFlow(false)
+
+    /** The SponsorBlock categories to skip; upstream's default is sponsor + self-promotion. */
+    val sponsorBlockCategories = MutableStateFlow(SponsorBlockCategory.defaultSelection)
+
     val replayGainPreventClipping = MutableStateFlow(true)
 
     /** User selected, app-private FIR impulse response for the optional convolution stage. */
@@ -1497,6 +1504,12 @@ object AppSettings {
         volumeBoostEnabled.value = prefs.getBoolean(KEY_VOLUME_BOOST_ENABLED, false)
         volumeBoostDb.value = prefs.getFloat(KEY_VOLUME_BOOST_DB, 6f).coerceIn(0f, 12f)
         abRepeatEnabled.value = prefs.getBoolean(KEY_AB_REPEAT_ENABLED, false)
+        sponsorBlockEnabled.value = prefs.getBoolean(KEY_SPONSOR_BLOCK_ENABLED, false)
+        sponsorBlockCategories.value = prefs.getStringSet(KEY_SPONSOR_BLOCK_CATEGORIES, null)
+            ?.filterTo(linkedSetOf()) { it in SponsorBlockCategory.apiValues }
+            ?: SponsorBlockCategory.defaultSelection.also { defaults ->
+                prefs.edit().putStringSet(KEY_SPONSOR_BLOCK_CATEGORIES, defaults.toMutableSet()).apply()
+            }
         replayGainPreventClipping.value = prefs.getBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, true)
         convolutionEqEnabled.value = prefs.getBoolean(KEY_CONVOLUTION_EQ_ENABLED, false)
         convolutionEqImpulseName.value = prefs.getString(KEY_CONVOLUTION_EQ_IMPULSE_NAME, "").orEmpty()
@@ -2395,6 +2408,17 @@ object AppSettings {
     fun setVolumeBoostEnabled(value: Boolean) {
         volumeBoostEnabled.value = value
         prefs.edit().putBoolean(KEY_VOLUME_BOOST_ENABLED, value).apply()
+    }
+
+    fun setSponsorBlockEnabled(value: Boolean) {
+        sponsorBlockEnabled.value = value
+        prefs.edit().putBoolean(KEY_SPONSOR_BLOCK_ENABLED, value).apply()
+    }
+
+    fun setSponsorBlockCategories(value: Set<String>) {
+        val normalized = value.filterTo(linkedSetOf()) { it in SponsorBlockCategory.apiValues }
+        sponsorBlockCategories.value = normalized
+        prefs.edit().putStringSet(KEY_SPONSOR_BLOCK_CATEGORIES, normalized.toMutableSet()).apply()
     }
 
     fun setAbRepeatEnabled(value: Boolean) {
@@ -3620,6 +3644,8 @@ object AppSettings {
     private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
     private const val KEY_VOLUME_BOOST_DB = "volume_boost_db"
     private const val KEY_AB_REPEAT_ENABLED = "ab_repeat_enabled"
+    private const val KEY_SPONSOR_BLOCK_ENABLED = "sponsor_block_enabled"
+    private const val KEY_SPONSOR_BLOCK_CATEGORIES = "sponsor_block_categories"
     private const val KEY_REPLAYGAIN_ALBUM_MODE = "replaygain_album_mode"
     private const val KEY_REPLAYGAIN_LEVELING_MODE = "replaygain_leveling_mode"
     private const val KEY_REPLAYGAIN_PREAMP_DB = "replaygain_preamp_db"
