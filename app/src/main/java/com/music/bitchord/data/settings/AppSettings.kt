@@ -696,6 +696,10 @@ object AppSettings {
     /** The SponsorBlock categories to skip; upstream's default is sponsor + self-promotion. */
     val sponsorBlockCategories = MutableStateFlow(SponsorBlockCategory.defaultSelection)
 
+    /** MusicBeatSP's 360 surround and panorama modes. Both off by default, as upstream. */
+    val surround360Enabled = MutableStateFlow(false)
+    val panorama360Enabled = MutableStateFlow(false)
+
     /** Show a local file's embedded comment tag in its track details. Upstream's default is on. */
     val showEmbeddedComment = MutableStateFlow(true)
 
@@ -1514,6 +1518,8 @@ object AppSettings {
         abRepeatEnabled.value = prefs.getBoolean(KEY_AB_REPEAT_ENABLED, false)
         sponsorBlockEnabled.value = prefs.getBoolean(KEY_SPONSOR_BLOCK_ENABLED, false)
         showEmbeddedComment.value = prefs.getBoolean(KEY_SHOW_EMBEDDED_COMMENT, true)
+        surround360Enabled.value = prefs.getBoolean(KEY_SURROUND_360, false)
+        panorama360Enabled.value = prefs.getBoolean(KEY_PANORAMA_360, false)
         homeAnalysisEnabled.value = prefs.getBoolean(KEY_HOME_ANALYSIS_ENABLED, true)
         sponsorBlockCategories.value = prefs.getStringSet(KEY_SPONSOR_BLOCK_CATEGORIES, null)
             ?.filterTo(linkedSetOf()) { it in SponsorBlockCategory.apiValues }
@@ -2418,6 +2424,16 @@ object AppSettings {
     fun setVolumeBoostEnabled(value: Boolean) {
         volumeBoostEnabled.value = value
         prefs.edit().putBoolean(KEY_VOLUME_BOOST_ENABLED, value).apply()
+    }
+
+    fun setSurround360Enabled(value: Boolean) {
+        surround360Enabled.value = value
+        prefs.edit().putBoolean(KEY_SURROUND_360, value).apply()
+    }
+
+    fun setPanorama360Enabled(value: Boolean) {
+        panorama360Enabled.value = value
+        prefs.edit().putBoolean(KEY_PANORAMA_360, value).apply()
     }
 
     fun setHomeAnalysisEnabled(value: Boolean) {
@@ -3668,6 +3684,8 @@ object AppSettings {
     private const val KEY_SPONSOR_BLOCK_CATEGORIES = "sponsor_block_categories"
     private const val KEY_SHOW_EMBEDDED_COMMENT = "show_embedded_comment"
     private const val KEY_HOME_ANALYSIS_ENABLED = "home_analysis_enabled"
+    private const val KEY_SURROUND_360 = "surround_360_enabled"
+    private const val KEY_PANORAMA_360 = "panorama_360_enabled"
     private const val KEY_REPLAYGAIN_ALBUM_MODE = "replaygain_album_mode"
     private const val KEY_REPLAYGAIN_LEVELING_MODE = "replaygain_leveling_mode"
     private const val KEY_REPLAYGAIN_PREAMP_DB = "replaygain_preamp_db"

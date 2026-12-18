@@ -881,6 +881,18 @@ class PlaybackService : MediaLibraryService() {
     private val stereoWidthProcessors =
         java.util.Collections.synchronizedList(mutableListOf<StereoWidthAudioProcessor>())
 
+    private val surroundProcessors =
+        java.util.Collections.synchronizedList(mutableListOf<Surround360AudioProcessor>())
+
+    private fun armSurroundProcessors() {
+        synchronized(surroundProcessors) {
+            surroundProcessors.forEach { processor ->
+                processor.surroundEnabled = AppSettings.surround360Enabled.value
+                processor.panoramaEnabled = AppSettings.panorama360Enabled.value
+            }
+        }
+    }
+
     private fun armStereoWidthProcessors() {
         synchronized(stereoWidthProcessors) {
             stereoWidthProcessors.forEach { processor ->
@@ -8223,6 +8235,16 @@ class PlaybackService : MediaLibraryService() {
                                 darProcessors.add(processor)
                                 armDarProcessors()
                             },
+                            // Last of the shapers, where upstream puts it
+                            // (after its whole chain): the surround stage
+                            // renders the finished stereo image into a
+                            // multichannel one for the platform
+                            // spatializer, so everything else must
+                            // already have had its say.
+                            Surround360AudioProcessor().also { processor ->
+                                surroundProcessors.add(processor)
+                                armSurroundProcessors()
+                            },
                         ),
                         SilenceSkippingAudioProcessor(
                             MIN_SILENCE_US,
@@ -8613,6 +8635,8 @@ class PlaybackService : MediaLibraryService() {
             AppSettings.convolutionEqEnabled.collect { armConvolutionProcessors() }
             AppSettings.convolutionEqImpulseName.collect { armConvolutionProcessors() }
             AppSettings.parametricEqConfig.collect { armParametricEqProcessors() }
+            AppSettings.surround360Enabled.collect { armSurroundProcessors() }
+            AppSettings.panorama360Enabled.collect { armSurroundProcessors() }
             AppSettings.stereoWidthEnabled.collect { armStereoWidthProcessors() }
             AppSettings.stereoWidthPercent.collect { armStereoWidthProcessors() }
             AppSettings.darPcmUpsamplingEnabled.collect { armDarProcessors(); armDseeProcessors() }
