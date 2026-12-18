@@ -265,7 +265,6 @@ fun EqualizerScreen(
 
         StereoWidthSection()
 
-        UpsamplingSection()
         SurroundSection()
 
         SettingsGroup(footer = stringResource(R.string.system_equalizer_footer)) {
@@ -972,33 +971,3 @@ private fun SurroundSection() {
     }
 }
 
-@Composable
-private fun UpsamplingSection() {
-    val darEnabled by AppSettings.darPcmUpsamplingEnabled.collectAsStateWithLifecycle()
-    val dseeEnabled by AppSettings.dseeHxEnabled.collectAsStateWithLifecycle()
-    SettingsGroup(header = stringResource(R.string.upsampling_section)) {
-        SettingsRow(
-            title = stringResource(R.string.dar_pcm_upsampling),
-            subtitle = stringResource(R.string.dar_pcm_upsampling_subtitle),
-            trailing = {
-                IosSwitch(
-                    checked = darEnabled,
-                    onCheckedChange = { AppSettings.setDarPcmUpsamplingEnabled(it) },
-                )
-            },
-            onClick = { AppSettings.setDarPcmUpsamplingEnabled(!darEnabled) },
-        )
-        RowDivider()
-        SettingsRow(
-            title = stringResource(R.string.sony_dsee_hx),
-            subtitle = stringResource(R.string.sony_dsee_hx_subtitle),
-            trailing = {
-                IosSwitch(
-                    checked = dseeEnabled,
-                    onCheckedChange = { AppSettings.setDseeHxEnabled(it) },
-                )
-            },
-            onClick = { AppSettings.setDseeHxEnabled(!dseeEnabled) },
-        )
-    }
-}
