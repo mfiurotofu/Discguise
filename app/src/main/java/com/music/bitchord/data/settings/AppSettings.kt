@@ -835,8 +835,8 @@ object AppSettings {
     val fullBleedDetailArtwork = MutableStateFlow(false)
 
     /**
-     * How far the full-screen artwork is zoomed in: 1 shows the artwork as
-     * framed, up to 1.5. One number for the detail page's full-bleed sleeve
+     * How far the full-screen artwork is zoomed: 1 shows the artwork as
+     * framed, from 0.5 (shrunk back into its ground) up to 1.5. One number for the detail page's full-bleed sleeve
      * and the player's full-screen cover; on the player it multiplies the
      * cover's own play/pause zoom rather than replacing it. The framed
      * sleeve is not full-screen and does not answer to this.
@@ -1517,7 +1517,7 @@ object AppSettings {
         djBlockSize.value = prefs.getInt(KEY_DJ_BLOCK_SIZE, 8).coerceIn(5, 12)
         homeLocalWeight.value = prefs.getInt(KEY_HOME_LOCAL_WEIGHT, dev.auden.home.HomeSettings.DEFAULT_WEIGHT).coerceIn(0, 100)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
-        artworkZoomScale.value = prefs.getFloat(KEY_ARTWORK_ZOOM_SCALE, 1f).coerceIn(1f, 1.5f)
+        artworkZoomScale.value = prefs.getFloat(KEY_ARTWORK_ZOOM_SCALE, 1f).coerceIn(0.5f, 1.5f)
         // The old legacy mesh switch answers until a theme has been picked.
         playerTheme.value = runCatching {
             PlayerTheme.valueOf(prefs.getString(KEY_PLAYER_THEME, null).orEmpty())
@@ -2211,7 +2211,7 @@ object AppSettings {
     }
 
     fun setArtworkZoomScale(value: Float) {
-        val clamped = value.coerceIn(1f, 1.5f)
+        val clamped = value.coerceIn(0.5f, 1.5f)
         artworkZoomScale.value = clamped
         prefs.edit().putFloat(KEY_ARTWORK_ZOOM_SCALE, clamped).apply()
     }

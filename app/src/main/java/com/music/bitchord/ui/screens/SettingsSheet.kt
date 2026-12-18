@@ -2203,8 +2203,8 @@ fun SettingsScreen(
                     value = "${(artworkZoomScale * 100).roundToInt()}%",
                     sliderValue = artworkZoomScale,
                     onSliderValue = AppSettings::setArtworkZoomScale,
-                    valueRange = 1f..1.5f,
-                    steps = 49,
+                    valueRange = 0.5f..1.5f,
+                    steps = 99,
                 )
             }
             val artistSignaturesTitle = stringResource(R.string.artist_signatures)
