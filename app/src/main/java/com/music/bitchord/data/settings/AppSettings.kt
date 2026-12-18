@@ -635,6 +635,17 @@ object AppSettings {
     val djEnabled = MutableStateFlow(true)
 
     /**
+     * The Flow feature as a whole, apart from [showFlowCard] (which only
+     * ever hides its card): off, no mix is generated, no entry is drawn
+     * and the Flow page is folded away — the DJ feature switch's shape,
+     * which this mirrors on purpose.
+     */
+    val flowEnabled = MutableStateFlow(true)
+
+    /** Flow's card on Home. Hiding it leaves the feature itself running. */
+    val showFlowCard = MutableStateFlow(true)
+
+    /**
      * The player's seek bar drawn as the playing track's waveform,
      * measured in the background and cached (see WaveformExtractor).
      * Off, the plain bar is drawn and no measuring happens.
@@ -1440,6 +1451,8 @@ object AppSettings {
         showDjTab.value = prefs.getBoolean(KEY_SHOW_DJ_TAB, true)
         addonsEnabled.value = prefs.getBoolean(KEY_ADDONS_ENABLED, true)
         djEnabled.value = prefs.getBoolean(KEY_DJ_ENABLED, true)
+        flowEnabled.value = prefs.getBoolean(KEY_FLOW_ENABLED, true)
+        showFlowCard.value = prefs.getBoolean(KEY_SHOW_FLOW_CARD, true)
         waveformSeekBar.value = prefs.getBoolean(KEY_WAVEFORM_SEEK_BAR, true)
         playAlongNeuralModelEnabled.value = prefs.getBoolean(KEY_PLAY_ALONG_NEURAL_MODEL, false)
         queueTidyAuto.value = prefs.getBoolean(KEY_QUEUE_TIDY_AUTO, false)
@@ -2297,6 +2310,16 @@ object AppSettings {
     fun setDjEnabled(value: Boolean) {
         djEnabled.value = value
         prefs.edit().putBoolean(KEY_DJ_ENABLED, value).apply()
+    }
+
+    fun setFlowEnabled(value: Boolean) {
+        flowEnabled.value = value
+        prefs.edit().putBoolean(KEY_FLOW_ENABLED, value).apply()
+    }
+
+    fun setShowFlowCard(value: Boolean) {
+        showFlowCard.value = value
+        prefs.edit().putBoolean(KEY_SHOW_FLOW_CARD, value).apply()
     }
 
     fun setWaveformSeekBar(value: Boolean) {
@@ -3514,6 +3537,8 @@ object AppSettings {
     private const val KEY_SHOW_DJ_TAB = "show_dj_tab"
     private const val KEY_ADDONS_ENABLED = "addons_enabled"
     private const val KEY_DJ_ENABLED = "dj_enabled"
+    private const val KEY_FLOW_ENABLED = "flow_enabled"
+    private const val KEY_SHOW_FLOW_CARD = "show_flow_card"
     private const val KEY_WAVEFORM_SEEK_BAR = "waveform_seek_bar"
     private const val KEY_PLAY_ALONG_NEURAL_MODEL = "play_along_neural_model"
     private const val KEY_QUEUE_TIDY_AUTO = "queue_tidy_auto"

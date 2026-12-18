@@ -3133,4 +3133,8 @@
     <string name="stereo_width">ステレオ幅</string>
     <string name="stereo_width_subtitle">ステレオPCMのミッド/サイドの広がりを調整します。既定では無効です。ビットパーフェクト再生ではこの処理を通りません。</string>
     <string name="artwork_zoom_editor_subtitle">全画面アートワークの拡大率です。プレイヤーと詳細ページに効きます</string>
+    <string name="flow_feature">Flow機能</string>
+    <string name="flow_feature_on">Flowカード・ページ・ミックスが使えます</string>
+    <string name="flow_feature_off">オフの間、Flowカード・ページ・新しいミックスは一切出ません</string>
+    <string name="flow_card_setting">ホームにFlowカードを表示</string>
 </resources>
