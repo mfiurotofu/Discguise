@@ -107,6 +107,9 @@ object MetadataEnricher {
     private const val LIGHT_MIN_INTERVAL_MS = 300L
     private const val CACHE_FILE = "metadata_enrichment_cache.json"
 
+    /** The cache format whose song facts were gathered under the current matching rules. */
+    private const val CACHE_VERSION = 2
+
     private val json = Json { ignoreUnknownKeys = true }
 
     // ── Configuration ────────────────────────────────────────────────
@@ -752,7 +755,14 @@ object MetadataEnricher {
                 val text = file.openRead().use { it.readBytes().toString(Charsets.UTF_8) }
                 json.decodeFromString(CacheFile.serializer(), text)
             }.getOrNull() ?: return
-            songCache = loaded.songs.toMutableMap()
+            // Song facts gathered before the matching rules were
+            // tightened (cache version 1) are not re-trusted: a fact
+            // absorbed from a wrong match would otherwise be served
+            // forever under the new rules. They are dropped here and
+            // gathered again on demand. Artist entries stand - the
+            // artist stages accept on an exact name match only, which
+            // the tightening did not change.
+            songCache = if (loaded.version >= CACHE_VERSION) loaded.songs.toMutableMap() else mutableMapOf()
             artistCache = loaded.artists.toMutableMap()
         }
     }
@@ -815,7 +825,7 @@ object MetadataEnricher {
                             else -> 0L
                         }
                     } }.takeLast(MAX_CACHE_ENTRIES).associate { it.key to it.value }
-                CacheFile(songs = songCache.trimmed(), artists = artistCache.trimmed())
+                CacheFile(version = CACHE_VERSION, songs = songCache.trimmed(), artists = artistCache.trimmed())
             }
             val text = json.encodeToString(CacheFile.serializer(), snapshot)
             val stream = file.startWrite()

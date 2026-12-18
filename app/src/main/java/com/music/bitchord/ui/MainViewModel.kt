@@ -2896,11 +2896,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching { LocalMediaRepository.getLocalMusic(context) }.fold(
                     onSuccess = { songs ->
                         if (songs.isEmpty()) UiState.Error(text(R.string.no_local_audio_found))
-                        else UiState.Success(songs)
+                        else {
+                            enrichLocalSongs(songs)
+                            UiState.Success(songs)
+                        }
                     },
                     onFailure = { UiState.Error(text(R.string.no_local_audio_found)) },
                 )
             }
+        }
+    }
+
+    /**
+     * Completes the local library's blank fields from the metadata
+     * layer (MusicBrainz / Discogs / TheAudioDB / Last.fm / Deezer,
+     * through [MetadataEnricher]) rather than from YouTube alone: the
+     * layer only ever fills blanks, accepts its stages' answers on
+     * exact title-and-artist matches, and does nothing at all while
+     * its source is not enabled. Bounded by the layer's own list-pass
+     * budget; the completed rows swap in only if the library on
+     * screen is still the list this pass started from.
+     */
+    private fun enrichLocalSongs(songs: List<Song>) {
+        viewModelScope.launch {
+            val enriched = runCatching { MetadataEnricher.enrichAll(songs) }.getOrNull() ?: return@launch
+            if (enriched == songs) return@launch
+            val current = _librarySongs.value as? UiState.Success ?: return@launch
+            if (current.data !== songs) return@launch
+            _librarySongs.value = UiState.Success(enriched)
         }
     }
 
