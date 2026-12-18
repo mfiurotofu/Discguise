@@ -477,6 +477,7 @@ fun SettingsScreen(
     // result reports itself under the word "Export".
     var exportStatus by remember { mutableStateOf<String?>(null) }
     var m3uExportStatus by remember { mutableStateOf<String?>(null) }
+    var playlistImportStatus by remember { mutableStateOf<String?>(null) }
     var importStatus by remember { mutableStateOf<String?>(null) }
     var confirmImport by remember { mutableStateOf(false) }
     var confirmClearSongCache by remember { mutableStateOf(false) }
@@ -545,6 +546,21 @@ fun SettingsScreen(
                     context.getString(R.string.export_failed, it.message ?: context.getString(R.string.unknown_error))
                 },
             )
+        }
+    }
+    val playlistImportPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { target ->
+        if (target == null) return@rememberLauncherForActivityResult
+        backupScope.launch {
+            playlistImportStatus = when (val outcome = com.music.bitchord.data.PlaylistFileParser.importFromUri(context, target)) {
+                is com.music.bitchord.data.PlaylistFileParser.ImportOutcome.Success ->
+                    context.getString(R.string.import_playlist_success, outcome.imported, outcome.total, outcome.title)
+                is com.music.bitchord.data.PlaylistFileParser.ImportOutcome.Empty ->
+                    context.getString(R.string.import_playlist_empty)
+                com.music.bitchord.data.PlaylistFileParser.ImportOutcome.Failed ->
+                    context.getString(R.string.import_playlist_failed)
+            }
         }
     }
     val m3uExportPicker = rememberLauncherForActivityResult(
@@ -2506,6 +2522,14 @@ fun SettingsScreen(
                     title = m3uExportTitle,
                     subtitle = m3uExportStatus ?: stringResource(R.string.m3u_archive_export_subtitle),
                     onClick = { m3uExportPicker.launch("Discguise_Playlists.zip") },
+                )
+            }
+            val playlistImportTitle = stringResource(R.string.import_playlist_file)
+            row(playlistImportTitle, "backup", "m3u", "playlist", "import", divided = false) {
+                SettingsRow(
+                    title = playlistImportTitle,
+                    subtitle = playlistImportStatus ?: stringResource(R.string.import_playlist_file_subtitle),
+                    onClick = { playlistImportPicker.launch(arrayOf("*/*")) },
                 )
             }
         }
