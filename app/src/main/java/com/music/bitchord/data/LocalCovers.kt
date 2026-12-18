@@ -7,7 +7,6 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.download.MetadataRepair
 import com.music.bitchord.playback.AudioCache
-import dev.auden.offline.OfflineMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -66,11 +65,7 @@ object LocalCovers {
         app = context.applicationContext
         dir = File(app.filesDir, "local_covers").also { it.mkdirs() }
         load()
-        // On the first pass after launch and every time the connection comes back: what was waiting for one is looked for.
-        scope.launch {
-            delay(8_000)
-            runCatching { OfflineMode.disconnected.collect { gone -> if (!gone) backfill() } }
-        }
+        // A pass shortly after launch: what was waiting for a cover is looked for.
         scope.launch {
             delay(12_000)
             backfill()
@@ -104,7 +99,6 @@ object LocalCovers {
     /** Looks for the cover of every song that is ready for no connection and has none registered yet. */
     private suspend fun backfill() = work.withLock {
         if (!::dir.isInitialized) return@withLock
-        val online = !OfflineMode.disconnected.value
         val ready = HashSet<String>()
 
         // Downloaded by the app: the cover is in the file.
@@ -112,9 +106,9 @@ object LocalCovers {
         for ((id, meta) in saved) {
             ready += id
             if (byId[id]?.takeIf { exists(it.file) } != null) continue
-            if (!online && noCover[id] == true) continue
+            if (noCover[id] == true) continue
             val song = Song(videoId = id, title = meta.title, artist = meta.artist, thumbnailUrl = meta.thumbnailUrl, albumName = meta.albumName)
-            val bytes = runCatching { MetadataRepair.coverOf(app, song, allowWeb = online) }.getOrNull()
+            val bytes = runCatching { MetadataRepair.coverOf(app, song, allowWeb = true) }.getOrNull()
             if (bytes != null) {
                 keep(song, bytes, Kind.DOWNLOADED, extraUrls = listOfNotNull(meta.thumbnailUrl))
                 noCover.remove(id)
@@ -125,23 +119,21 @@ object LocalCovers {
         }
 
         // Kept whole in the cache: no file to read it from, so it is fetched once and kept.
-        if (online) {
-            val cached = runCatching { AudioCache.cachedSongs() }.getOrDefault(emptyList()).filter { it.complete }
-            for (c in cached) {
-                val song = c.song
-                ready += song.videoId
-                if (byId[song.videoId]?.takeIf { exists(it.file) } != null) continue
-                val url = song.thumbnailUrl?.takeIf { it.startsWith("http") } ?: continue
-                val bytes = runCatching { com.music.bitchord.download.MediaTagger.coverFromUrl(url, song.videoId)?.bytes }.getOrNull()
-                if (bytes != null) keep(song, bytes, Kind.CACHED, extraUrls = listOf(url))
-                delay(40)
-            }
+        val cached = runCatching { AudioCache.cachedSongs() }.getOrDefault(emptyList()).filter { it.complete }
+        for (c in cached) {
+            val song = c.song
+            ready += song.videoId
+            if (byId[song.videoId]?.takeIf { exists(it.file) } != null) continue
+            val url = song.thumbnailUrl?.takeIf { it.startsWith("http") } ?: continue
+            val bytes = runCatching { com.music.bitchord.download.MediaTagger.coverFromUrl(url, song.videoId)?.bytes }.getOrNull()
+            if (bytes != null) keep(song, bytes, Kind.CACHED, extraUrls = listOf(url))
+            delay(40)
         }
 
         // What is no longer on the phone is no longer music that plays without a connection.
         var changed = false
         for ((id, entry) in byId) {
-            val stillThere = id in ready || (entry.kind == Kind.CACHED && !online)
+            val stillThere = id in ready
             if (!stillThere) {
                 byId.remove(id)
                 byKey.values.removeAll { it == entry.file }
