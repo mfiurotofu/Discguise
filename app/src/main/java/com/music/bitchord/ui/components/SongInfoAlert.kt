@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -128,6 +129,38 @@ fun SongInfoAlert(hazeState: HazeState) {
                     label = stringResource(label),
                     value = value ?: unavailable.takeIf { info != null },
                 )
+            }
+            // A local file's own comment tag, under the catalogue rows:
+            // MusicBeatSP shows it in its local song details; here the
+            // song-information alert is the details surface every track
+            // shares. Only for a track with a file, and only when the
+            // setting allows it.
+            val showComment by com.music.bitchord.data.settings.AppSettings.showEmbeddedComment
+                .collectAsStateWithLifecycle()
+            val isLocal = song.localUri != null || song.localPath != null
+            val commentContext = androidx.compose.ui.platform.LocalContext.current
+            val comment by produceState<String?>(null, song, showComment) {
+                value = if (showComment && isLocal) {
+                    com.music.bitchord.data.EmbeddedComment.read(commentContext, song)
+                } else {
+                    null
+                }
+            }
+            comment?.let { text ->
+                AlertRule()
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp)) {
+                    Text(
+                        text = stringResource(R.string.embedded_comment),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontWeight = FontWeight.W600),
+                        color = onSurface.copy(alpha = 0.6f),
+                    )
+                    Text(
+                        text = text,
+                        modifier = Modifier.padding(top = 3.dp),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                        color = onSurface,
+                    )
+                }
             }
             if (info?.failed == true) {
                 Text(

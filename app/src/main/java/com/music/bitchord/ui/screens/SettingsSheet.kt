@@ -336,6 +336,7 @@ fun SettingsScreen(
     val abRepeatEnabled by AppSettings.abRepeatEnabled.collectAsStateWithLifecycle()
     val sponsorBlockEnabled by AppSettings.sponsorBlockEnabled.collectAsStateWithLifecycle()
     val sponsorBlockCategories by AppSettings.sponsorBlockCategories.collectAsStateWithLifecycle()
+    val showEmbeddedComment by AppSettings.showEmbeddedComment.collectAsStateWithLifecycle()
     val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
     val replayGainLevelingMode by AppSettings.replayGainLevelingMode.collectAsStateWithLifecycle()
     val replayGainPreampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
@@ -2411,6 +2412,20 @@ fun SettingsScreen(
                 )
             }
             val filterLocal by AppSettings.filterLocalMusic.collectAsStateWithLifecycle()
+            val showCommentTitle = stringResource(R.string.show_embedded_comment)
+            row(showCommentTitle, "comment", "embedded", "tag", "local") {
+                SettingsRow(
+                    title = showCommentTitle,
+                    subtitle = stringResource(R.string.show_embedded_comment_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = showEmbeddedComment,
+                            onCheckedChange = AppSettings::setShowEmbeddedComment,
+                        )
+                    },
+                    onClick = { AppSettings.setShowEmbeddedComment(!showEmbeddedComment) },
+                )
+            }
             val filterLocalTitle = stringResource(R.string.filter_local_music)
             row(filterLocalTitle, "library", "songs", "artists", "albums", "tabs", "grid") {
                 SettingsRow(

@@ -2935,4 +2935,7 @@
     <string name="sponsorblock_category_preview">Preview</string>
     <string name="sponsorblock_category_music_off_topic">Non-music sections</string>
     <string name="sponsorblock_category_filler">Filler</string>
+    <string name="show_embedded_comment">Show embedded comment</string>
+    <string name="show_embedded_comment_subtitle">Show a file\u2019s comment tag in track details when one is present.</string>
+    <string name="embedded_comment">Comment</string>
 </resources>
