@@ -206,14 +206,46 @@ object LyricsRepository {
         try {
             val ranked = racing.map { (source, job) -> source to suspend { job.await() } }
             val search = suspend { pick(ranked, prioritizeSyllableSync) }
-            if (settleAfterMs == null) return@coroutineScope search()
-            withTimeoutOrNull(settleAfterMs) { search() } ?: settled(racing)
+            val chosen = if (settleAfterMs == null) search()
+                else withTimeoutOrNull(settleAfterMs) { search() } ?: settled(racing)
+            return@coroutineScope estimated(chosen, durationMs, sequence)
         } finally {
             // Whoever lost the race is no longer worth waiting on, and
             // coroutineScope will not return while they are still running.
             racing.forEach { it.second.cancel() }
             documents.cancel()
         }
+    }
+
+    /**
+     * MusicBeatSP's heuristic sync, applied where upstream applies
+     * it: when the race produced only plain lyrics and the listener
+     * keeps the estimator among their sources, the plain lines are
+     * given estimated timings on the device - per character when the
+     * character variant is the one kept - and the result is
+     * re-labelled with the estimator as its source, so an estimate
+     * never wears a database's name. A timed result, and a plain one
+     * with no duration to spread over, pass through untouched.
+     */
+    private fun estimated(result: Result?, durationMs: Long, sequence: List<LyricsSource>): Result? {
+        result ?: return null
+        if (durationMs <= 0L) return result
+        if (result.lines.any { it.timeMs > 0L }) return result
+        val character = LyricsSource.HEURISTIC_SYNC_CHARACTER in sequence
+        val line = LyricsSource.HEURISTIC_SYNC in sequence
+        if (!character && !line) return result
+        val aligned = if (character) {
+            val plain = result.lines.joinToString("\n") { it.text }
+            if (plain.isBlank()) return result
+            LrcLib.parseLrc(
+                CtcLrcGenerator.generateCharacterSyncedLrc(plain, (durationMs / 1000L).toInt()),
+            )
+        } else {
+            CtcLrcGenerator.alignLines(result.lines, durationMs)
+        }
+        if (aligned.none { it.timeMs > 0L }) return result
+        val source = if (character) LyricsSource.HEURISTIC_SYNC_CHARACTER else LyricsSource.HEURISTIC_SYNC
+        return result(source, aligned)
     }
 
     /** The best answer among the sources that have already finished, in priority order. */
@@ -274,6 +306,10 @@ object LyricsRepository {
         fun List<LyricLine>?.art() = this?.let { LyricsSerializer.fromLines(source, it) }
         val found = when (source) {
             LyricsSource.LRC_RED -> LrcRed.lyrics(title, artist, durationMs, isrc, get).art()
+            LyricsSource.PETIT_LYRICS -> PetitLyrics.lyrics(title, artist, durationMs, album).art()
+            // The estimator is applied to a plain result after the
+            // race, never fetched: there is nothing to ask it for.
+            LyricsSource.HEURISTIC_SYNC, LyricsSource.HEURISTIC_SYNC_CHARACTER -> null
             LyricsSource.BETTER_LYRICS -> BetterLyrics.artifact(title, artist, durationMs, album)
             LyricsSource.BETTER_LYRICS_PORTATO -> BetterLyrics.portato(title, artist, durationMs, album).art()
             LyricsSource.LYRICS_PLUS -> LyricsPlus.artifact(title, artist, durationMs, album, isrc)
