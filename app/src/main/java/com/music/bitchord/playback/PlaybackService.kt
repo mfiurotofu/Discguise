@@ -888,6 +888,107 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /**
+     * Every DAR upsampling stage built into a sink, armed like the stages
+     * above. DAR sits last in the chain, as in MusicBeatSP: everything
+     * else has had its say before the rate goes up.
+     */
+    private val darProcessors =
+        java.util.Collections.synchronizedList(mutableListOf<DarPcmUpsamplingAudioProcessor>())
+
+    private fun armDarProcessors() {
+        synchronized(darProcessors) {
+            darProcessors.forEach { processor ->
+                processor.enabled = AppSettings.darPcmUpsamplingEnabled.value
+                val rates = outputPcmSampleRates()
+                processor.supportedOutputSampleRates = rates
+                processor.maxOutputSampleRateHz = rates.maxOrNull() ?: 192_000
+            }
+        }
+    }
+
+    /**
+     * Every DSEE HX stage built into a sink. DSEE sits ahead of the
+     * equalisers, as in MusicBeatSP; its codec feed follows the playing
+     * item (see [feedDseeCodec]).
+     */
+    private val dseeProcessors =
+        java.util.Collections.synchronizedList(mutableListOf<DseeHxAudioProcessor>())
+
+    private fun armDseeProcessors() {
+        synchronized(dseeProcessors) {
+            dseeProcessors.forEach { processor ->
+                processor.enabled = AppSettings.dseeHxEnabled.value
+                val rates = outputPcmSampleRates()
+                processor.supportedOutputSampleRates = rates
+                processor.maxOutputSampleRateHz = rates.maxOrNull()
+                    ?: android.media.AudioTrack.getNativeOutputSampleRate(android.media.AudioManager.STREAM_MUSIC)
+                        .takeIf { it > 0 }
+                    ?: 48_000
+            }
+        }
+        feedDseeCodec(player?.currentMediaItem)
+    }
+
+    /** Point every DSEE stage at the item now playing: its media id and identified codec. */
+    private fun feedDseeCodec(item: MediaItem?) {
+        synchronized(dseeProcessors) {
+            dseeProcessors.forEach { processor ->
+                processor.sourceMediaId = item?.mediaId
+                processor.sourceCodec = dseeHxCodecFor(item)
+            }
+        }
+    }
+
+    /**
+     * The codec DSEE's kernel accepts, identified from a local item's own
+     * file name, as MusicBeatSP identifies it; null for anything else, and
+     * an unidentified codec leaves the stage a pass-through.
+     */
+    private fun dseeHxCodecFor(item: MediaItem?): String? {
+        item ?: return null
+        val song = runCatching { item.toSong() }.getOrNull() ?: return null
+        if (song.localUri == null && song.localPath == null) return null
+        val paths = listOfNotNull(
+            song.localPath,
+            song.localUri,
+            item.localConfiguration?.uri?.lastPathSegment,
+        )
+        val extension = paths.asSequence()
+            .map { it.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").lowercase() }
+            .firstOrNull(String::isNotBlank)
+            ?: return null
+        return when (extension) {
+            "flac" -> "flac"
+            "mp3" -> "mp3"
+            "aac" -> "aac"
+            "wav" -> "pcm_s16le"
+            else -> null
+        }
+    }
+
+    /** PCM sample rates the output devices advertise, read off their audio profiles. */
+    private fun outputPcmSampleRates(): Set<Int> {
+        val manager = audioManager ?: return emptySet()
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return emptySet()
+        val devices = runCatching { manager.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS) }
+            .getOrDefault(emptyArray())
+        return runCatching {
+            devices.flatMap { device ->
+                device.audioProfiles
+                    .filter {
+                        it.format in setOf(
+                            android.media.AudioFormat.ENCODING_PCM_16BIT,
+                            android.media.AudioFormat.ENCODING_PCM_24BIT_PACKED,
+                            android.media.AudioFormat.ENCODING_PCM_32BIT,
+                            android.media.AudioFormat.ENCODING_PCM_FLOAT,
+                        )
+                    }
+                    .flatMap { it.sampleRates.asIterable() }
+            }.toSet()
+        }.getOrDefault(emptySet())
+    }
+
     private val loudnessA = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private val loudnessB = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private var loudnessRetryJob: Job? = null
@@ -1353,6 +1454,9 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // DSEE's codec feed follows the item, quality swaps included:
+            // it runs before the swap bookkeeping below decides anything.
+            feedDseeCodec(mediaItem)
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -7950,6 +8054,10 @@ class PlaybackService : MediaLibraryService() {
                 .setAudioProcessorChain(
                     DefaultAudioSink.DefaultAudioProcessorChain(
                         arrayOf<AudioProcessor>(
+                            DseeHxAudioProcessor().also { processor ->
+                                dseeProcessors.add(processor)
+                                armDseeProcessors()
+                            },
                             ConvolutionEqAudioProcessor().also { processor ->
                                 convolutionProcessors.add(processor)
                                 armConvolutionProcessors()
@@ -7961,6 +8069,10 @@ class PlaybackService : MediaLibraryService() {
                             StereoWidthAudioProcessor().also { processor ->
                                 stereoWidthProcessors.add(processor)
                                 armStereoWidthProcessors()
+                            },
+                            DarPcmUpsamplingAudioProcessor().also { processor ->
+                                darProcessors.add(processor)
+                                armDarProcessors()
                             },
                         ),
                         SilenceSkippingAudioProcessor(
@@ -8354,6 +8466,8 @@ class PlaybackService : MediaLibraryService() {
             AppSettings.parametricEqConfig.collect { armParametricEqProcessors() }
             AppSettings.stereoWidthEnabled.collect { armStereoWidthProcessors() }
             AppSettings.stereoWidthPercent.collect { armStereoWidthProcessors() }
+            AppSettings.darPcmUpsamplingEnabled.collect { armDarProcessors(); armDseeProcessors() }
+            AppSettings.dseeHxEnabled.collect { armDseeProcessors(); armDarProcessors() }
         }
         scope.launch {
             // The queue as it stands is re-judged at once, rather than at the

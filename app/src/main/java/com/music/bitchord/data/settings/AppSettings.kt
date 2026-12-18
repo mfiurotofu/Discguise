@@ -688,6 +688,12 @@ object AppSettings {
 
     /** MusicBeatSP's mid/side stereo width stage in the sink chain: its switch and width (100 = as framed). */
     val stereoWidthEnabled = MutableStateFlow(false)
+
+    /** MusicBeatSP's DAR PCM upsampling (UCRT FIR). Off by default; excludes DSEE HX. */
+    val darPcmUpsamplingEnabled = MutableStateFlow(false)
+
+    /** MusicBeatSP's DSEE HX (native HEQ/DSX kernel). Off by default; excludes DAR. */
+    val dseeHxEnabled = MutableStateFlow(false)
     val stereoWidthPercent = MutableStateFlow(100)
 
     /** Advertises the phone as a local UPnP/DLNA MediaRenderer while enabled. */
@@ -1481,6 +1487,9 @@ object AppSettings {
             prefs.getString(KEY_PARAMETRIC_EQ_PRESETS_JSON, null),
         )
         stereoWidthEnabled.value = prefs.getBoolean(KEY_STEREO_WIDTH_ENABLED, false)
+        val requestedDar = prefs.getBoolean(KEY_DAR_PCM_UPSAMPLING_ENABLED, false)
+        darPcmUpsamplingEnabled.value = requestedDar
+        dseeHxEnabled.value = prefs.getBoolean(KEY_DSEE_HX_ENABLED, false) && !requestedDar
         stereoWidthPercent.value = prefs.getInt(KEY_STEREO_WIDTH_PERCENT, 100).coerceIn(0, 200)
         dlnaRendererEnabled.value = prefs.getBoolean(KEY_DLNA_RENDERER_ENABLED, false)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
@@ -2404,6 +2413,18 @@ object AppSettings {
         setParametricEqConfig(parametricEqConfig.value.copy(enabled = value))
     }
 
+
+    fun setDarPcmUpsamplingEnabled(value: Boolean) {
+        darPcmUpsamplingEnabled.value = value
+        prefs.edit().putBoolean(KEY_DAR_PCM_UPSAMPLING_ENABLED, value).apply()
+        if (value) setDseeHxEnabled(false)
+    }
+
+    fun setDseeHxEnabled(value: Boolean) {
+        dseeHxEnabled.value = value
+        prefs.edit().putBoolean(KEY_DSEE_HX_ENABLED, value).apply()
+        if (value) setDarPcmUpsamplingEnabled(false)
+    }
 
     fun setStereoWidthEnabled(value: Boolean) {
         stereoWidthEnabled.value = value
@@ -3554,6 +3575,8 @@ object AppSettings {
     private const val KEY_CONVOLUTION_EQ_IMPULSE_NAME = "convolution_eq_impulse_name"
     private const val KEY_PARAMETRIC_EQ_CONFIG_JSON = "parametric_eq_config_json"
     private const val KEY_STEREO_WIDTH_ENABLED = "stereo_width_enabled"
+    private const val KEY_DAR_PCM_UPSAMPLING_ENABLED = "dar_pcm_upsampling_enabled"
+    private const val KEY_DSEE_HX_ENABLED = "dsee_hx_enabled"
     private const val KEY_STEREO_WIDTH_PERCENT = "stereo_width_percent"
     private const val KEY_PARAMETRIC_EQ_PRESETS_JSON = "parametric_eq_presets_json"
     private const val KEY_DLNA_RENDERER_ENABLED = "dlna_renderer_enabled"
