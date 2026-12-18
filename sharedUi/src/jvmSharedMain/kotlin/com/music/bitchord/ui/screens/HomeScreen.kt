@@ -93,6 +93,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Cached
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Folder
@@ -189,6 +190,10 @@ fun HomeScreen(
     isPlaying: Boolean = false,
     /** Opens the DJ; null leaves the card out (a surface with no DJ). */
     onOpenDj: (() -> Unit)? = null,
+    /** Opens Flow; null leaves the card out (a surface with no Flow, or Flow still locked). */
+    onOpenFlow: (() -> Unit)? = null,
+    /** The Flow mix's first cover, worn by its card; null until a mix exists. */
+    flowArt: String? = null,
     /**
      * The "Top Picks for You" row above Recents. Null while it has not been
      * built yet, empty when there is nothing to pick from. The row is only
@@ -276,6 +281,13 @@ fun HomeScreen(
                 item(key = "auden-dj") {
                     // Read in this item, so a scroll starting or ending recomposes the section alone.
                     DjSection(onClick = onOpenDj, motion = LocalArtworkMotion.current, scrolling = listState.isScrollInProgress)
+                }
+            }
+            // Right under the DJ: Flow, the endless personal mix — drawn only
+            // while its callback is passed (unlocked), like the DJ's card.
+            if (onOpenFlow != null) {
+                item(key = "flow") {
+                    FlowSection(art = flowArt, onClick = onOpenFlow)
                 }
             }
             when (state) {
@@ -1235,6 +1247,66 @@ private const val LOGO_MARK = "\uFFFC"
  * foot what it would say — one line at a time, coming in word by word as the DJ's voice would, with nothing spoken
  * until it is played. A big play button at the bottom right starts it.
  */
+/**
+ * Home's way into Flow: a card wearing the mix's own first cover, under
+ * the shared shelf title. No cover yet (the mix builds on first open)
+ * means the plain gradient — the card promises the page, not a picture.
+ */
+@Composable
+private fun FlowSection(art: String?, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.98f else 1f, spring(dampingRatio = 1f, stiffness = 300f), label = "flowSectionScale")
+    Column(Modifier.padding(bottom = 22.dp)) {
+        SectionHeader(com.music.bitchord.data.flow.FlowRules.FLOW_SHELF_TITLE)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = PAGE_GUTTER)
+                .height(120.dp)
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .clip(RoundedCornerShape(28.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF4A306D), Color(0xFF171221))))
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        ) {
+            if (art != null) {
+                AsyncImage(
+                    model = art,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.42f)))
+            }
+            Row(
+                modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.AllInclusive, null, tint = Color.White, modifier = Modifier.size(30.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    "Flow",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.W700,
+                    color = Color.White,
+                )
+            }
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 18.dp, bottom = 18.dp)
+                    .size(58.dp)
+                    .clip(CircleShape)
+                    .background(Color.White)
+                    .clickable(onClick = onClick),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.Black, modifier = Modifier.size(34.dp))
+            }
+        }
+    }
+}
+
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun DjSection(onClick: () -> Unit, motion: Boolean = true, scrolling: Boolean = false) {
