@@ -3074,4 +3074,7 @@
     <string name="flow_rebuilding">Flow を再構築中…</string>
     <string name="flow_personal">パーソナル</string>
     <string name="flow_adventurous">アドベンチャラス</string>
+    <string name="peq_target_global">両ch共通 (Global)</string>
+    <string name="peq_target_left">左ch独立 (Left)</string>
+    <string name="peq_target_right">右ch独立 (Right)</string>
 </resources>
