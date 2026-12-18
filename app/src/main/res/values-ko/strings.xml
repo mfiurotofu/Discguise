@@ -2983,4 +2983,5 @@
     <string name="import_playlist_success">Imported %1$d of %2$d tracks into the playlist %3$s</string>
     <string name="import_playlist_empty">None of the tracks in that file matched songs on this device</string>
     <string name="import_playlist_failed">Couldn\'t read that playlist file</string>
+    <string name="import_playlist_file_subtitle">M3U, PLS, XSPF, WPL or CUE — matched against the music on this device</string>
 </resources>
