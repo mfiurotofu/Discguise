@@ -583,6 +583,7 @@ fun DetailScreen(
     // photograph, and neither is something a label publishes a canvas for.
     val canvasEnabled by AppSettings.anyCanvas.collectAsStateWithLifecycle()
     val fullBleedArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
+    val artworkZoomScale by AppSettings.artworkZoomScale.collectAsStateWithLifecycle()
     val prioritizeSpotifyCanvas by AppSettings.prioritizeSpotifyCanvas.collectAsStateWithLifecycle()
     // The credit line the header shows is the artist as far as the catalogue
     // services are concerned. A browse card's subtitle sometimes omits it, in
@@ -734,6 +735,7 @@ fun DetailScreen(
                         sleeveSize = sleeveSize,
                         fullBleed = fullBleedSleeve,
                         pull = pull,
+                        artworkZoom = artworkZoomScale,
                         canvas = canvas,
                         songs = songs,
                         onPlay = { onPlayAll?.invoke(songs) ?: onSongClick(songs, 0) },
@@ -1094,6 +1096,8 @@ private fun ReleaseHeader(
     fullBleed: Boolean,
     /** How far the page is pulled down past its top, which a [fullBleed] sleeve grows by. */
     pull: () -> Float,
+    /** How far the full-bleed sleeve's artwork is zoomed in (see AppSettings.artworkZoomScale); the framed sleeve ignores it. */
+    artworkZoom: Float = 1f,
     canvas: CanvasArtwork?,
     songs: List<Song>,
     onPlay: () -> Unit,
@@ -1189,7 +1193,8 @@ private fun ReleaseHeader(
                     SleevePicture(
                         url = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
                         cardUrl = page.thumbnailUrl.artworkAt(CARD_ART_PX),
-                        modifier = dissolve.background(palette.elevated),
+                        modifier = dissolve.background(palette.elevated)
+                            .graphicsLayer { scaleX = artworkZoom; scaleY = artworkZoom },
                         onState = { artFailed = it is AsyncImagePainter.State.Error },
                     )
                 }
