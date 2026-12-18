@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -182,6 +183,12 @@ fun SongActionsMenu(
      * the player's own menu, where the effects are the playing track's.
      */
     onOpenAudioEffects: (() -> Unit)? = null,
+    /**
+     * Opens Play Along for the playing track — see
+     * [com.music.bitchord.ui.components.PlayAlong]. Null hides the row —
+     * the caller passes one only for the player's own menu.
+     */
+    onOpenPlayAlong: (() -> Unit)? = null,
     /**
      * Exports vocals and accompaniment WAVs for a device-local track —
      * see [com.music.bitchord.playback.smart.VocalSeparationProcessor].
@@ -430,7 +437,8 @@ fun SongActionsMenu(
         // The player's own, kept in a menu of their own: the sleep timer, the Automix summary, the lyrics' timing and
         // the log, about the track playing right now rather than the song as a thing in a library.
         if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null ||
-            onPostNowPlaying != null || onSeparateStems != null || onOpenAudioEffects != null
+            onPostNowPlaying != null || onSeparateStems != null || onOpenAudioEffects != null ||
+            onOpenPlayAlong != null
         ) {
             if (startsGroup()) IosMenuSeparator()
             onPostNowPlaying?.let {
@@ -453,6 +461,14 @@ fun SongActionsMenu(
                 ActionRow(
                     icon = SfIcons.Tune,
                     label = stringResource(R.string.audio_effects),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onOpenPlayAlong?.let {
+                ActionRow(
+                    icon = Icons.Rounded.MusicNote,
+                    label = stringResource(R.string.play_along),
                     accent = palette.accent,
                     onClick = it,
                 )

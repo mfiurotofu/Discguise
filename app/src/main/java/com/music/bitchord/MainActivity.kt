@@ -6242,6 +6242,16 @@ private fun BitChordApp(
                 } else {
                     null
                 },
+                // Play Along likewise: the chords are the playing track's,
+                // detected on request from the player's own menu.
+                onOpenPlayAlong = if (fromPlayer) {
+                    {
+                        songActions = null
+                        com.music.bitchord.ui.components.PlayAlong.open(context, song)
+                    }
+                } else {
+                    null
+                },
                 onSeparateStems = if (
                     AppSettings.vocalSeparationEnabled.value &&
                     runCatching {
@@ -6608,6 +6618,15 @@ private fun BitChordApp(
                         // Audio Effects, opened from the player's ⋯ menu: the
                         // same window and the same frost as the song's info.
                         com.music.bitchord.ui.components.AudioEffectsHost(hazeState)
+                        // Play Along, opened from the player's ⋯ menu: the
+                        // same window and the same frost as the effects. Its
+                        // playhead is the player's own leaf-read position.
+                        com.music.bitchord.ui.components.PlayAlongHost(
+                            hazeState,
+                            player.position,
+                            player.durationMs,
+                            onSeek = { controller?.seekTo(it) },
+                        )
                         // The queue tidy's window, on the same frost.
                         com.music.bitchord.ui.components.QueueTidyHost(hazeState)
                     }
