@@ -858,6 +858,21 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /**
+     * Every parametric EQ stage built into a sink, armed the same way as the
+     * convolution stages above: the stage carries its own config and stays a
+     * byte-for-byte pass-through until the config asks for processing.
+     */
+    private val parametricEqProcessors =
+        java.util.Collections.synchronizedList(mutableListOf<ParametricEqAudioProcessor>())
+
+    private fun armParametricEqProcessors() {
+        val config = AppSettings.parametricEqConfig.value
+        synchronized(parametricEqProcessors) {
+            parametricEqProcessors.forEach { processor -> processor.setConfig(config) }
+        }
+    }
+
     private val loudnessA = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private val loudnessB = LoudnessProcessor().apply { gainFor = ::loudnessGainFor }
     private var loudnessRetryJob: Job? = null
@@ -7916,6 +7931,10 @@ class PlaybackService : MediaLibraryService() {
                                 convolutionProcessors.add(processor)
                                 armConvolutionProcessors()
                             },
+                            ParametricEqAudioProcessor().also { processor ->
+                                parametricEqProcessors.add(processor)
+                                armParametricEqProcessors()
+                            },
                         ),
                         SilenceSkippingAudioProcessor(
                             MIN_SILENCE_US,
@@ -8305,6 +8324,7 @@ class PlaybackService : MediaLibraryService() {
             AppSettings.skipSilence.collect { on -> eachPlayer { it.skipSilenceEnabled = on } }
             AppSettings.convolutionEqEnabled.collect { armConvolutionProcessors() }
             AppSettings.convolutionEqImpulseName.collect { armConvolutionProcessors() }
+            AppSettings.parametricEqConfig.collect { armParametricEqProcessors() }
         }
         scope.launch {
             // The queue as it stands is re-judged at once, rather than at the
