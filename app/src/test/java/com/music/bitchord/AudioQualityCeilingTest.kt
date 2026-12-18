@@ -25,16 +25,18 @@ class AudioQualityCeilingTest {
 
     @Test
     fun `high skips every source that can serve lossless except the ones that opt back in`() {
-        lossless.forEach { assertEquals(it.name, it == SourceKind.MONOCHROME, AudioQuality.HIGH.permits(it)) }
+        lossless.forEach { assertEquals(it.name, it == SourceKind.MONOCHROME || it == SourceKind.LOCAL, AudioQuality.HIGH.permits(it)) }
         assertTrue(AudioQuality.HIGH.permits(SourceKind.JIOSAAVN))
         assertTrue(AudioQuality.HIGH.permits(SourceKind.YOUTUBE))
     }
 
     @Test
-    fun `medium and low leave YouTube alone`() {
+    fun `medium and low leave YouTube and the device's own music`() {
+        // Local files ride along on the capped rungs: playing one spends no
+        // data at all, so a ceiling on the connection is no reason to skip them.
         for (ceiling in listOf(AudioQuality.MEDIUM, AudioQuality.LOW)) {
             SourceKind.entries.forEach { kind ->
-                assertEquals("$ceiling/$kind", kind == SourceKind.YOUTUBE, ceiling.permits(kind))
+                assertEquals("$ceiling/$kind", kind == SourceKind.YOUTUBE || kind == SourceKind.LOCAL, ceiling.permits(kind))
             }
         }
     }
