@@ -675,6 +675,10 @@ object AppSettings {
     val parametricEqConfig = MutableStateFlow(ParametricEqConfig())
     val parametricEqPresets = MutableStateFlow<List<ParametricEqPreset>>(emptyList())
 
+    /** MusicBeatSP's mid/side stereo width stage in the sink chain: its switch and width (100 = as framed). */
+    val stereoWidthEnabled = MutableStateFlow(false)
+    val stereoWidthPercent = MutableStateFlow(100)
+
     /** Advertises the phone as a local UPnP/DLNA MediaRenderer while enabled. */
     val dlnaRendererEnabled = MutableStateFlow(false)
 
@@ -1463,6 +1467,8 @@ object AppSettings {
         parametricEqPresets.value = ParametricEqPreset.decodeList(
             prefs.getString(KEY_PARAMETRIC_EQ_PRESETS_JSON, null),
         )
+        stereoWidthEnabled.value = prefs.getBoolean(KEY_STEREO_WIDTH_ENABLED, false)
+        stereoWidthPercent.value = prefs.getInt(KEY_STEREO_WIDTH_PERCENT, 100).coerceIn(0, 200)
         dlnaRendererEnabled.value = prefs.getBoolean(KEY_DLNA_RENDERER_ENABLED, false)
         showLibraryStats.value = prefs.getBoolean(KEY_SHOW_LIBRARY_STATS, false)
         recentSources.value = runCatching {
@@ -2373,6 +2379,18 @@ object AppSettings {
 
     fun setParametricEqEnabled(value: Boolean) {
         setParametricEqConfig(parametricEqConfig.value.copy(enabled = value))
+    }
+
+
+    fun setStereoWidthEnabled(value: Boolean) {
+        stereoWidthEnabled.value = value
+        prefs.edit().putBoolean(KEY_STEREO_WIDTH_ENABLED, value).apply()
+    }
+
+    fun setStereoWidthPercent(value: Int) {
+        val clamped = value.coerceIn(0, 200)
+        stereoWidthPercent.value = clamped
+        prefs.edit().putInt(KEY_STEREO_WIDTH_PERCENT, clamped).apply()
     }
 
     fun setParametricEqChannelBands(target: ParametricEqChannelTarget, bands: List<ParametricEqBand>) {
@@ -3510,6 +3528,8 @@ object AppSettings {
     private const val KEY_CONVOLUTION_EQ_ENABLED = "convolution_eq_enabled"
     private const val KEY_CONVOLUTION_EQ_IMPULSE_NAME = "convolution_eq_impulse_name"
     private const val KEY_PARAMETRIC_EQ_CONFIG_JSON = "parametric_eq_config_json"
+    private const val KEY_STEREO_WIDTH_ENABLED = "stereo_width_enabled"
+    private const val KEY_STEREO_WIDTH_PERCENT = "stereo_width_percent"
     private const val KEY_PARAMETRIC_EQ_PRESETS_JSON = "parametric_eq_presets_json"
     private const val KEY_DLNA_RENDERER_ENABLED = "dlna_renderer_enabled"
     private const val KEY_SHOW_LIBRARY_STATS = "show_library_stats"
