@@ -2947,4 +2947,7 @@
     <string name="flow_rebuilding">Rebuilding Flow…</string>
     <string name="flow_personal">Personal</string>
     <string name="flow_adventurous">Adventurous</string>
+    <string name="peq_target_global">Both channels (Global)</string>
+    <string name="peq_target_left">Left channel only</string>
+    <string name="peq_target_right">Right channel only</string>
 </resources>
