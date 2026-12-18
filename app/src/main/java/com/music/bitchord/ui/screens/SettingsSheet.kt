@@ -333,6 +333,7 @@ fun SettingsScreen(
     val ebuR128TargetLufs by AppSettings.ebuR128TargetLufs.collectAsStateWithLifecycle()
     val volumeBoostEnabled by AppSettings.volumeBoostEnabled.collectAsStateWithLifecycle()
     val volumeBoostDb by AppSettings.volumeBoostDb.collectAsStateWithLifecycle()
+    val abRepeatEnabled by AppSettings.abRepeatEnabled.collectAsStateWithLifecycle()
     val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
     val replayGainLevelingMode by AppSettings.replayGainLevelingMode.collectAsStateWithLifecycle()
     val replayGainPreampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
@@ -1196,6 +1197,21 @@ fun SettingsScreen(
                         steps = 11,
                     )
                 }
+            }
+            val abRepeatTitle = stringResource(R.string.ab_repeat)
+            row(abRepeatTitle, "ab", "repeat", "loop", "section") {
+                SettingsRow(
+                    icon = SfIcons.GraphicEq,
+                    title = abRepeatTitle,
+                    subtitle = stringResource(R.string.ab_repeat_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = abRepeatEnabled,
+                            onCheckedChange = AppSettings::setAbRepeatEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setAbRepeatEnabled(!abRepeatEnabled) },
+                )
             }
             val convolutionTitle = stringResource(R.string.convolution_eq)
             row(convolutionTitle, "convolution", "fir", "impulse", "eq") {

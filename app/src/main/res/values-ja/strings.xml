@@ -3148,4 +3148,6 @@
     <string name="volume_boost">ボリュームブースト</string>
     <string name="volume_boost_description">正規化の上にゲインを足します。音の小さい曲や出力向けです</string>
     <string name="volume_boost_db">ブースト量</string>
+    <string name="ab_repeat">A-Bリピート</string>
+    <string name="ab_repeat_subtitle">プレイヤーにA点・B点を打ってその区間を繰り返すコントロールを表示します。既定では無効です。</string>
 </resources>

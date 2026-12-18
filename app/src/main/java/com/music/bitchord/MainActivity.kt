@@ -1621,6 +1621,8 @@ private fun BitChordApp(
     // session away: stop() hands the player back and its songs play on.
     val djEnabledSetting by AppSettings.djEnabled.collectAsStateWithLifecycle()
     val flowEnabledSetting by AppSettings.flowEnabled.collectAsStateWithLifecycle()
+    val abRepeatEnabledSetting by AppSettings.abRepeatEnabled.collectAsStateWithLifecycle()
+    val abRepeatState by com.music.bitchord.playback.ABRepeatController.state.collectAsStateWithLifecycle()
     val showFlowCardSetting by AppSettings.showFlowCard.collectAsStateWithLifecycle()
     // Flow's feature switch, watched like the DJ's: off while its page is
     // open, the page is folded away — its entries are already gone.
@@ -3362,6 +3364,13 @@ private fun BitChordApp(
                 // PlaybackService owns the setting and queue extension so
                 // this path and the notification use exactly one loader.
                 if (!refusedByHost()) controller?.toggleAutoplay()
+            },
+            abRepeatPhase = if (abRepeatEnabledSetting) abRepeatState.phase.ordinal else -1,
+            onMarkAB = {
+                controller?.let { c ->
+                    val id = c.currentMediaItem?.mediaId ?: return@let
+                    com.music.bitchord.playback.ABRepeatController.markAt(id, c.currentPosition)
+                }
             },
             onJumpTo = { index ->
                 controller?.let { c ->

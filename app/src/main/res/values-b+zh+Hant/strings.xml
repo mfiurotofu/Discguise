@@ -3149,4 +3149,6 @@
     <string name="volume_boost">Volume boost</string>
     <string name="volume_boost_description">Add gain on top of normalization, for quiet tracks and quiet outputs</string>
     <string name="volume_boost_db">Boost amount</string>
+    <string name="ab_repeat">A-B repeat</string>
+    <string name="ab_repeat_subtitle">Show a player control to mark A, mark B, and repeat that section. Off by default.</string>
 </resources>

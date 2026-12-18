@@ -1457,6 +1457,7 @@ class PlaybackService : MediaLibraryService() {
             // DSEE's codec feed follows the item, quality swaps included:
             // it runs before the swap bookkeeping below decides anything.
             feedDseeCodec(mediaItem)
+            ABRepeatController.clearForDifferentTrack(mediaItem?.mediaId)
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -1817,6 +1818,7 @@ class PlaybackService : MediaLibraryService() {
         // Both the player screen and notification route their Shuffle command
         // here. Observe its state so either surface's icon follows the queue
         // edit once that single service-side transaction has completed.
+        ABRepeatController.observe(scope) { player }
         scope.launch {
             QueueShuffle.enabled
                 .collectLatest { enabled ->
@@ -9270,6 +9272,7 @@ class PlaybackService : MediaLibraryService() {
 
 
     override fun onDestroy() {
+        ABRepeatController.clear()
         runCatching { unregisterReceiver(carConnectionReceiver) }
         WearBridge.attachStreams(null)
         WearBridge.releaseSpeaker()

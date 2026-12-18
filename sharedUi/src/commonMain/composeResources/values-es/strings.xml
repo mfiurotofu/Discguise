@@ -363,4 +363,7 @@
     <string name="lyrics_auto_sync_undo">Undo</string>
     <string name="lyrics_auto_sync_play_first">Play the song to auto-sync</string>
     <string name="lyrics_auto_sync_failed">Couldn't detect clear vocals — try during a verse</string>
+    <string name="ab_repeat_mark_a">Mark the start of the A-B repeat section</string>
+    <string name="ab_repeat_mark_b">Mark the end of the A-B repeat section</string>
+    <string name="ab_repeat_clear">Clear the A-B repeat section</string>
 </resources>

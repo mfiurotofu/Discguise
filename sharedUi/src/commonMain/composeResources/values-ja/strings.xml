@@ -352,4 +352,7 @@
     <string name="lyrics_auto_sync_undo">元に戻す</string>
     <string name="lyrics_auto_sync_play_first">自動同期には再生が必要です</string>
     <string name="lyrics_auto_sync_failed">はっきりしたボーカルを検出できませんでした — 歌の部分で試してください</string>
+    <string name="ab_repeat_mark_a">A-Bリピートの開始点を打つ</string>
+    <string name="ab_repeat_mark_b">A-Bリピートの終了点を打つ</string>
+    <string name="ab_repeat_clear">A-Bリピート区間を消す</string>
 </resources>
