@@ -265,6 +265,8 @@ fun EqualizerScreen(
 
         StereoWidthSection()
 
+        UpsamplingSection()
+
         SettingsGroup(footer = stringResource(R.string.system_equalizer_footer)) {
             SettingsRow(
                 icon = SfIcons.GraphicEq,
@@ -916,5 +918,43 @@ private fun StereoWidthSection() {
                 steps = 0,
             )
         }
+    }
+}
+
+/**
+ * MusicBeatSP's two upsamplers, as one group under the stereo width:
+ * DAR (the UCRT FIR upsampler, last in the sink chain) and DSEE HX (the
+ * native HEQ/DSX kernel, ahead of the equalisers). The switches exclude
+ * each other, as upstream's do; both are off by default and the
+ * bit-perfect route bypasses both with the rest of the chain.
+ */
+@Composable
+private fun UpsamplingSection() {
+    val darEnabled by AppSettings.darPcmUpsamplingEnabled.collectAsStateWithLifecycle()
+    val dseeEnabled by AppSettings.dseeHxEnabled.collectAsStateWithLifecycle()
+    SettingsGroup(header = stringResource(R.string.upsampling_section)) {
+        SettingsRow(
+            title = stringResource(R.string.dar_pcm_upsampling),
+            subtitle = stringResource(R.string.dar_pcm_upsampling_subtitle),
+            trailing = {
+                IosSwitch(
+                    checked = darEnabled,
+                    onCheckedChange = { AppSettings.setDarPcmUpsamplingEnabled(it) },
+                )
+            },
+            onClick = { AppSettings.setDarPcmUpsamplingEnabled(!darEnabled) },
+        )
+        RowDivider()
+        SettingsRow(
+            title = stringResource(R.string.sony_dsee_hx),
+            subtitle = stringResource(R.string.sony_dsee_hx_subtitle),
+            trailing = {
+                IosSwitch(
+                    checked = dseeEnabled,
+                    onCheckedChange = { AppSettings.setDseeHxEnabled(it) },
+                )
+            },
+            onClick = { AppSettings.setDseeHxEnabled(!dseeEnabled) },
+        )
     }
 }
