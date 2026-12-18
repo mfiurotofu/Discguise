@@ -1646,6 +1646,7 @@
     <string name="settings_developer">Nhà phát triển</string>
     <string name="settings_credit_services">YouTube Music và hệ thống Listen Together</string>
     <string name="source_addon">Tiện ích bổ sung</string>
+    <string name="source_local">T\u1ec7p c\u1ee5c b\u1ed9</string>
     <string name="source_custom_module">Mô-đun tùy chỉnh</string>
     <string name="source_module">Nguồn mô-đun</string>
     <string name="source_quality_lossless">Không mất dữ liệu</string>

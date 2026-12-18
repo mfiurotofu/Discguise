@@ -2396,6 +2396,7 @@
     <string name="backdrop_motion_animated_subtitle">Цвета медленно меняются во время музыки</string>
     <string name="backdrop_motion_reactive_subtitle">Цвета меняются в такт басам и громкости песни</string>
     <string name="source_addon">Дополнение</string>
+    <string name="source_local">\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u0444\u0430\u0439\u043b\u044b</string>
     <string name="source_custom_module">Свой модуль</string>
     <string name="source_module">Источник-модуль</string>
     <string name="source_quality_hi_res">Hi-Res</string>

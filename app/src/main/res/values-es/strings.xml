@@ -2387,6 +2387,7 @@
     <string name="settings_developer">Desarrollador</string>
     <string name="settings_credit_services">YouTube Music y el servicio de Listen Together</string>
     <string name="source_addon">Complemento</string>
+    <string name="source_local">Archivos locales</string>
     <string name="source_custom_module">Módulo personalizado</string>
     <string name="source_module">Fuente de módulos</string>
     <string name="source_quality_hi_res">Alta resolución</string>

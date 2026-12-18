@@ -1706,6 +1706,7 @@
     <string name="settings_developer">Entwickler</string>
     <string name="settings_credit_services">YouTube Music und Listen Together-Backend</string>
     <string name="source_addon">Add-on</string>
+    <string name="source_local">Lokale Dateien</string>
     <string name="source_custom_module">Benutzerdefiniertes Modul</string>
     <string name="source_module">Modulquelle</string>
     <string name="source_quality_lossless">Verlustfrei</string>
