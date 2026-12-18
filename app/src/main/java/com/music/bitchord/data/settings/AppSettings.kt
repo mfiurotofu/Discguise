@@ -688,6 +688,9 @@ object AppSettings {
 
     /** The boost's size, 0..12 dB. Upstream's default is 6. */
     val volumeBoostDb = MutableStateFlow(6f)
+
+    /** MusicBeatSP's A-B repeat: a player control to mark A, mark B and loop between them. Off by default. */
+    val abRepeatEnabled = MutableStateFlow(false)
     val replayGainPreventClipping = MutableStateFlow(true)
 
     /** User selected, app-private FIR impulse response for the optional convolution stage. */
@@ -1493,6 +1496,7 @@ object AppSettings {
         ebuR128TargetLufs.value = prefs.getFloat(KEY_EBU_R128_TARGET_LUFS, -14f).coerceIn(-23f, -9f)
         volumeBoostEnabled.value = prefs.getBoolean(KEY_VOLUME_BOOST_ENABLED, false)
         volumeBoostDb.value = prefs.getFloat(KEY_VOLUME_BOOST_DB, 6f).coerceIn(0f, 12f)
+        abRepeatEnabled.value = prefs.getBoolean(KEY_AB_REPEAT_ENABLED, false)
         replayGainPreventClipping.value = prefs.getBoolean(KEY_REPLAYGAIN_PREVENT_CLIPPING, true)
         convolutionEqEnabled.value = prefs.getBoolean(KEY_CONVOLUTION_EQ_ENABLED, false)
         convolutionEqImpulseName.value = prefs.getString(KEY_CONVOLUTION_EQ_IMPULSE_NAME, "").orEmpty()
@@ -2391,6 +2395,12 @@ object AppSettings {
     fun setVolumeBoostEnabled(value: Boolean) {
         volumeBoostEnabled.value = value
         prefs.edit().putBoolean(KEY_VOLUME_BOOST_ENABLED, value).apply()
+    }
+
+    fun setAbRepeatEnabled(value: Boolean) {
+        abRepeatEnabled.value = value
+        if (!value) com.music.bitchord.playback.ABRepeatController.clear()
+        prefs.edit().putBoolean(KEY_AB_REPEAT_ENABLED, value).apply()
     }
 
     fun setVolumeBoostDb(value: Float) {
@@ -3609,6 +3619,7 @@ object AppSettings {
     private const val KEY_EBU_R128_TARGET_LUFS = "ebu_r128_target_lufs"
     private const val KEY_VOLUME_BOOST_ENABLED = "volume_boost_enabled"
     private const val KEY_VOLUME_BOOST_DB = "volume_boost_db"
+    private const val KEY_AB_REPEAT_ENABLED = "ab_repeat_enabled"
     private const val KEY_REPLAYGAIN_ALBUM_MODE = "replaygain_album_mode"
     private const val KEY_REPLAYGAIN_LEVELING_MODE = "replaygain_leveling_mode"
     private const val KEY_REPLAYGAIN_PREAMP_DB = "replaygain_preamp_db"

@@ -309,6 +309,8 @@ internal fun InlineQueue(
     onToggleShuffle: (() -> Unit)? = null,
     onCycleRepeat: (() -> Unit)? = null,
     onToggleAutoplay: (() -> Unit)? = null,
+    abRepeatPhase: Int = -1,
+    onMarkAB: (() -> Unit)? = null,
     automixEnabled: Boolean = false,
     onToggleAutomix: (() -> Unit)? = null,
     /**
@@ -507,6 +509,8 @@ internal fun InlineQueue(
                 onToggleAutoplay = onToggleAutoplay,
                 automixEnabled = automixEnabled,
                 onToggleAutomix = onToggleAutomix,
+                abRepeatPhase = abRepeatPhase,
+                onMarkAB = onMarkAB,
             )
         }
         if (!spaced) Spacer(Modifier.height(4.dp))
@@ -732,6 +736,8 @@ internal fun InlineQueue(
                         onToggleAutoplay = onToggleAutoplay,
                         automixEnabled = automixEnabled,
                         onToggleAutomix = onToggleAutomix,
+                        abRepeatPhase = abRepeatPhase,
+                        onMarkAB = onMarkAB,
                     )
                 }
             }
@@ -863,6 +869,8 @@ private fun QueueModePills(
     onToggleAutoplay: () -> Unit,
     automixEnabled: Boolean,
     onToggleAutomix: (() -> Unit)?,
+    abRepeatPhase: Int = -1,
+    onMarkAB: (() -> Unit)? = null,
 ) {
     // Eased in as the panel appears — a rise and a swell with its fade — rather than there from the first frame. The
     // alpha is modulated per draw, not composited in a layer, so the pills' blend keeps its backdrop.
@@ -924,6 +932,27 @@ private fun QueueModePills(
             onClick = onToggleAutoplay,
             modifier = Modifier.weight(1f),
         )
+        if (onMarkAB != null && abRepeatPhase >= 0) {
+            QueueModePill(
+                icon = null,
+                label = when (abRepeatPhase) {
+                    0 -> "A"
+                    1 -> "B"
+                    else -> "A-B"
+                },
+                contentDescription = stringResource(
+                    when (abRepeatPhase) {
+                        0 -> Res.string.ab_repeat_mark_a
+                        1 -> Res.string.ab_repeat_mark_b
+                        else -> Res.string.ab_repeat_clear
+                    },
+                ),
+                lit = abRepeatPhase == 2,
+                haptic = Haptic.Select,
+                onClick = onMarkAB,
+                modifier = Modifier.weight(1f),
+            )
+        }
         if (onToggleAutomix != null) {
             QueueModePill(
                 icon = BitChordIcons.Automix,

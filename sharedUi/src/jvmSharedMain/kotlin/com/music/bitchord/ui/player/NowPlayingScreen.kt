@@ -946,6 +946,15 @@ fun NowPlayingScreen(
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
     onToggleAutoplay: () -> Unit,
+    /**
+     * A-B repeat's phase when its feature switch is on: 0 = mark A next,
+     * 1 = mark B next, 2 = repeating. -1 leaves the pill out. An int, not
+     * the controller's own type: the controller lives in the app module
+     * and this screen cannot see it.
+     */
+    abRepeatPhase: Int = -1,
+    /** Marks A, then B, then clears, at the playing position. */
+    onMarkAB: (() -> Unit)? = null,
     onJumpTo: (Int) -> Unit,
     onRemoveFromQueue: (Int) -> Unit,
     onMoveInQueue: (Int, Int) -> Unit,
@@ -2685,6 +2694,8 @@ fun NowPlayingScreen(
                             onToggleShuffle = onToggleShuffle,
                             onCycleRepeat = onCycleRepeat,
                             onToggleAutoplay = onToggleAutoplay,
+                            abRepeatPhase = abRepeatPhase,
+                            onMarkAB = onMarkAB,
                             automixEnabled = automixEnabled,
                             onToggleAutomix = { PlayerSettings.setSmartFadeEnabled(!automixEnabled) },
                             modifier = Modifier.fillMaxSize(),
@@ -4409,6 +4420,8 @@ fun NowPlayingScreen(
                                     onToggleShuffle = onToggleShuffle,
                                     onCycleRepeat = onCycleRepeat,
                                     onToggleAutoplay = onToggleAutoplay,
+                                    abRepeatPhase = abRepeatPhase,
+                                    onMarkAB = onMarkAB,
                                     automixEnabled = automixEnabled,
                                     onToggleAutomix = { PlayerSettings.setSmartFadeEnabled(!automixEnabled) },
                                     modifier = Modifier.weight(1f),
