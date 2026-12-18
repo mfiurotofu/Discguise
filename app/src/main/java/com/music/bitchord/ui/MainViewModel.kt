@@ -687,17 +687,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 lyricsFor = null
                 return@launch
             }
-            if (dev.auden.offline.OfflineMode.isOffline &&
-                (!AppSettings.offlineLyrics.value || dev.auden.offline.OfflineMode.reason.value != dev.auden.offline.OfflineReason.MANUAL)
-            ) {
-                // Only what is on the device (sidecar, embedded, downloaded) is lyrics offline; no provider is asked by itself:
-                // with offline mode chosen by hand they can still be asked for from the lyrics page.
-                _lyrics.value = null
-                _lyricsSource.value = null
-                _lyricsChecked.value = true
-                lyricsFor = null
-                return@launch
-            }
             val found = LyricsRepository.lyrics(
                 videoId, title, artist, durationMs, album, sources,
                 AppSettings.lyricsSourceOrder.value, AppSettings.prioritizeSyllableSync.value,
@@ -2274,7 +2263,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadHome() {
-        if (!remoteFeedEnabled || dev.auden.offline.OfflineMode.isOffline) {
+        if (!remoteFeedEnabled) {
             // The phone's Home is the device's own: no feed is read from YouTube Music or any account.
             homeContinuation = null
             _homePendingShelves.value = 0
@@ -2408,7 +2397,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Refreshes the core feed without blanking the current Play page first. */
     private suspend fun refreshHome(identity: String?) = coroutineScope {
-        if (!remoteFeedEnabled || dev.auden.offline.OfflineMode.isOffline) {
+        if (!remoteFeedEnabled) {
             refreshLocalHome()
             if (topPicksJob?.isActive != true) loadTopPicks(identity, rebuild = false)
             loadTasteShelves()
@@ -2456,8 +2445,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadLibrary() {
-        // Offline the Library is what is on the device; the account's own is read again on reconnecting.
-        if (!_signedIn.value || dev.auden.offline.OfflineMode.isOffline) return
+        if (!_signedIn.value) return
         val identity = listenerKey()
         _library.value = UiState.Loading
         viewModelScope.launch { fetchLibrary(identity) }
@@ -2551,18 +2539,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Recent searches, kept on device as rich entity records. */
-    // Offline, only what can be played with no connection stays in the list.
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val searchHistory: StateFlow<List<SearchHistoryEntity>> =
-        combine(SearchHistory.recent, dev.auden.offline.OfflineMode.remoteBlockedFlow) { recent, offline -> recent to offline }
-            .mapLatest { (recent, offline) ->
-                if (offline) {
-                    runCatching { dev.auden.offline.OfflineSearch.playable(getApplication(), recent) }.getOrDefault(recent)
-                } else {
-                    recent
-                }
-            }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, SearchHistory.recent.value)
+    val searchHistory: StateFlow<List<SearchHistoryEntity>> = SearchHistory.recent
 
     /**
      * Records a full entity payload in the history — used when the user taps
@@ -2863,18 +2840,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun startSearchPipeline() = viewModelScope.launch {
         searchRequests
             .collectLatest { request ->
-                // With no connection the same search is answered from what is on the phone: downloads, the device's
-                // own music and the songs in the cache. See [dev.auden.offline.OfflineSearch].
-                if (dev.auden.offline.OfflineMode.isOffline) {
-                    searchSession = null
-                    _searchLoadingMore.value = false
-                    val rows = runCatching {
-                        dev.auden.offline.OfflineSearch.search(getApplication(), request.query, request.filter)
-                    }.getOrDefault(emptyList())
-                    if (request.requestId != newestRequestId.get()) return@collectLatest
-                    _results.value = if (rows.isEmpty()) UiState.Error(text(R.string.no_results)) else UiState.Success(rows)
-                    return@collectLatest
-                }
                 val key = cacheKey(request.query, request.filter)
                 // Something to look at immediately: the exact answer if this
                 // query has been run before, otherwise the closest earlier
@@ -2907,9 +2872,55 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     onSuccess = { page -> published(page, key, request.requestId) },
                     onFailure = { failure -> UiState.Error(failure.friendly()) },
                 )
-                _results.value = answer
-                // The device's own music and the addons answer the same search, mixed into the list as they arrive.
-                if (request.filter == SearchFilter.ALL && answer is UiState.Success) mixInExtras(request, key)
+                // Local first, the shape upstream MusicBeatSP's search has
+                // always had (Discguise's localfirst commits), laid over
+                // 2.4.1's one mixed list: the device's own music answers
+                // the same search before anything is mixed in. For the
+                // track-shaped filters (All, Songs) a local answer stands
+                // alone -- YouTube's page, though fetched, is not shown
+                // and not continued (the session is dropped, so nothing
+                // appends to the local list), and the extras mix does not
+                // run. Only when the device holds nothing does the mixed
+                // list stand. For the browse-shaped filters (Albums,
+                // Artists, Playlists) the mix has no counterpart -- its
+                // local rows are tracks whatever the tab -- so the older
+                // merge stands there instead: local rows first, YouTube's
+                // after, a recording never twice. Display only either
+                // way: the cache keeps YouTube's page.
+                val localRows = if (answer is UiState.Success &&
+                    request.filter != SearchFilter.VIDEOS &&
+                    request.filter != SearchFilter.LIBRARY
+                ) {
+                    runCatching {
+                        dev.auden.offline.OfflineSearch.search(
+                            getApplication(), request.query, request.filter,
+                        )
+                    }.getOrDefault(emptyList())
+                } else {
+                    emptyList()
+                }
+                if ((request.filter == SearchFilter.ALL || request.filter == SearchFilter.SONGS) &&
+                    localRows.isNotEmpty()
+                ) {
+                    searchSession = null
+                    _results.value = UiState.Success(localRows)
+                } else {
+                    val shown = if (localRows.isNotEmpty() && answer is UiState.Success &&
+                        request.requestId == newestRequestId.get()
+                    ) {
+                        val youtubeKeys = answer.data.map(::searchResultKey).toSet()
+                        val extra = localRows
+                            .distinctBy(::searchResultKey)
+                            .filter { searchResultKey(it) !in youtubeKeys }
+                            .take(LOCAL_SEARCH_MERGE_LIMIT)
+                        if (extra.isNotEmpty()) UiState.Success(extra + answer.data) else answer
+                    } else {
+                        answer
+                    }
+                    _results.value = shown
+                    // The device's own music and the addons answer the same search, mixed into the list as they arrive.
+                    if (request.filter == SearchFilter.ALL && shown is UiState.Success) mixInExtras(request, key)
+                }
             }
     }
 
@@ -3071,12 +3082,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .debounce { if (dev.auden.offline.OfflineMode.isOffline) OFFLINE_PREVIEW_DEBOUNCE_MS else SUGGEST_DEBOUNCE_MS }
             .collectLatest { input ->
                 if (!stillWanted(input)) return@collectLatest
-                // Completions come from YouTube Music: with no connection the typed text stands alone, as the one row
-                // the live results of the phone's own music (see the pipeline below) hang under.
-                if (dev.auden.offline.OfflineMode.isOffline) {
-                    _suggestions.value = listOf(input)
-                    return@collectLatest
-                }
                 val fetched = YtMusicRepository.searchSuggestions(input).getOrNull()
                     ?: return@collectLatest
                 // Asked again on the way back; the field is live throughout.
@@ -3107,14 +3112,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // typeahead dropdown under an already-committed search.
                 if (searchSubmitted) {
                     _typeaheadResults.value = emptyList()
-                    return@collectLatest
-                }
-                if (dev.auden.offline.OfflineMode.isOffline) {
-                    // What is on the phone, live as it is typed.
-                    val local = runCatching {
-                        dev.auden.offline.OfflineSearch.search(getApplication(), input, SearchFilter.ALL)
-                    }.getOrDefault(emptyList())
-                    _typeaheadResults.value = if (_query.value == input) local.take(TYPEAHEAD_MAX_RESULTS) else emptyList()
                     return@collectLatest
                 }
                 val result = YtMusicRepository.searchTypeahead(input).getOrNull()
@@ -3270,6 +3267,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         /** Per-addon budget for the Addons search tab; a slow addon is left out, not waited on. */
         private const val ADDON_SEARCH_TIMEOUT_MS = 12_000L
+
+        /** How many on-device rows an online search mixes in ahead of YouTube's page. */
+        private const val LOCAL_SEARCH_MERGE_LIMIT = 25
 
         /** Budget for one source's tag answer on Explore and Home; a slow catalogue is left out, not waited on. */
         private const val SOURCE_TAG_TIMEOUT_MS = 20_000L
@@ -3455,21 +3455,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val resolved = browseTypeOf(browseId, type)
-        // With no connection an artist or an album of YouTube Music cannot be read: the page that stands for it on this
-        // device (the album saved or downloaded, the artist or album the music here groups) opens in its place, and only
-        // when there is none does the real one open, with its error.
-        if (resolveOffline && dev.auden.offline.OfflineMode.offline.value && !browseId.startsWith("local:") &&
-            (resolved == BrowseType.ARTIST || resolved == BrowseType.ALBUM)
-        ) {
-            viewModelScope.launch {
-                val saved = runCatching {
-                    dev.auden.offline.OfflineSearch.savedPageFor(getApplication(), browseId, resolved, title, subtitle.ifBlank { title })
-                }.getOrNull()
-                if (saved != null) openDetail(saved, title, subtitle, thumbnailUrl, resolved, resolveOffline = false)
-                else openDetail(browseId, title, subtitle, thumbnailUrl, type, resolveOffline = false)
-            }
-            return
-        }
         _detailStack.value += DetailPage(
             browseId = browseId,
             title = title,
@@ -3942,7 +3927,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 !it.playlist && it.tracks.isEmpty() && !it.id.startsWith("local:") && !it.id.startsWith(SPOTIFY_PAGE_PREFIX)
             }
             for (record in missing) {
-                if (dev.auden.offline.OfflineMode.offline.value) return@launch
                 YtMusicRepository.browseSongs(record.id).onSuccess { Downloads.rememberTracklist(record.id, it.songs) }
                 kotlinx.coroutines.delay(1_500)
             }
