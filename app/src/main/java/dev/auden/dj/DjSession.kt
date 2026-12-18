@@ -393,18 +393,7 @@ object DjSession {
         private val lang = language(app)
         private val blockSize = AppSettings.djBlockSize.value
         // Asked each time, not once: a setting changed while the DJ is on takes effect at the next line.
-        /** No way to the internet: the DJ works from the music on the device alone, with no voice and no discoveries. */
-        /** Offline mode is on: the DJ plays the library alone, never the catalogue (no searches, no discoveries, no charts). */
-        private val noInternet = dev.auden.offline.OfflineMode.disconnected.value
-        /**
-         * The offline DJ: nothing asks the internet, the music is what is on the device and the lines are the downloaded
-         * ones. It is what the DJ is whenever there is no internet, and, by the listener's choice, with one too.
-         */
-        private val local = noInternet || AppSettings.offlineDj.value
-        private val offlineMode = dev.auden.offline.OfflineMode.isOffline || local
-        /** Streaming is not available while offline mode is on, unless it was allowed: only the songs on the device can play then. */
-        private val deviceOnly = local || dev.auden.offline.OfflineMode.remoteBlocked
-        private fun speakable() = !local && AppSettings.djVoice.value &&
+        private fun speakable() = AppSettings.djVoice.value &&
             BuildConfig.FISH_API_KEY.isNotBlank() && FishVoice.voiceFor(lang) != null &&
             DjPhrasesCheck.supports(app, lang)
         private fun chatty() = AppSettings.djChatty.value && speakable()
@@ -487,34 +476,12 @@ object DjSession {
             // The cover the notification and the lock screen show while the DJ speaks, drawn once and kept.
             coverUri = withContext(Dispatchers.IO) { DjCoverArt.ensure(app) }
             ensureOpen()
-            // The offline DJ plays what is on the device, all of it; the DJ with a connection and offline mode on, the library.
-            val loaded = DjPool.load(app, libraryOnly = offlineMode && !local).let { all ->
-                if (!deviceOnly) all else {
-                    val here = runCatching { dev.auden.offline.OfflineSearch.availableIds(app) }.getOrDefault(emptySet())
-                    val kept = all.tracks.filter { it.localUri != null || it.id in here }
-                    val keptIds = kept.mapTo(HashSet()) { it.id }
-                    val songs = all.songs.filterKeys { it in keptIds }.toMutableMap()
-                    val tracks = kept.toMutableList()
-                    if (local) {
-                        // Downloads, device files and cached songs the library never held are the offline DJ's too.
-                        val have = HashSet(keptIds)
-                        runCatching { dev.auden.offline.OfflineSearch.songs(app) }.getOrDefault(emptyList()).forEach { song ->
-                            if (song.title.isBlank() || !have.add(song.videoId)) return@forEach
-                            tracks += DjTrack(
-                                id = song.videoId, title = song.title, artist = song.artist.ifBlank { "—" }, album = song.albumName,
-                                art = song.thumbnailUrl, localUri = song.localUri,
-                            )
-                            songs[song.videoId] = song
-                        }
-                    }
-                    DjPool.Loaded(tracks, songs)
-                }
-            }
+            val loaded = DjPool.load(app, libraryOnly = false)
             // A listener with little or nothing played has no taste to draw on: the DJ plays what YouTube Music's own
             // charts and genre searches offer, as nobody's recommendations, and what they play from here on is the taste
             // the sets then follow (the pool is read again at each start).
             var poolTracks = loaded.tracks
-            if (poolTracks.size < GENERIC_BELOW && !offlineMode) {
+            if (poolTracks.size < GENERIC_BELOW) {
                 val generic = withTimeoutOrNull(GENERIC_WAIT_MS) { genericSongs(poolTracks) }.orEmpty()
                 generic.forEach { (track, song) ->
                     tracks[track.id] = track
@@ -538,7 +505,7 @@ object DjSession {
             withContext(planning) {
                 planner = DjPlanner(poolTracks, now, seed = now, blockSize = blockSize, request = parsed, genresOf = ArtistFacts::genresForDj,
                     recently = DjHistory.recent(app), recentOrder = DjHistory.recentOrdered(app),
-                    pastThemes = DjHistory.themes(app), pastOpeners = DjHistory.openers(app), varied = offlineMode)
+                    pastThemes = DjHistory.themes(app), pastOpeners = DjHistory.openers(app), varied = false)
             }
             // A set of discoveries needs them found before the first set is chosen. When the radio gives none
             // (offline, nothing streamed), the ask is let go and the DJ surprises, rather than saying it found nothing.
@@ -565,7 +532,7 @@ object DjSession {
             ensureOpen()
             // The Last.fm genres of the artists the listener plays most, asked for once and kept: they
             // give a track its mood. Off the main thread, and the sets already chosen do not wait for it.
-            if (!local) background += scope.launch(Dispatchers.IO) {
+            background += scope.launch(Dispatchers.IO) {
                 poolTracks.groupBy { it.leadArtist }
                     .entries.sortedByDescending { e -> e.value.sumOf { it.plays } }
                     .take(GENRE_LOOKUPS)
@@ -573,7 +540,7 @@ object DjSession {
             }
             // New to the listener but on the taste they show: the radio of what they know, fetched
             // once here and kept for the session. Surprises only; a request names its songs itself.
-            if (parsed == null && !offlineMode) background += scope.launch(Dispatchers.Main) { addDiscoveries(poolTracks, null) }
+            if (parsed == null) background += scope.launch(Dispatchers.Main) { addDiscoveries(poolTracks, null) }
             val time = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault())
             val plays = loaded.tracks.groupBy { it.leadArtist.lowercase() }
                 .mapValues { (_, ts) -> ts.sumOf { it.plays30 } to ts.sumOf { it.plays } }
@@ -592,12 +559,7 @@ object DjSession {
             // Only the opening is waited for. The second set is planned once this one plays, so a
             // start costs one round trip to the voice, not two.
             val first = firstPlanned?.let(::playable)?.takeIf { it.tracks.isNotEmpty() } ?: throw NotEnoughMusic()
-            val openingClip = if (local) {
-                writer.request = parsed
-                offlineClip { OfflineVoice.opening(app, lang, first.theme, writer.isRequested(first.theme), LocalTime.now().hour, clipsDir, now) }
-            } else {
-                renderLine(writer.opening(LocalTime.now().hour, first, parsed, relaxed), seed = now, budgetMs = WAITED_RENDER_MS)
-            }
+            val openingClip = renderLine(writer.opening(LocalTime.now().hour, first, parsed, relaxed), seed = now, budgetMs = WAITED_RENDER_MS)
             lap("begin voiced clip=${openingClip != null}")
             val pieces = draft(first, openingClip)
             sets += first
@@ -817,7 +779,6 @@ object DjSession {
          * discoveries, new to the listener, which is what they are.
          */
         private suspend fun genericSongs(known: List<DjTrack>): List<Pair<DjTrack, Song>> {
-            if (offlineMode) return emptyList()
             val have = known.mapTo(HashSet()) { it.id }
             val queries = if (lang == "es") GENERIC_QUERIES_ES else GENERIC_QUERIES
             val results = withContext(Dispatchers.IO) {
@@ -860,7 +821,6 @@ object DjSession {
          * True when something was found and added to the pool.
          */
         private suspend fun addDiscoveries(known: List<DjTrack>, ask: DjRequest?): Boolean {
-            if (offlineMode) return false
             val have = known.mapTo(HashSet()) { it.id }
             val found = withContext(Dispatchers.IO) {
                 // Seeds drawn at random from the songs the listener plays most, not always the same few: the
@@ -1025,7 +985,7 @@ object DjSession {
          * [ruled], the keyword reader's own reading.
          */
         private suspend fun understand(text: String, known: Collection<DjTrack>, ruled: DjRequest?): DjRequest? {
-            if (local || text.isBlank() || !DjInterpreter.configured) return ruled
+            if (text.isBlank() || !DjInterpreter.configured) return ruled
             val plan = withTimeoutOrNull(INTERPRET_MS) {
                 DjInterpreter.interpret(text, DjInterpreter.contextFor(known, ArtistFacts::genresForDj, lang))
             } ?: return ruled
@@ -1036,11 +996,10 @@ object DjSession {
 
         /** Whether the library alone cannot answer the ask: it was not understood, fell short, or names what the library lacks. */
         private fun needsSearching(text: String, parsed: DjRequest?): Boolean =
-            !offlineMode && (parsed?.understood != true || planner.relaxed || DjRequestParser.artistNamesIn(text).size >= 2 ||
+            (parsed?.understood != true || planner.relaxed || DjRequestParser.artistNamesIn(text).size >= 2 ||
                 parsed.needsCatalogue || parsed.songIds.isNotEmpty())
 
         private suspend fun searchFor(text: String, request: DjRequest? = null) {
-            if (offlineMode) return
             // Songs of the library asked for by name open the set, in the order asked.
             val pinned = request?.songIds.orEmpty().mapNotNull { tracks[it] }
             val planned = request?.takeIf { it.needsCatalogue }
@@ -1164,9 +1123,7 @@ object DjSession {
                     // lets the music run. What the listener asked for is always answered.
                     val quiet = !skipToIt && spoken >= 2 && Random.nextInt(3) == 0
                     // A set the listener cut to does not follow the previous one's last song: no "that was…".
-                    clip = if (quiet) null else if (local) {
-                        offlineClip { OfflineVoice.intro(app, lang, next.theme, writer.isRequested(next.theme), clipsDir, now + after) }
-                    } else renderLine(
+                    clip = if (quiet) null else renderLine(
                         writer.blockIntro(next, sets.getOrNull(after).takeUnless { skipToIt }), seed = now + after,
                         budgetMs = if (skipToIt) WAITED_RENDER_MS else null,
                     )

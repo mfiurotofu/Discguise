@@ -252,8 +252,10 @@ object GeneratedMixes {
     /** Whether the lists on screen were made of what is on the device alone, so a change of the setting makes them again. */
     @Volatile private var madeOfflineOnly: Boolean? = null
 
-    /** Offline mode's own setting: the lists are made of songs that can be played with no connection, and of nothing else. */
-    private fun offlineOnly(): Boolean = dev.auden.offline.OfflineMode.isOffline && com.music.bitchord.data.settings.AppSettings.offlineTopPicks.value
+    /** The lists are always made from the whole pool now; this once read the
+     * offline mode's own setting and answered for the device alone. Kept as a
+     * fixed false so the made-of-what bookkeeping above keeps its shape. */
+    private fun offlineOnly(): Boolean = false
 
     private suspend fun build(app: Context, today: String, slot: String, wantedSlots: List<String>): List<Mix> = withContext(Dispatchers.IO) {
         val wanted = wantedSlots.map(::kindOf).toSet()

@@ -81,10 +81,10 @@ object ArtistPhotoStore {
 
     /**
      * Keeps the photo of every artist of the songs available offline that has none yet. A bounded number a run, one at a
-     * time and spaced out; the next run takes up where this left off. Nothing is asked with no connection.
+     * time and spaced out; the next run takes up where this left off.
      */
     suspend fun sync(context: Context) {
-        if (!this::dir.isInitialized || OfflineMode.remoteBlocked) return
+        if (!this::dir.isInitialized) return
         if (!running.tryLock()) return
         try {
             lastRunAt = System.currentTimeMillis()
@@ -100,7 +100,7 @@ object ArtistPhotoStore {
             }
             var done = 0
             for ((key, name) in wanted) {
-                if (done >= PER_RUN || OfflineMode.remoteBlocked) break
+                if (done >= PER_RUN) break
                 done++
                 val url = runCatching { ArtistFacts.lookupImage(name) }.getOrNull()
                 if (url == null) {
