@@ -3163,4 +3163,10 @@
     <string name="show_embedded_comment">埋め込みコメントを表示</string>
     <string name="show_embedded_comment_subtitle">ファイルにコメントタグがあれば、曲の詳細に表示します。</string>
     <string name="embedded_comment">コメント</string>
+    <string name="home_ai_uplifting">気分が上がる</string>
+    <string name="home_ai_calm">落ち着く</string>
+    <string name="home_ai_model_needed">任意の端末内モデルをダウンロードすると、ローカル曲を気分で分類できます。</string>
+    <string name="home_ai_enable_analysis">ホームAIの気分分析</string>
+    <string name="home_ai_download_action">モデルをダウンロード</string>
+    <string name="home_ai_delete_model">気分分析モデルを削除</string>
 </resources>

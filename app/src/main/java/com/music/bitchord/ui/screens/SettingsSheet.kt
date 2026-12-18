@@ -337,6 +337,7 @@ fun SettingsScreen(
     val sponsorBlockEnabled by AppSettings.sponsorBlockEnabled.collectAsStateWithLifecycle()
     val sponsorBlockCategories by AppSettings.sponsorBlockCategories.collectAsStateWithLifecycle()
     val showEmbeddedComment by AppSettings.showEmbeddedComment.collectAsStateWithLifecycle()
+    val homeAnalysisEnabled by AppSettings.homeAnalysisEnabled.collectAsStateWithLifecycle()
     val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
     val replayGainLevelingMode by AppSettings.replayGainLevelingMode.collectAsStateWithLifecycle()
     val replayGainPreampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
@@ -2030,6 +2031,50 @@ fun SettingsScreen(
                     onSliderValue = { AppSettings.setHomeLocalWeight((it / 5f).roundToInt() * 5) },
                     valueRange = 0f..100f,
                     steps = 19,
+                )
+            }
+            val homeAiTitle = stringResource(R.string.home_ai_enable_analysis)
+            row(homeAiTitle, "mood", "ai", "music2emo", "analysis", "local") {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                var modelInstalled by androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(false)
+                }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    modelInstalled = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.music.bitchord.feature.homeai.LocalHomeAi.isModelInstalled(context)
+                    }
+                }
+                SettingsRow(
+                    title = homeAiTitle,
+                    subtitle = stringResource(R.string.home_ai_model_needed),
+                    trailing = {
+                        IosSwitch(
+                            checked = homeAnalysisEnabled,
+                            onCheckedChange = AppSettings::setHomeAnalysisEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setHomeAnalysisEnabled(!homeAnalysisEnabled) },
+                )
+                SettingsRow(
+                    title = stringResource(
+                        if (modelInstalled) R.string.home_ai_delete_model else R.string.home_ai_download_action,
+                    ),
+                    onClick = {
+                        scope.launch {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            if (modelInstalled) {
+                                com.music.bitchord.feature.homeai.LocalHomeAi.deleteModels(context)
+                            } else {
+                                com.music.bitchord.feature.homeai.LocalHomeAi.setModelDecision(context, true)
+                                com.music.bitchord.feature.homeai.LocalHomeAi.downloadModels(context)
+                            }
+                        }
+                            modelInstalled = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                com.music.bitchord.feature.homeai.LocalHomeAi.isModelInstalled(context)
+                            }
+                        }
+                    },
                 )
             }
             val homeShelvesTitle = stringResource(R.string.home_shelves_title)

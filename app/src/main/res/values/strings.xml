@@ -3033,4 +3033,10 @@
     <string name="show_embedded_comment">Show embedded comment</string>
     <string name="show_embedded_comment_subtitle">Show a file\u2019s comment tag in track details when one is present.</string>
     <string name="embedded_comment">Comment</string>
+    <string name="home_ai_uplifting">Uplifting</string>
+    <string name="home_ai_calm">Restful</string>
+    <string name="home_ai_model_needed">Download the optional on-device model to classify local music by mood.</string>
+    <string name="home_ai_enable_analysis">Home AI mood analysis</string>
+    <string name="home_ai_download_action">Download model</string>
+    <string name="home_ai_delete_model">Delete mood analysis model</string>
 </resources>
