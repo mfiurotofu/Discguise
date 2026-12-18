@@ -3204,4 +3204,17 @@
     <string name="play_along_capo">Capo</string>
     <string name="play_along_key">Key</string>
     <string name="play_along_bpm">BPM</string>
+    <string name="edit_tags">Edit tags</string>
+    <string name="song_title">Title</string>
+    <string name="album_artist">Album artist</string>
+    <string name="track_number">Track number</string>
+    <string name="disc_number">Disc number</string>
+    <string name="year">Year</string>
+    <string name="local_edit_tags_note_file">Saved into the file itself. The file is replaced only after the new tags are written in full, so a failure leaves it as it was.</string>
+    <string name="local_edit_tags_note_app_only">This format can\'t be rewritten, so the edit is kept inside the app only — the file itself is not changed.</string>
+    <string name="local_edit_tags_saved">Tags saved</string>
+    <string name="local_edit_tags_saved_app_only">Saved in the app only (the file was not changed)</string>
+    <string name="import_playlist_success">Imported %1$d of %2$d tracks into the playlist %3$s</string>
+    <string name="import_playlist_empty">None of the tracks in that file matched songs on this device</string>
+    <string name="import_playlist_failed">Couldn\'t read that playlist file</string>
 </resources>

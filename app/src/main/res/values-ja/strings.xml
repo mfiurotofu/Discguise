@@ -3131,4 +3131,17 @@
     <string name="play_along_capo">カポ</string>
     <string name="play_along_key">キー</string>
     <string name="play_along_bpm">BPM</string>
+    <string name="edit_tags">タグを編集</string>
+    <string name="song_title">タイトル</string>
+    <string name="album_artist">アルバムアーティスト</string>
+    <string name="track_number">トラック番号</string>
+    <string name="disc_number">ディスク番号</string>
+    <string name="year">年</string>
+    <string name="local_edit_tags_note_file">ファイル自体に書き込みます。新しいタグが完全に書けてから元のファイルと入れ替えるので、失敗してもファイルは元のままです。</string>
+    <string name="local_edit_tags_note_app_only">この形式は書き換えできないため、編集はアプリ内にだけ保存されます。ファイル自体は変わりません。</string>
+    <string name="local_edit_tags_saved">タグを保存しました</string>
+    <string name="local_edit_tags_saved_app_only">アプリ内に保存しました（ファイルは変更されていません）</string>
+    <string name="import_playlist_success">「%3$s」に %2$d 曲中 %1$d 曲を取り込みました</string>
+    <string name="import_playlist_empty">そのファイルの曲は、この端末の曲と一致しませんでした</string>
+    <string name="import_playlist_failed">プレイリストファイルを読み込めませんでした</string>
 </resources>
