@@ -106,6 +106,9 @@ class DspChain(
 
         loudness.process(block)
         if (MusicLevel.active) MusicLevel.feed(block, currentSampleRate)
+        // Read-only, like the level meter: the lyrics auto-sync tap keeps
+        // a vocal-band envelope of the finished block for its 6 seconds.
+        PosterSpectrumTap.observe(block, currentSampleRate)
     }
 
     @Suppress("DEPRECATION")

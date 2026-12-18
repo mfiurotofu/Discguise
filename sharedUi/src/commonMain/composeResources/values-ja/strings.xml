@@ -359,4 +359,10 @@
     <string name="quality_details">Audio quality details</string>
     <string name="search_top_result">トップの検索結果</string>
     <string name="queue_tidy">整理</string>
+    <string name="lyrics_auto_sync">自動同期</string>
+    <string name="lyrics_auto_sync_listening">ボーカルを聴き取り中…</string>
+    <string name="lyrics_auto_sync_synced">同期しました（%1$s）</string>
+    <string name="lyrics_auto_sync_undo">元に戻す</string>
+    <string name="lyrics_auto_sync_play_first">自動同期には再生が必要です</string>
+    <string name="lyrics_auto_sync_failed">はっきりしたボーカルを検出できませんでした — 歌の部分で試してください</string>
 </resources>
