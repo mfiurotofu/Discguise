@@ -136,7 +136,7 @@ class InternetArchiveSource(
 
     private suspend fun searchWithin(query: String, limit: Int): List<Song> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val boundedLimit = limit.coerceIn(1, MAX_RESULTS)
             val items = searchItems(query, MAX_ITEMS)
             coroutineScope {
@@ -173,7 +173,7 @@ class InternetArchiveSource(
 
     private suspend fun searchAlbumsWithin(query: String, limit: Int): List<BrowseItem> =
         withContext(Dispatchers.IO) {
-            if (query.isBlank() || AppSettings.offlineForced.value) return@withContext emptyList()
+            if (query.isBlank()) return@withContext emptyList()
             val boundedLimit = limit.coerceIn(1, MAX_RESULTS)
             val items = searchItems(query, boundedLimit).distinctBy { it.identifier }
             coroutineScope {
@@ -224,7 +224,6 @@ class InternetArchiveSource(
 
     private suspend fun tagAlbumsWithin(tag: String): List<BrowseItem> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val subject = tag.trim().lowercase(Locale.ROOT)
                 .replace('-', ' ')
                 .replace(Regex("[\"\\]"), "")
@@ -250,7 +249,6 @@ class InternetArchiveSource(
      */
     override suspend fun albumTracks(albumId: String): List<Song> =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext emptyList()
             val (identifier, version) = parseAlbumRef(albumId) ?: return@withContext emptyList()
             val metadata = fetchJson(metadataUrl(identifier)) ?: return@withContext emptyList()
             val item = itemFromMetadata(identifier, metadata) ?: return@withContext emptyList()
@@ -269,7 +267,6 @@ class InternetArchiveSource(
      */
     override suspend fun albumDetails(albumId: String): AlbumDetailsData? =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext null
             val (identifier, _) = parseAlbumRef(albumId) ?: return@withContext null
             val metadata = fetchJson(metadataUrl(identifier)) ?: return@withContext null
             val block = metadata["metadata"]?.jsonObject ?: return@withContext null
@@ -319,7 +316,7 @@ class InternetArchiveSource(
     override suspend fun libraryGroupTracks(groupId: String): List<Song> =
         withContext(Dispatchers.IO) {
             val name = screenName ?: return@withContext emptyList()
-            if (groupId != FAVORITES_GROUP_ID || AppSettings.offlineForced.value) {
+            if (groupId != FAVORITES_GROUP_ID) {
                 return@withContext emptyList()
             }
             val lucene = "collection:fav-$name AND mediatype:audio"
@@ -622,7 +619,6 @@ class InternetArchiveSource(
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? =
         withContext(Dispatchers.IO) {
-            if (AppSettings.offlineForced.value) return@withContext null
             val identifier = trackId.substringBefore('/', "").takeIf { it.isNotBlank() }
                 ?: return@withContext null
             val fileName = trackId.substringAfter('/', "").takeIf { it.isNotBlank() }
@@ -647,10 +643,6 @@ class InternetArchiveSource(
 
     private suspend fun fetchJson(url: HttpUrl): JsonObject? =
         suspendCancellableCoroutine { continuation ->
-            if (AppSettings.offlineForced.value) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
             val request = Request.Builder()
                 .url(url)
                 .header("Accept", "application/json")

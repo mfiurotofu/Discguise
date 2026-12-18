@@ -69,7 +69,6 @@ class JellyfinMusicSource(
     )
 
     override suspend fun health(): SourceHealth {
-        if (offline) return SourceHealth.Unreachable("Offline mode is enabled")
         notConfiguredReason()?.let { return SourceHealth.Rejected(it) }
         return try {
             val auth = authenticate()
@@ -91,7 +90,7 @@ class JellyfinMusicSource(
         target: TrackMatcher.Target?,
     ): List<Song> {
         val term = query.trim()
-        if (term.isEmpty() || offline || !isConfigured) return emptyList()
+        if (term.isEmpty() || !isConfigured) return emptyList()
         val auth = authenticate()
         val url = endpoint("Users", auth.userId, "Items", query = mapOf(
             "UserId" to auth.userId,
@@ -109,7 +108,7 @@ class JellyfinMusicSource(
 
     override suspend fun searchAlbums(query: String, limit: Int): List<BrowseItem> {
         val term = query.trim()
-        if (term.isEmpty() || offline || !isConfigured) return emptyList()
+        if (term.isEmpty() || !isConfigured) return emptyList()
         val auth = authenticate()
         val url = endpoint("Users", auth.userId, "Items", query = mapOf(
             "UserId" to auth.userId,
@@ -139,7 +138,7 @@ class JellyfinMusicSource(
     }
 
     override suspend fun albumTracks(albumId: String): List<Song> {
-        if (offline || !isConfigured) return emptyList()
+        if (!isConfigured) return emptyList()
         return try {
             val auth = authenticate()
             val url = endpoint("Users", auth.userId, "Items", query = mapOf(
@@ -163,7 +162,7 @@ class JellyfinMusicSource(
     }
 
     override suspend fun albumDetails(albumId: String): AlbumDetailsData? {
-        if (offline || !isConfigured) return null
+        if (!isConfigured) return null
         return try {
             val auth = authenticate()
             val url = endpoint("Users", auth.userId, "Items", albumId)
@@ -242,7 +241,7 @@ class JellyfinMusicSource(
         }
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? {
-        if (offline || !isConfigured) return null
+        if (!isConfigured) return null
         val auth = authenticate()
         val mediaSource = mediaSource(trackId)
         val query = buildMap {
