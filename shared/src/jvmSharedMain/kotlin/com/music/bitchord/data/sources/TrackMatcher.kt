@@ -110,6 +110,34 @@ object TrackMatcher {
         return primary.takeUnless { it in YOUTUBE_TYPE_LABELS }.orEmpty()
     }
 
+    /**
+     * The guarded containment that stands in for an exact core match:
+     * one core appearing inside the other at a word boundary, and at
+     * least half its length. The unguarded form this replaces let a
+     * short title match any longer one that merely contained it as a
+     * substring - a different song by the same artist whose title
+     * happens to embed the wanted words mid-word or as a small part
+     * of itself. A wrong match is worse than none: it plays, or
+     * analyses, somebody else's recording under this track's name.
+     * The cases containment exists for - punctuation and symbol
+     * differences between two filings of the same title - are
+     * near-equal in length and break at word boundaries, so they
+     * still pass.
+     */
+    private fun containmentMatch(a: String, b: String): Boolean {
+        val (short, long) = if (a.length <= b.length) a to b else b to a
+        if (short.length * 2 < long.length) return false
+        var at = long.indexOf(short)
+        while (at >= 0) {
+            val beforeOk = at == 0 || long[at - 1] == ' '
+            val end = at + short.length
+            val afterOk = end == long.length || long[end] == ' '
+            if (beforeOk && afterOk) return true
+            at = long.indexOf(short, at + 1)
+        }
+        return false
+    }
+
     /** Whether both credits name at least one of the same artists. */
     fun sharesArtist(wanted: String, got: String): Boolean {
         val want = artistNames(wanted)
@@ -221,7 +249,7 @@ object TrackMatcher {
             romajiOf(wanted.core) == romajiOf(got.core) -> true
             isTranslationMatch(wanted, got) -> true
             wanted.core.length <= 3 || got.core.length <= 3 -> false
-            else -> wanted.core.contains(got.core) || got.core.contains(wanted.core)
+            else -> containmentMatch(wanted.core, got.core)
         }
         if (!isTitleMatch) return null
         // Direction matters both ways round: asking for the album cut must not
