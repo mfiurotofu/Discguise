@@ -2051,6 +2051,10 @@ fun NowPlayingScreen(
             LyricsOffsetSheet(
                 hazeState = playerHaze,
                 onDismiss = onDismissLyricsOffset,
+                songId = song.videoId,
+                lyrics = lyrics ?: emptyList(),
+                isPlaying = isPlaying,
+                currentPositionMs = { position.positionMs },
             )
         }
         lyricsShare?.let { request ->

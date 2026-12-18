@@ -346,4 +346,10 @@
     <string name="keep_playing">Continuer la lecture</string>
     <string name="keep_playing_from">De %1$s</string>
     <string name="queue_tidy">Tidy</string>
+    <string name="lyrics_auto_sync">Auto-sync</string>
+    <string name="lyrics_auto_sync_listening">Listening to vocals…</string>
+    <string name="lyrics_auto_sync_synced">Synced (%1$s)</string>
+    <string name="lyrics_auto_sync_undo">Undo</string>
+    <string name="lyrics_auto_sync_play_first">Play the song to auto-sync</string>
+    <string name="lyrics_auto_sync_failed">Couldn't detect clear vocals — try during a verse</string>
 </resources>

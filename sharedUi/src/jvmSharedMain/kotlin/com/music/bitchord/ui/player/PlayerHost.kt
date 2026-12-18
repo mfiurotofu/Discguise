@@ -133,6 +133,21 @@ interface PlayerHost {
     /** The output drawer opening: look for a watch in reach again. */
     fun refreshWatchOutput() = Unit
 
+    /** Live status of the one-tap Lyrics Auto-Sync engine (from ReChord). */
+    val lyricsAutoSync: StateFlow<LyricsAutoSyncState> get() = DefaultLyricsAutoSync
+
+    /** Starts listening to the playing song's vocals to compute the best per-song lyrics offset. */
+    fun startLyricsAutoSync(
+        songId: String,
+        lines: List<LyricLine>,
+        isPlaying: () -> Boolean,
+        currentPositionMs: () -> Long,
+        previousOffsetMs: Int,
+    ) = Unit
+
+    /** Cancels any in-progress auto-sync listening run. */
+    fun cancelLyricsAutoSync() = Unit
+
     /**
      * Auden Connect: the account's devices that are online. While another one is playing, the player itself
      * shows that session (the phone mirrors it), so the drawer only lists devices. Absent (never visible) where
@@ -354,6 +369,8 @@ interface PlayerSettingsSource {
     fun setLastPlayerScreen(value: LastPlayerScreen)
     fun setLyricsOffsetMs(value: Int)
     fun setLyricsOffsetPerSong(enabled: Boolean)
+    /** Writes one song's own lyric offset directly (auto-sync's save/undo path). Hosts without per-song storage ignore it. */
+    fun setLyricsOffsetFor(songId: String, offsetMs: Int) = Unit
     fun downloadLyricsProvider(source: LyricsSource)
     fun removeStoredLyrics(source: LyricsSource)
     /** Whether the mix popup is up, so the host lays out [smartMixPreview] for it. */
@@ -369,6 +386,16 @@ internal val PlayerSettings: PlayerSettingsSource
 /** The lyric offset sheet's range, in milliseconds either way. */
 const val MIN_LYRICS_OFFSET_MS = -5_000
 const val MAX_LYRICS_OFFSET_MS = 5_000
+
+/** The state of a lyrics auto-sync pass, as the offset sheet draws it. */
+sealed interface LyricsAutoSyncState {
+    data object Idle : LyricsAutoSyncState
+    data class Listening(val songId: String, val progress: Float) : LyricsAutoSyncState
+    data class Synced(val songId: String, val offsetMs: Int, val previousOffsetMs: Int) : LyricsAutoSyncState
+    data class Failed(val songId: String, val needsPlayback: Boolean = false) : LyricsAutoSyncState
+}
+
+private val DefaultLyricsAutoSync = MutableStateFlow<LyricsAutoSyncState>(LyricsAutoSyncState.Idle)
 
 /** A system output level, 0..1, and the means to set it. */
 interface SystemVolume {
