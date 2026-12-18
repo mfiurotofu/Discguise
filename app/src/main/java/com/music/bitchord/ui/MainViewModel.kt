@@ -3287,6 +3287,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         /** Marks a library group's page id as a source's own — see [openSourceGroupPage]. */
         private const val SOURCE_GROUP_PAGE_PREFIX = "srcgroup:"
 
+        /** An artist page built here, from the library and the sources, rather than read off YouTube Music. */
+        private const val AGG_ARTIST_PAGE_PREFIX = "aggartist:"
+
         /** The page id under which a source's library group opens. */
         fun libraryGroupPageId(configId: String, groupId: String) =
             "$SOURCE_GROUP_PAGE_PREFIX$configId::$groupId"
@@ -3451,6 +3454,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (browseId.startsWith(SOURCE_ALBUM_PAGE_PREFIX)) {
             openSourceAlbumPage(browseId, title, subtitle, thumbnailUrl)
+            return
+        }
+        if (browseId.startsWith(AGG_ARTIST_PAGE_PREFIX)) {
+            openArtistPageByName(browseId.removePrefix(AGG_ARTIST_PAGE_PREFIX))
             return
         }
         val resolved = browseTypeOf(browseId, type)
@@ -3700,6 +3707,163 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // Only once the first page is on screen: [fillIn] appends to it,
             // and has nothing to append to before this.
             more?.let { fillIn(browseId, it, thumbnailUrl ?: artwork) }
+        }
+    }
+
+    /** Name equality for matching, in the grouping's own spirit: case and padding are not identity. */
+    private fun aggNameKey(value: String): String =
+        value.trim().lowercase(java.util.Locale.ROOT).replace(Regex("\\s+"), " ")
+
+    /** The names a track credits: its byline whole, its byline split, and each per-artist ref. */
+    private fun aggCreditedNames(song: Song): Set<String> {
+        val names = mutableSetOf(aggNameKey(song.artist))
+        song.artist.split(',', '&', '\u3001', '\u30FB').forEach { names += aggNameKey(it) }
+        song.artists.forEach { names += aggNameKey(it.name) }
+        return names
+    }
+
+    private fun aggArtistMatches(song: Song, name: String): Boolean =
+        aggNameKey(name) in aggCreditedNames(song)
+
+    /**
+     * The player's artist tap, MusicBeatSP's way: an artist page built in
+     * the app — the device library's tracks by that name, shelved as the
+     * local artist page shelves them, plus the enabled sources' tracks
+     * credited to exactly that name — instead of YouTube Music's channel
+     * page. The metadata layer fills the page's blank description and
+     * picture afterwards, as it does for any artist page. An artist
+     * nothing answers to gets the same empty page an empty catalogue
+     * page gets; nothing is ever opened outside the app.
+     */
+    fun openArtistPageByName(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isBlank()) return
+        val pageId = AGG_ARTIST_PAGE_PREFIX + trimmed
+        if (_detailStack.value.lastOrNull()?.let {
+                it.browseId == pageId && it.songs is UiState.Loading
+            } == true
+        ) return
+        _detailStack.value += DetailPage(
+            browseId = pageId,
+            title = trimmed,
+            subtitle = text(R.string.artist),
+            thumbnailUrl = null,
+            songs = UiState.Loading,
+            type = BrowseType.ARTIST,
+        )
+        viewModelScope.launch { loadAggregatedArtistPage(pageId, trimmed) }
+    }
+
+    private suspend fun loadAggregatedArtistPage(pageId: String, name: String) {
+        val app = getApplication<Application>()
+        val localState = localPageState("local:all", filtered = false)
+        val localSongs = if (localState is UiState.Success) localState.data else emptyList()
+        val mine = localSongs.filter { aggArtistMatches(it, name) }
+        var sections = emptyList<HomeShelf>()
+        var description: String? = null
+        var artwork: String? = null
+        if (mine.isNotEmpty()) {
+            sections = LocalArtistShelves.of(
+                "local:all",
+                name,
+                mine,
+                app.getString(R.string.albums),
+                app.getString(R.string.singles_eps),
+            )
+            description = dev.auden.offline.ArtistInfoStore.description(name)
+            artwork = dev.auden.offline.ArtistPhotoStore.uriFor(name)
+        }
+        val sourceSongs = kotlinx.coroutines.coroutineScope {
+            val sources = runCatching { SourceRegistry.active() }.getOrNull().orEmpty()
+            sources.map { source ->
+                async {
+                    runCatching { source.search(name, limit = 25) }.getOrNull().orEmpty()
+                        .filter { aggArtistMatches(it, name) }
+                }
+            }.awaitAll().flatten()
+        }
+        val seen = mine.map { aggNameKey(it.title) + "|" + aggNameKey(it.artist) }.toMutableSet()
+        val extra = sourceSongs.filter { seen.add(aggNameKey(it.title) + "|" + aggNameKey(it.artist)) }
+        val all = mine + extra
+        val state: UiState<List<Song>> =
+            if (all.isEmpty()) UiState.Error(text(R.string.no_tracks_here)) else UiState.Success(all)
+        _detailStack.value = _detailStack.value.map {
+            if (it.browseId == pageId) {
+                it.copy(
+                    songs = state,
+                    sections = sections,
+                    description = description ?: it.description,
+                    thumbnailUrl = artwork ?: it.thumbnailUrl,
+                )
+            } else {
+                it
+            }
+        }
+        // The metadata layer completes an artist page's blanks, as in the
+        // catalogue path (see enrichArtistPage's call site in openDetail).
+        if (state is UiState.Success && (description.isNullOrBlank() || artwork.isNullOrBlank())) {
+            val page = _detailStack.value.firstOrNull { it.browseId == pageId } ?: return
+            val enriched = runCatching { MetadataEnricher.enrichArtistPage(page) }.getOrNull() ?: return
+            if (enriched == page) return
+            _detailStack.value = _detailStack.value.map {
+                if (it.browseId == pageId) {
+                    it.copy(
+                        description = it.description?.takeIf { d -> d.isNotBlank() } ?: enriched.description,
+                        thumbnailUrl = it.thumbnailUrl?.takeIf { u -> u.isNotBlank() } ?: enriched.thumbnailUrl,
+                    )
+                } else {
+                    it
+                }
+            }
+        }
+    }
+
+    /**
+     * The player's title tap: the song's album page, resolved the way the
+     * app resolves pages — a browse id the song already carries opens
+     * directly; a local file opens its album in the device library's
+     * grouping; a source track asks the sources for that album by name
+     * and opens the first whose credit answers to the song's artist.
+     * Nothing found opens nothing: no YouTube search stands behind this
+     * any more.
+     */
+    fun openAlbumPageForSong(song: Song) {
+        val albumId = song.albumId
+        if (!albumId.isNullOrBlank()) {
+            openDetail(albumId, song.albumName ?: song.title, song.artist, song.thumbnailUrl, BrowseType.ALBUM)
+            return
+        }
+        val albumName = song.albumName?.trim().orEmpty()
+        if (albumName.isBlank()) return
+        if (song.localUri != null) {
+            openDetail(
+                LocalGroups.albumPageId("local:all", albumName),
+                albumName,
+                song.artist,
+                song.thumbnailUrl,
+                BrowseType.ALBUM,
+            )
+            return
+        }
+        viewModelScope.launch {
+            val sources = runCatching { SourceRegistry.active() }.getOrNull().orEmpty()
+            for (source in sources) {
+                val albums = runCatching {
+                    source.searchAlbums("$albumName ${song.artist}", limit = 10)
+                }.getOrNull().orEmpty()
+                val hit = albums.firstOrNull {
+                    aggNameKey(it.subtitle) == aggNameKey(song.artist) ||
+                        aggNameKey(it.subtitle).contains(aggNameKey(song.artist))
+                } ?: continue
+                openDetail(
+                    sourceAlbumPageId(source.configId, hit.browseId),
+                    hit.title,
+                    hit.subtitle,
+                    hit.thumbnailUrl ?: song.thumbnailUrl,
+                    BrowseType.ALBUM,
+                )
+                return@launch
+            }
         }
     }
 

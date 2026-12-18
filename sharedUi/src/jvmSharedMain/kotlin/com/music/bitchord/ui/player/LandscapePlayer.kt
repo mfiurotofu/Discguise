@@ -422,7 +422,7 @@ internal fun LandscapeCredits(
     showRevertCue: Boolean,
     onToggleLike: () -> Unit,
     onOpenMenu: () -> Unit,
-    onOpenAlbum: (String) -> Unit,
+    onOpenAlbum: (Song) -> Unit,
     /** Null browse id for anyone but the lead credit — see [NowPlayingScreen]. */
     onOpenArtist: (browseId: String?, name: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -448,7 +448,7 @@ internal fun LandscapeCredits(
                     } else {
                         null
                     },
-                    modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
+                    modifier = Modifier.opensSongPage(song, onOpenAlbum),
                 )
                 Spacer(Modifier.height(2.dp))
                 ArtistCreditsMarquee(

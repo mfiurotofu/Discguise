@@ -3387,55 +3387,20 @@ private fun BitChordApp(
             },
             // Pushed over whatever page is under the player, so back from it
             // returns there.
-            onOpenAlbum = { id ->
+            onOpenAlbum = { tapped ->
                 dismissPlayer()
-                viewModel.openDetail(
-                    id,
-                    song.albumName ?: song.title,
-                    song.artist,
-                    song.thumbnailUrl,
-                    BrowseType.ALBUM,
-                )
+                viewModel.openAlbumPageForSong(tapped)
             },
-            // A credit with a channel id opens that channel straight away.
-            // YouTube does not give one to every credited artist - on a two-artist
-            // track it linked only the first, and neither the byline nor the
-            // album header had the second - so the rest go by name, through a
-            // lookup that opens a page only when the answer is that name
-            // exactly. Otherwise nothing opens, which beats opening a stranger.
-            //
-            // No artwork: this track's cover isn't the artist's
-            // picture, and the page fills its own in once loaded.
-            onOpenArtist = { id, name ->
+            // A credit opens the artist's page as this app builds it: from
+            // the device library and the sources, by name — MusicBeatSP's
+            // way. The channel id a YouTube credit carries is deliberately
+            // not followed: YouTube Music's artist page is no longer where
+            // a tap inside the player leads. A name nothing in the library
+            // or the sources answers to opens an empty page, and a blank
+            // name opens nothing.
+            onOpenArtist = { _, name ->
                 dismissPlayer()
-                if (id != null) {
-                    viewModel.openDetail(
-                        id,
-                        name,
-                        context.getString(R.string.artist),
-                        null,
-                        BrowseType.ARTIST,
-                    )
-                } else {
-                    scope.launch {
-                        val found = YtMusicRepository.findArtistPageId(name).getOrNull()
-                        if (found != null) {
-                            viewModel.openDetail(
-                                found,
-                                name,
-                                context.getString(R.string.artist),
-                                null,
-                                BrowseType.ARTIST,
-                            )
-                        } else {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.couldnt_find, name),
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        }
-                    }
-                }
+                viewModel.openArtistPageByName(name)
             },
             onOpenPlaybackSource = openSource@{
                 val sourceType = displayedSong.playbackSourceType ?: PlaybackSourceType.QUEUE
@@ -6027,15 +5992,23 @@ private fun BitChordApp(
                     }
                 },
                 onOpenAlbum = { id ->
-                    openPage(
-                        id,
-                        song.albumName ?: song.title,
-                        song.artist,
-                        BrowseType.ALBUM,
-                    )
+                    if (fromPlayer) {
+                        viewModel.openAlbumPageForSong(song)
+                    } else {
+                        openPage(
+                            id,
+                            song.albumName ?: song.title,
+                            song.artist,
+                            BrowseType.ALBUM,
+                        )
+                    }
                 },
                 onOpenArtist = { id ->
-                    openPage(id, song.artist, context.getString(R.string.artist), BrowseType.ARTIST)
+                    if (fromPlayer) {
+                        viewModel.openArtistPageByName(song.artist)
+                    } else {
+                        openPage(id, song.artist, context.getString(R.string.artist), BrowseType.ARTIST)
+                    }
                 },
                 // The player backfills its own track; any other row is
                 // looked up as the menu opens — see `needsLinks` above.
