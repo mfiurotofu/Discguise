@@ -3131,4 +3131,6 @@
     <string name="home_ai_enable_analysis">Home AI mood analysis</string>
     <string name="home_ai_download_action">Download model</string>
     <string name="home_ai_delete_model">Delete mood analysis model</string>
+    <string name="home_reco_discover">Discover</string>
+    <string name="home_reco_charts">Charts</string>
 </resources>

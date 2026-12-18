@@ -222,6 +222,14 @@ class BandcampSource(
      * an error). A tag that normalizes to nothing, or one the catalogue
      * does not hold, answers empty.
      */
+    /**
+     * Bandcamp's recommendation rail is Discover itself with no tag
+     * chosen: the site-wide best-selling albums, in Discover's own
+     * order - the same call [tagAlbums] makes with a tag.
+     */
+    override suspend fun recommendationAlbums(): List<BrowseItem> =
+        discoverAlbums(tagNormNames = emptyList(), size = 24)
+
     override suspend fun tagAlbums(tag: String): List<BrowseItem> =
         withContext(Dispatchers.IO) {
             val norm = normalizeTagName(tag)

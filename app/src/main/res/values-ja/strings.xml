@@ -3169,4 +3169,6 @@
     <string name="home_ai_enable_analysis">ホームAIの気分分析</string>
     <string name="home_ai_download_action">モデルをダウンロード</string>
     <string name="home_ai_delete_model">気分分析モデルを削除</string>
+    <string name="home_reco_discover">ディスカバー</string>
+    <string name="home_reco_charts">チャート</string>
 </resources>
