@@ -19,6 +19,14 @@ expect fun StatusBarIcons(dark: Boolean)
 expect fun HideStatusBar(hidden: Boolean)
 
 /**
+ * Takes the navigation bar off the window this is composed in while [hidden],
+ * and puts it back when this leaves composition. A swipe in from the bottom
+ * edge still shows it for a moment. Nothing on a platform without one.
+ */
+@Composable
+expect fun HideNavigationBar(hidden: Boolean)
+
+/**
  * Takes both system bars off the window while [hidden], for a video playing
  * full screen; a swipe in from an edge shows them for a moment. Puts them back
  * when this leaves composition.
