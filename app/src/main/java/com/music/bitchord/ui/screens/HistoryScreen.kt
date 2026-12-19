@@ -11,6 +11,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,8 @@ fun HistoryScreen(
     isPlaying: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val showArtwork by com.music.bitchord.data.settings.AppSettings.showPlayHistorySongArtwork
+        .collectAsStateWithLifecycle()
     // "Select all", while songs are being picked here, is the whole history.
     val selection = LocalSongSelection.current
     val selecting = selection?.selecting == true
@@ -77,6 +81,7 @@ fun HistoryScreen(
                 itemsIndexed(songs) { index, song ->
                     SongRow(
                         song = song,
+                        showArtwork = showArtwork,
                         onClick = { onSongClick(songs, index) },
                         onLongPress = { onSongLongPress(song) },
                         onSwipeToQueue = { onSongSwipe(song) },

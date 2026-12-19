@@ -38,6 +38,9 @@ interface AppUiHost {
     /** Draws track rows' thumbnails at the artwork's own shape rather than filling their frames. */
     val keepOriginalArtworkAspectRatio: StateFlow<Boolean>
 
+    /** Whether local songs among the search results carry their sleeves. */
+    val localSearchCollectionSongArtwork: StateFlow<Boolean>
+
     /**
      * Moves a queue row into Next in queue, as a swipe on it asks. False where the host can't — the swipe then
      * only removes.

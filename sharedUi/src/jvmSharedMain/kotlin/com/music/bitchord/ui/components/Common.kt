@@ -370,6 +370,10 @@ fun SongRow(
     originIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     /** What kind of result this is ("Song"), put before the artist on lists that mix kinds, as search does. */
     typeLabel: String? = null,
+    /** Whether the row carries its sleeve at all. A list read as plain words — a history, say — can leave it off. */
+    showArtwork: Boolean = true,
+    /** Whether an unknown artist leaves the row's second line to its other facts. */
+    hideUnknownArtist: Boolean = false,
 ) {
     // While a selection is being made the row is a tick box: a tap picks it,
     // and the hold, the swipe and the ⋮ wait until the selection is closed.
@@ -400,6 +404,8 @@ fun SongRow(
             hideFormat = hideFormat,
             originIcon = originIcon,
             typeLabel = typeLabel,
+            showArtwork = showArtwork,
+            hideUnknownArtist = hideUnknownArtist,
         )
     }
 }
@@ -555,6 +561,8 @@ private fun SongRowContent(
     originIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     /** What kind of result this is ("Song"), put before the artist on lists that mix kinds, as search does. */
     typeLabel: String? = null,
+    showArtwork: Boolean = true,
+    hideUnknownArtist: Boolean = false,
 ) {
     val titleColor by animateColorAsState(
         targetValue = if (isCurrent && !searchPlayingStyle) activeTint else MaterialTheme.colorScheme.onBackground,
@@ -613,7 +621,7 @@ private fun SongRowContent(
                     )
                 }
             }
-        } else {
+        } else if (showArtwork) {
             Box(Modifier.trackArtSize(52.dp, song.isVideo)) {
                 AsyncImage(
                     model = com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
@@ -633,7 +641,7 @@ private fun SongRowContent(
         // A number is followed by the page gutter again, so the gap from the
         // screen edge to the number and from the number to the title match,
         // whatever its digit count.
-        Spacer(Modifier.width(if (trackNumber == null) 14.dp else PAGE_GUTTER))
+        Spacer(Modifier.width(if (trackNumber != null) PAGE_GUTTER else if (showArtwork) 14.dp else 0.dp))
         Column(Modifier.weight(1f)) {
             if (originIcon != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -653,7 +661,9 @@ private fun SongRowContent(
             Spacer(Modifier.height(2.dp))
             val subtitle = listOfNotNull(
                 typeLabel,
-                song.artist.takeIf { it.isNotBlank() },
+                // The player's own yardstick for an unknown artist: the
+                // words the metadata fell back to.
+                song.artist.takeIf { it.isNotBlank() && !(hideUnknownArtist && it == "Unknown Artist") },
                 song.downloadFormat.takeUnless { hideFormat },
             ).joinToString(" · ")
             val quality = if (showSourceQuality) song.sourceQualityBadge() else null
