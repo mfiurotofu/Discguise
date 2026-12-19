@@ -108,4 +108,16 @@ class DecliningAudioProcessorChainTest {
         assertEquals(format, wrapped.configure(format))
         assertTrue(wrapped.isActive)
     }
+
+    @Test
+    fun flushReachesSonicThroughBothOverloads() {
+        // Media3 1.11's Sonic implements only flush(StreamMetadata); the
+        // no-arg AudioProcessor.flush() default throws IllegalStateException
+        // by design. The wrapper must carry both overloads across, or the
+        // sink's first flush kills every track after configure succeeded.
+        val sonic = chainWith().audioProcessors.last()
+        sonic.configure(AudioProcessor.AudioFormat(44_100, 2, C.ENCODING_PCM_16BIT))
+        sonic.flush()
+        sonic.flush(AudioProcessor.StreamMetadata.DEFAULT)
+    }
 }
