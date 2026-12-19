@@ -1749,23 +1749,23 @@ internal fun List<Song>.sortedForFavorites(sort: FavoriteSongSort, browseId: Str
     if (!com.music.bitchord.data.OfflinePlaylists.isLikedPage(browseId)) return this
     return when (sort) {
         FavoriteSongSort.DEFAULT -> this
-        FavoriteSongSort.TITLE_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
-        FavoriteSongSort.TITLE_DESC -> sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
+        FavoriteSongSort.TITLE_ASC -> sortedBy { it.title.lowercase(Locale.ROOT) }
+        FavoriteSongSort.TITLE_DESC -> sortedByDescending { it.title.lowercase(Locale.ROOT) }
         FavoriteSongSort.ARTIST_ASC -> sortedWith(
-            compareBy<Song>(String.CASE_INSENSITIVE_ORDER) { it.artist }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+            compareBy<Song, String> { it.artist.lowercase(Locale.ROOT) }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
         )
         FavoriteSongSort.ARTIST_DESC -> sortedWith(
-            compareByDescending<Song>(String.CASE_INSENSITIVE_ORDER) { it.artist }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+            compareByDescending<Song, String> { it.artist.lowercase(Locale.ROOT) }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
         )
         FavoriteSongSort.ALBUM_ASC -> sortedWith(
-            compareBy<Song>(String.CASE_INSENSITIVE_ORDER) { it.albumName.orEmpty() }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+            compareBy<Song, String> { it.albumName.orEmpty().lowercase(Locale.ROOT) }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
         )
         FavoriteSongSort.ALBUM_DESC -> sortedWith(
-            compareByDescending<Song>(String.CASE_INSENSITIVE_ORDER) { it.albumName.orEmpty() }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+            compareByDescending<Song, String> { it.albumName.orEmpty().lowercase(Locale.ROOT) }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
         )
     }
 }

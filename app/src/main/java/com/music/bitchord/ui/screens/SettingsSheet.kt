@@ -2996,8 +2996,11 @@ fun SettingsScreen(
                 )
             }
         }
-        val libraryHeader = stringResource(R.string.library)
-        SearchableSettingsGroup(header = libraryHeader, query = query) {
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.library),
+            dividerStart = ROW_INSET,
+        ) {
             val localAlbumSortTitle = stringResource(R.string.ps_local_album_sort)
             row(localAlbumSortTitle, "sort", "local", "albums", "order", "library") {
                 SettingsRow(
