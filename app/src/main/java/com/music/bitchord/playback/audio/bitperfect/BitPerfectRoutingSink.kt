@@ -50,11 +50,18 @@ import java.nio.ByteBuffer
  * starts on the phone's speaker in between. Settings that both sinks must hold
  * (attributes, session, volume, listener) are always given to both, so
  * whichever one is chosen next is already up to date.
+ *
+ * The [emergency] sink is the reserve for the one failure this routing
+ * cannot absorb on its own: [normal] refusing a format at `configure`
+ * time. That refusal reaches the renderer as a dead track, so the stream
+ * is handed to a plain stock sink instead — no DSP, but playing — and
+ * every later configure tries [normal] first again.
  */
 @OptIn(UnstableApi::class)
 internal class BitPerfectRoutingSink(
     private val normal: AudioSink,
     private val bitPerfect: BitPerfectAudioSink,
+    private val emergency: AudioSink? = null,
 ) : AudioSink {
 
     private var active: AudioSink = normal
@@ -77,15 +84,37 @@ internal class BitPerfectRoutingSink(
                 bitPerfect
             } catch (error: AudioSink.ConfigurationException) {
                 Log.i(TAG, "Using normal output: ${error.message}")
-                normal.configure(audioSinkConfig)
-                normal
+                configureNormal(audioSinkConfig)
             }
         } else {
-            normal.configure(audioSinkConfig)
-            normal
+            configureNormal(audioSinkConfig)
         }
         switchTo(target)
     }
+
+    /**
+     * Configures [normal], or [emergency] when [normal] refuses the format.
+     *
+     * A refusal here is the whole DSP chain's, and it is total: the
+     * renderer takes a [AudioSink.ConfigurationException] out of
+     * `configure` as a failed track, so one stage that cannot take the
+     * stream's format would silence every track in the library alike. The
+     * plain sink has no chain to refuse with, so the stream plays there
+     * without the effects rather than not at all. [normal] is tried first
+     * on every configure, so repairing the chain — or the setting that
+     * armed the stage at fault — restores the full path on the next track
+     * by itself.
+     */
+    private fun configureNormal(audioSinkConfig: AudioSink.AudioSinkConfig): AudioSink =
+        try {
+            normal.configure(audioSinkConfig)
+            normal
+        } catch (error: AudioSink.ConfigurationException) {
+            val spare = emergency ?: throw error
+            Log.w(TAG, "Primary output refused the format; continuing on the plain output", error)
+            spare.configure(audioSinkConfig)
+            spare
+        }
 
     override fun handleBuffer(
         buffer: ByteBuffer,
@@ -180,11 +209,13 @@ internal class BitPerfectRoutingSink(
         retiring = null
         normal.reset()
         bitPerfect.reset()
+        emergency?.reset()
     }
 
     override fun release() {
         normal.release()
         bitPerfect.release()
+        emergency?.release()
     }
 
     override fun handleDiscontinuity() = active.handleDiscontinuity()
@@ -259,13 +290,14 @@ internal class BitPerfectRoutingSink(
         Log.w(TAG, "Bit-perfect output failed; continuing on normal output", error)
         bitPerfect.reset()
         active = normal
-        lastConfig?.let(normal::configure)
-        if (playing) normal.play()
+        lastConfig?.let { active = configureNormal(it) }
+        if (playing) active.play()
     }
 
     private inline fun both(action: (AudioSink) -> Unit) {
         action(normal)
         action(bitPerfect)
+        emergency?.let(action)
     }
 
     private companion object {
