@@ -308,6 +308,8 @@ interface PlayerSettingsSource {
     val fullBleedArtwork: StateFlow<Boolean>
     /** How far the full-screen artwork is zoomed in: 1 = as framed, up to 1.5. Multiplies the cover's own play-state zoom. */
     val artworkZoomScale: StateFlow<Float>
+    /** Draws the player's cover at the artwork's own shape rather than filling its frame. */
+    val keepOriginalArtworkAspectRatio: StateFlow<Boolean>
     val hideSongStatus: StateFlow<Boolean>
     val showQueueHistory: StateFlow<Boolean>
     val hideVolumeBar: StateFlow<Boolean>
