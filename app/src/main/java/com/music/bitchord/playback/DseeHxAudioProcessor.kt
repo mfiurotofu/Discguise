@@ -469,7 +469,14 @@ class DseeHxAudioProcessor : BaseAudioProcessor() {
     }
 
     private fun ensurePendingCapacity(required: Int) {
-        if (pendingBytes.size < required) pendingBytes = ByteArray(required.coerceAtLeast(4096))
+        if (pendingBytes.size < required) {
+            // Grow by copying: the bytes already pending are the head of
+            // the next hop, and replacing the array without them would
+            // silently feed the kernel zeros in their place.
+            val grown = ByteArray(required.coerceAtLeast(4096))
+            System.arraycopy(pendingBytes, 0, grown, 0, pendingByteCount)
+            pendingBytes = grown
+        }
     }
 
     private fun ensureFloatCapacity(required: Int) {
