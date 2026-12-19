@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -169,10 +170,14 @@ fun SystemBarIcons(dark: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
     val window = findWindow(view) ?: return
+    val forceWhiteNav by com.music.bitchord.data.settings.AppSettings.forceWhiteNavigationBar
+        .collectAsStateWithLifecycle()
     SideEffect {
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = dark
-            isAppearanceLightNavigationBars = dark
+            // White navigation glyphs whatever the page, when asked: the
+            // light-appearance flag is what asks the system for dark ones.
+            isAppearanceLightNavigationBars = dark && !forceWhiteNav
         }
     }
 }
