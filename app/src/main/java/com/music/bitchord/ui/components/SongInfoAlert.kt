@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -36,6 +39,7 @@ import com.music.bitchord.data.SongInfo
 import com.music.bitchord.data.SongInfoRepository
 import com.music.bitchord.data.compactCount
 import com.music.bitchord.data.model.Song
+import coil3.compose.AsyncImage
 import dev.chrisbanes.haze.HazeState
 
 /**
@@ -73,11 +77,36 @@ fun SongInfoAlert(hazeState: HazeState) {
         value = null
         value = SongInfoRepository.load(song)
     }
-    val onSurface = MaterialTheme.colorScheme.onSurface
+    val frosted by com.music.bitchord.data.settings.AppSettings.frostedPlayerDetails
+        .collectAsStateWithLifecycle()
+    val artworkBackdrop by com.music.bitchord.data.settings.AppSettings.detailsSheetArtworkBackdrop
+        .collectAsStateWithLifecycle()
+    // Over the song's own cover the words go white, as the player's do.
+    val onSurface = if (artworkBackdrop) Color.White else MaterialTheme.colorScheme.onSurface
     val unavailable = stringResource(R.string.song_info_unavailable)
 
-    AlertScaffold(hazeState = hazeState, onDismiss = SongInfoRequest::close, width = 300.dp) {
+    AlertScaffold(
+        hazeState = hazeState,
+        onDismiss = SongInfoRequest::close,
+        width = 300.dp,
+        frosted = frosted,
+    ) {
         val close = animatedExit(SongInfoRequest::close)
+        Box(Modifier.fillMaxWidth()) {
+            if (artworkBackdrop) {
+                rememberRemoteArtworkUrl(song)?.let { backdropUrl ->
+                    AsyncImage(
+                        model = backdropUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                    // A scrim at the strength the player's own captions
+                    // sit on, so the rows read as they do over the sleeve.
+                    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.55f)))
+                }
+            }
+            Column {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -177,6 +206,8 @@ fun SongInfoAlert(hazeState: HazeState) {
             AlertAction(label = stringResource(R.string.song_info_retry), emphasised = false, onClick = { retry++ })
         }
         AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = close)
+            }
+        }
     }
 }
 
