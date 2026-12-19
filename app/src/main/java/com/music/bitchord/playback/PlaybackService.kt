@@ -8213,47 +8213,49 @@ class PlaybackService : MediaLibraryService() {
                     enableAudioTrackPlaybackParams || enableFloatOutput,
                 )
                 .setAudioProcessorChain(
-                    DefaultAudioSink.DefaultAudioProcessorChain(
-                        arrayOf<AudioProcessor>(
-                            DseeHxAudioProcessor().also { processor ->
-                                dseeProcessors.add(processor)
-                                armDseeProcessors()
-                            },
-                            ConvolutionEqAudioProcessor().also { processor ->
-                                convolutionProcessors.add(processor)
-                                armConvolutionProcessors()
-                            },
-                            ParametricEqAudioProcessor().also { processor ->
-                                parametricEqProcessors.add(processor)
-                                armParametricEqProcessors()
-                            },
-                            StereoWidthAudioProcessor().also { processor ->
-                                stereoWidthProcessors.add(processor)
-                                armStereoWidthProcessors()
-                            },
-                            DarPcmUpsamplingAudioProcessor().also { processor ->
-                                darProcessors.add(processor)
-                                armDarProcessors()
-                            },
-                            // Last of the shapers, where upstream puts it
-                            // (after its whole chain): the surround stage
-                            // renders the finished stereo image into a
-                            // multichannel one for the platform
-                            // spatializer, so everything else must
-                            // already have had its say.
-                            Surround360AudioProcessor().also { processor ->
-                                surroundProcessors.add(processor)
-                                armSurroundProcessors()
-                            },
+                    DecliningAudioProcessorChain(
+                        DefaultAudioSink.DefaultAudioProcessorChain(
+                            arrayOf<AudioProcessor>(
+                                DseeHxAudioProcessor().also { processor ->
+                                    dseeProcessors.add(processor)
+                                    armDseeProcessors()
+                                },
+                                ConvolutionEqAudioProcessor().also { processor ->
+                                    convolutionProcessors.add(processor)
+                                    armConvolutionProcessors()
+                                },
+                                ParametricEqAudioProcessor().also { processor ->
+                                    parametricEqProcessors.add(processor)
+                                    armParametricEqProcessors()
+                                },
+                                StereoWidthAudioProcessor().also { processor ->
+                                    stereoWidthProcessors.add(processor)
+                                    armStereoWidthProcessors()
+                                },
+                                DarPcmUpsamplingAudioProcessor().also { processor ->
+                                    darProcessors.add(processor)
+                                    armDarProcessors()
+                                },
+                                // Last of the shapers, where upstream puts it
+                                // (after its whole chain): the surround stage
+                                // renders the finished stereo image into a
+                                // multichannel one for the platform
+                                // spatializer, so everything else must
+                                // already have had its say.
+                                Surround360AudioProcessor().also { processor ->
+                                    surroundProcessors.add(processor)
+                                    armSurroundProcessors()
+                                },
+                            ),
+                            SilenceSkippingAudioProcessor(
+                                MIN_SILENCE_US,
+                                SilenceSkippingAudioProcessor.DEFAULT_SILENCE_RETENTION_RATIO,
+                                SilenceSkippingAudioProcessor.DEFAULT_MAX_SILENCE_TO_KEEP_DURATION_US,
+                                SilenceSkippingAudioProcessor.DEFAULT_MIN_VOLUME_TO_KEEP_PERCENTAGE,
+                                SilenceSkippingAudioProcessor.DEFAULT_SILENCE_THRESHOLD_LEVEL,
+                            ),
+                            SonicAudioProcessor(),
                         ),
-                        Pcm16SilenceSkippingAudioProcessor(
-                            MIN_SILENCE_US,
-                            SilenceSkippingAudioProcessor.DEFAULT_SILENCE_RETENTION_RATIO,
-                            SilenceSkippingAudioProcessor.DEFAULT_MAX_SILENCE_TO_KEEP_DURATION_US,
-                            SilenceSkippingAudioProcessor.DEFAULT_MIN_VOLUME_TO_KEEP_PERCENTAGE,
-                            SilenceSkippingAudioProcessor.DEFAULT_SILENCE_THRESHOLD_LEVEL,
-                        ),
-                        SonicAudioProcessor(),
                     ),
                 )
                 .build()
