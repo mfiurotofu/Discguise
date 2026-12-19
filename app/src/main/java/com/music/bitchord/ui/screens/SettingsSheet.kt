@@ -232,6 +232,11 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.scrobbling.LastFM
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.MainNavigationTabOrder
+import com.music.bitchord.data.settings.PlaylistArtworkVibrancy
+import com.music.bitchord.data.settings.ScreenOrientationMode
+import com.music.bitchord.data.settings.StartupTab
+import com.music.bitchord.ui.player.LyricsTextAlignment
 import com.music.bitchord.data.settings.ArtistSort
 import com.music.bitchord.data.settings.CollectionSort
 import com.music.bitchord.data.settings.FavoriteSongSort
@@ -1740,6 +1745,88 @@ fun SettingsScreen(
             }
         }
 
+        if (shows(SettingsCategory.PLAYBACK)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_lyrics_display),
+            dividerStart = ROW_INSET,
+        ) {
+            val keepScreenOnDuringLyrics by AppSettings.keepScreenOnDuringLyrics.collectAsStateWithLifecycle()
+            val showLyricsCloseButton by AppSettings.showLyricsCloseButton.collectAsStateWithLifecycle()
+            val hideLyricsStatusText by AppSettings.hideLyricsStatusText.collectAsStateWithLifecycle()
+            val hideLyricsUnavailableLabel by AppSettings.hideLyricsUnavailableLabel.collectAsStateWithLifecycle()
+            val hideLyricsSavedMessage by AppSettings.hideLyricsSavedMessage.collectAsStateWithLifecycle()
+            val hideLyricsTranslationProgress by AppSettings.hideLyricsTranslationProgress.collectAsStateWithLifecycle()
+            val keepScreenOnDuringLyricsTitle = stringResource(R.string.ps_keep_screen_on_during_lyrics)
+            row(keepScreenOnDuringLyricsTitle, "lyrics", "screen on", "awake", "keep", "display") {
+                SettingsRow(
+                    title = keepScreenOnDuringLyricsTitle,
+                    trailing = { IosSwitch(checked = keepScreenOnDuringLyrics, onCheckedChange = AppSettings::setKeepScreenOnDuringLyrics) },
+                    onClick = { AppSettings.setKeepScreenOnDuringLyrics(!keepScreenOnDuringLyrics) },
+                )
+            }
+            val showLyricsCloseButtonTitle = stringResource(R.string.ps_show_lyrics_close_button)
+            row(showLyricsCloseButtonTitle, "lyrics", "close", "button", "dismiss") {
+                SettingsRow(
+                    title = showLyricsCloseButtonTitle,
+                    trailing = { IosSwitch(checked = showLyricsCloseButton, onCheckedChange = AppSettings::setShowLyricsCloseButton) },
+                    onClick = { AppSettings.setShowLyricsCloseButton(!showLyricsCloseButton) },
+                )
+            }
+            val hideLyricsStatusTextTitle = stringResource(R.string.ps_hide_lyrics_status_text)
+            row(hideLyricsStatusTextTitle, "lyrics", "status", "hide", "text", "loading") {
+                SettingsRow(
+                    title = hideLyricsStatusTextTitle,
+                    trailing = { IosSwitch(checked = hideLyricsStatusText, onCheckedChange = AppSettings::setHideLyricsStatusText) },
+                    onClick = { AppSettings.setHideLyricsStatusText(!hideLyricsStatusText) },
+                )
+            }
+            val hideLyricsUnavailableLabelTitle = stringResource(R.string.ps_hide_lyrics_unavailable_label)
+            row(hideLyricsUnavailableLabelTitle, "lyrics", "unavailable", "hide", "label", "none") {
+                SettingsRow(
+                    title = hideLyricsUnavailableLabelTitle,
+                    trailing = { IosSwitch(checked = hideLyricsUnavailableLabel, onCheckedChange = AppSettings::setHideLyricsUnavailableLabel) },
+                    onClick = { AppSettings.setHideLyricsUnavailableLabel(!hideLyricsUnavailableLabel) },
+                )
+            }
+            val hideLyricsSavedMessageTitle = stringResource(R.string.ps_hide_lyrics_saved_message)
+            row(hideLyricsSavedMessageTitle, "lyrics", "saved", "message", "hide", "note") {
+                SettingsRow(
+                    title = hideLyricsSavedMessageTitle,
+                    trailing = { IosSwitch(checked = hideLyricsSavedMessage, onCheckedChange = AppSettings::setHideLyricsSavedMessage) },
+                    onClick = { AppSettings.setHideLyricsSavedMessage(!hideLyricsSavedMessage) },
+                )
+            }
+            val hideLyricsTranslationProgressTitle = stringResource(R.string.ps_hide_lyrics_translation_progress)
+            row(hideLyricsTranslationProgressTitle, "lyrics", "translation", "progress", "spinner", "hide") {
+                SettingsRow(
+                    title = hideLyricsTranslationProgressTitle,
+                    trailing = { IosSwitch(checked = hideLyricsTranslationProgress, onCheckedChange = AppSettings::setHideLyricsTranslationProgress) },
+                    onClick = { AppSettings.setHideLyricsTranslationProgress(!hideLyricsTranslationProgress) },
+                )
+            }
+            val lyricsFontScale by AppSettings.lyricsFontScale.collectAsStateWithLifecycle()
+            val lyricsFontScaleTitle = stringResource(R.string.ps_lyrics_font_scale)
+            row(lyricsFontScaleTitle, "lyrics", "font", "size", "scale", "text") {
+                SliderRow(
+                    title = lyricsFontScaleTitle,
+                    value = "${(lyricsFontScale * 100).roundToInt()}%",
+                    sliderValue = lyricsFontScale,
+                    onSliderValue = { AppSettings.setLyricsFontScale(it) },
+                    valueRange = 0.5f..2f,
+                    steps = 14,
+                )
+            }
+            val lyricsTextAlignment by AppSettings.lyricsTextAlignment.collectAsStateWithLifecycle()
+            val lyricsTextAlignmentTitle = stringResource(R.string.ps_lyrics_text_alignment)
+            row(lyricsTextAlignmentTitle, "lyrics", "alignment", "align", "center", "left", "right") {
+                SettingsRow(
+                    title = lyricsTextAlignmentTitle,
+                    value = lyricsAlignmentLabel(lyricsTextAlignment),
+                    onClick = { onOpenChoice(SettingsChoiceKind.LYRICS_TEXT_ALIGNMENT) },
+                )
+            }
+        }
+
         if (shows(SettingsCategory.DJ) && djEnabled) SearchableSettingsGroup(
             search,
             header = stringResource(R.string.offline_dj_section),
@@ -3236,6 +3323,331 @@ fun SettingsScreen(
                         onClick = { AppSettings.setPlayerDetailsActionVisible(action, !actionOn) },
                     )
                 }
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_mini_player),
+            dividerStart = ROW_INSET,
+        ) {
+            val miniPlayerArtworkColor by AppSettings.miniPlayerArtworkColor.collectAsStateWithLifecycle()
+            val miniPlayerPlayerBackgroundColor by AppSettings.miniPlayerPlayerBackgroundColor.collectAsStateWithLifecycle()
+            val miniPlayerArtworkOutline by AppSettings.miniPlayerArtworkOutline.collectAsStateWithLifecycle()
+            val miniPlayerPreviousButton by AppSettings.miniPlayerPreviousButton.collectAsStateWithLifecycle()
+            val miniPlayerUseDoubleArrowSkipButtons by AppSettings.miniPlayerUseDoubleArrowSkipButtons.collectAsStateWithLifecycle()
+            val miniPlayerSwipeUpExpands by AppSettings.miniPlayerSwipeUpExpands.collectAsStateWithLifecycle()
+            val hideUnknownMiniPlayerArtist by AppSettings.hideUnknownMiniPlayerArtist.collectAsStateWithLifecycle()
+            val navigationBarMatchesMiniPlayerColor by AppSettings.navigationBarMatchesMiniPlayerColor.collectAsStateWithLifecycle()
+            val navigationBarPlayerBackgroundColor by AppSettings.navigationBarPlayerBackgroundColor.collectAsStateWithLifecycle()
+            val miniPlayerArtworkColorTitle = stringResource(R.string.ps_mini_player_artwork_color)
+            row(miniPlayerArtworkColorTitle, "mini player", "artwork", "color", "colour", "palette") {
+                SettingsRow(
+                    title = miniPlayerArtworkColorTitle,
+                    trailing = { IosSwitch(checked = miniPlayerArtworkColor, onCheckedChange = AppSettings::setMiniPlayerArtworkColor) },
+                    onClick = { AppSettings.setMiniPlayerArtworkColor(!miniPlayerArtworkColor) },
+                )
+            }
+            val miniPlayerPlayerBackgroundColorTitle = stringResource(R.string.ps_mini_player_player_background_color)
+            row(miniPlayerPlayerBackgroundColorTitle, "mini player", "player", "background", "color", "colour") {
+                SettingsRow(
+                    title = miniPlayerPlayerBackgroundColorTitle,
+                    trailing = { IosSwitch(checked = miniPlayerPlayerBackgroundColor, onCheckedChange = AppSettings::setMiniPlayerPlayerBackgroundColor) },
+                    onClick = { AppSettings.setMiniPlayerPlayerBackgroundColor(!miniPlayerPlayerBackgroundColor) },
+                )
+            }
+            val miniPlayerArtworkOutlineTitle = stringResource(R.string.ps_mini_player_artwork_outline)
+            row(miniPlayerArtworkOutlineTitle, "mini player", "artwork", "outline", "border", "ring") {
+                SettingsRow(
+                    title = miniPlayerArtworkOutlineTitle,
+                    trailing = { IosSwitch(checked = miniPlayerArtworkOutline, onCheckedChange = AppSettings::setMiniPlayerArtworkOutline) },
+                    onClick = { AppSettings.setMiniPlayerArtworkOutline(!miniPlayerArtworkOutline) },
+                )
+            }
+            val miniPlayerPreviousButtonTitle = stringResource(R.string.ps_mini_player_previous_button)
+            row(miniPlayerPreviousButtonTitle, "mini player", "previous", "back", "button") {
+                SettingsRow(
+                    title = miniPlayerPreviousButtonTitle,
+                    trailing = { IosSwitch(checked = miniPlayerPreviousButton, onCheckedChange = AppSettings::setMiniPlayerPreviousButton) },
+                    onClick = { AppSettings.setMiniPlayerPreviousButton(!miniPlayerPreviousButton) },
+                )
+            }
+            val miniPlayerUseDoubleArrowSkipButtonsTitle = stringResource(R.string.ps_mini_player_double_arrow_skip)
+            row(miniPlayerUseDoubleArrowSkipButtonsTitle, "mini player", "skip", "double arrow", "fast forward", "rewind") {
+                SettingsRow(
+                    title = miniPlayerUseDoubleArrowSkipButtonsTitle,
+                    trailing = { IosSwitch(checked = miniPlayerUseDoubleArrowSkipButtons, onCheckedChange = AppSettings::setMiniPlayerUseDoubleArrowSkipButtons) },
+                    onClick = { AppSettings.setMiniPlayerUseDoubleArrowSkipButtons(!miniPlayerUseDoubleArrowSkipButtons) },
+                )
+            }
+            val miniPlayerSwipeUpExpandsTitle = stringResource(R.string.ps_mini_player_swipe_up_expands)
+            row(miniPlayerSwipeUpExpandsTitle, "mini player", "swipe up", "expand", "open", "gesture") {
+                SettingsRow(
+                    title = miniPlayerSwipeUpExpandsTitle,
+                    trailing = { IosSwitch(checked = miniPlayerSwipeUpExpands, onCheckedChange = AppSettings::setMiniPlayerSwipeUpExpands) },
+                    onClick = { AppSettings.setMiniPlayerSwipeUpExpands(!miniPlayerSwipeUpExpands) },
+                )
+            }
+            val hideUnknownMiniPlayerArtistTitle = stringResource(R.string.ps_hide_unknown_mini_player_artist)
+            row(hideUnknownMiniPlayerArtistTitle, "mini player", "unknown artist", "hide", "artist") {
+                SettingsRow(
+                    title = hideUnknownMiniPlayerArtistTitle,
+                    trailing = { IosSwitch(checked = hideUnknownMiniPlayerArtist, onCheckedChange = AppSettings::setHideUnknownMiniPlayerArtist) },
+                    onClick = { AppSettings.setHideUnknownMiniPlayerArtist(!hideUnknownMiniPlayerArtist) },
+                )
+            }
+            val navigationBarMatchesMiniPlayerColorTitle = stringResource(R.string.ps_navigation_bar_matches_mini_player_color)
+            row(navigationBarMatchesMiniPlayerColorTitle, "navigation bar", "mini player", "color", "colour", "match", "tint") {
+                SettingsRow(
+                    title = navigationBarMatchesMiniPlayerColorTitle,
+                    trailing = { IosSwitch(checked = navigationBarMatchesMiniPlayerColor, onCheckedChange = AppSettings::setNavigationBarMatchesMiniPlayerColor) },
+                    onClick = { AppSettings.setNavigationBarMatchesMiniPlayerColor(!navigationBarMatchesMiniPlayerColor) },
+                )
+            }
+            val navigationBarPlayerBackgroundColorTitle = stringResource(R.string.ps_navigation_bar_player_background_color)
+            row(navigationBarPlayerBackgroundColorTitle, "navigation bar", "player", "background", "color", "colour", "tint") {
+                SettingsRow(
+                    title = navigationBarPlayerBackgroundColorTitle,
+                    trailing = { IosSwitch(checked = navigationBarPlayerBackgroundColor, onCheckedChange = AppSettings::setNavigationBarPlayerBackgroundColor) },
+                    onClick = { AppSettings.setNavigationBarPlayerBackgroundColor(!navigationBarPlayerBackgroundColor) },
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_navigation),
+            dividerStart = ROW_INSET,
+        ) {
+            val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+            val classicNavBar by AppSettings.classicNavBar.collectAsStateWithLifecycle()
+            val lockBottomBarExpanded by AppSettings.lockBottomBarExpanded.collectAsStateWithLifecycle()
+            val showNavigationBar by AppSettings.showNavigationBar.collectAsStateWithLifecycle()
+            val hideNavigationBarLabels by AppSettings.hideNavigationBarLabels.collectAsStateWithLifecycle()
+            val forceWhiteNavigationBar by AppSettings.forceWhiteNavigationBar.collectAsStateWithLifecycle()
+            val showHomeTab by AppSettings.showHomeTab.collectAsStateWithLifecycle()
+            val showExploreTab by AppSettings.showExploreTab.collectAsStateWithLifecycle()
+            val showLibraryTab by AppSettings.showLibraryTab.collectAsStateWithLifecycle()
+            val liquidGlassTitle = stringResource(R.string.ps_liquid_glass)
+            row(liquidGlassTitle, "liquid glass", "glass", "translucent", "bar", "buttons") {
+                SettingsRow(
+                    title = liquidGlassTitle,
+                    trailing = { IosSwitch(checked = liquidGlass, onCheckedChange = AppSettings::setLiquidGlass) },
+                    onClick = { AppSettings.setLiquidGlass(!liquidGlass) },
+                )
+            }
+            val classicNavBarTitle = stringResource(R.string.ps_classic_nav_bar)
+            row(classicNavBarTitle, "navigation", "classic", "bar", "scroll", "hide") {
+                SettingsRow(
+                    title = classicNavBarTitle,
+                    trailing = { IosSwitch(checked = classicNavBar, onCheckedChange = AppSettings::setClassicNavBar) },
+                    onClick = { AppSettings.setClassicNavBar(!classicNavBar) },
+                )
+            }
+            val lockBottomBarExpandedTitle = stringResource(R.string.ps_lock_bottom_bar_expanded)
+            row(lockBottomBarExpandedTitle, "navigation", "bottom bar", "lock", "expanded", "scroll") {
+                SettingsRow(
+                    title = lockBottomBarExpandedTitle,
+                    trailing = { IosSwitch(checked = lockBottomBarExpanded, onCheckedChange = AppSettings::setLockBottomBarExpanded) },
+                    onClick = { AppSettings.setLockBottomBarExpanded(!lockBottomBarExpanded) },
+                )
+            }
+            val showNavigationBarTitle = stringResource(R.string.ps_show_navigation_bar)
+            row(showNavigationBarTitle, "navigation bar", "system", "show", "hide", "buttons") {
+                SettingsRow(
+                    title = showNavigationBarTitle,
+                    trailing = { IosSwitch(checked = showNavigationBar, onCheckedChange = AppSettings::setShowNavigationBar) },
+                    onClick = { AppSettings.setShowNavigationBar(!showNavigationBar) },
+                )
+            }
+            val hideNavigationBarLabelsTitle = stringResource(R.string.ps_hide_navigation_bar_labels)
+            row(hideNavigationBarLabelsTitle, "navigation", "labels", "hide", "tab", "names") {
+                SettingsRow(
+                    title = hideNavigationBarLabelsTitle,
+                    trailing = { IosSwitch(checked = hideNavigationBarLabels, onCheckedChange = AppSettings::setHideNavigationBarLabels) },
+                    onClick = { AppSettings.setHideNavigationBarLabels(!hideNavigationBarLabels) },
+                )
+            }
+            val forceWhiteNavigationBarTitle = stringResource(R.string.ps_force_white_navigation_bar)
+            row(forceWhiteNavigationBarTitle, "navigation bar", "white", "icons", "system") {
+                SettingsRow(
+                    title = forceWhiteNavigationBarTitle,
+                    trailing = { IosSwitch(checked = forceWhiteNavigationBar, onCheckedChange = AppSettings::setForceWhiteNavigationBar) },
+                    onClick = { AppSettings.setForceWhiteNavigationBar(!forceWhiteNavigationBar) },
+                )
+            }
+            val showHomeTabTitle = stringResource(R.string.ps_show_home_tab)
+            row(showHomeTabTitle, "tab", "home", "show", "hide", "navigation") {
+                SettingsRow(
+                    title = showHomeTabTitle,
+                    trailing = { IosSwitch(checked = showHomeTab, onCheckedChange = AppSettings::setShowHomeTab) },
+                    onClick = { AppSettings.setShowHomeTab(!showHomeTab) },
+                )
+            }
+            val showExploreTabTitle = stringResource(R.string.ps_show_explore_tab)
+            row(showExploreTabTitle, "tab", "explore", "show", "hide", "navigation") {
+                SettingsRow(
+                    title = showExploreTabTitle,
+                    trailing = { IosSwitch(checked = showExploreTab, onCheckedChange = AppSettings::setShowExploreTab) },
+                    onClick = { AppSettings.setShowExploreTab(!showExploreTab) },
+                )
+            }
+            val showLibraryTabTitle = stringResource(R.string.ps_show_library_tab)
+            row(showLibraryTabTitle, "tab", "library", "show", "hide", "navigation") {
+                SettingsRow(
+                    title = showLibraryTabTitle,
+                    trailing = { IosSwitch(checked = showLibraryTab, onCheckedChange = AppSettings::setShowLibraryTab) },
+                    onClick = { AppSettings.setShowLibraryTab(!showLibraryTab) },
+                )
+            }
+            val mainNavigationTabOrder by AppSettings.mainNavigationTabOrder.collectAsStateWithLifecycle()
+            val mainNavigationTabOrderTitle = stringResource(R.string.ps_main_navigation_tab_order)
+            row(mainNavigationTabOrderTitle, "tab", "order", "navigation", "arrange") {
+                SettingsRow(
+                    title = mainNavigationTabOrderTitle,
+                    value = tabOrderLabel(mainNavigationTabOrder),
+                    onClick = { onOpenChoice(SettingsChoiceKind.MAIN_NAV_TAB_ORDER) },
+                )
+            }
+            val startupTab by AppSettings.startupTab.collectAsStateWithLifecycle()
+            val startupTabTitle = stringResource(R.string.ps_startup_tab)
+            row(startupTabTitle, "startup", "start", "launch", "tab", "open") {
+                SettingsRow(
+                    title = startupTabTitle,
+                    value = startupTabLabel(startupTab),
+                    onClick = { onOpenChoice(SettingsChoiceKind.STARTUP_TAB) },
+                )
+            }
+            val screenOrientationMode by AppSettings.screenOrientationMode.collectAsStateWithLifecycle()
+            val screenOrientationTitle = stringResource(R.string.ps_screen_orientation)
+            row(screenOrientationTitle, "orientation", "portrait", "landscape", "rotate", "screen") {
+                SettingsRow(
+                    title = screenOrientationTitle,
+                    value = orientationLabel(screenOrientationMode),
+                    onClick = { onOpenChoice(SettingsChoiceKind.SCREEN_ORIENTATION) },
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_queue_display),
+            dividerStart = ROW_INSET,
+        ) {
+            val hideQueueLabel by AppSettings.hideQueueLabel.collectAsStateWithLifecycle()
+            val queueHeadingMusicNoteIcon by AppSettings.queueHeadingMusicNoteIcon.collectAsStateWithLifecycle()
+            val queueHeadingItalicPlayQueue by AppSettings.queueHeadingItalicPlayQueue.collectAsStateWithLifecycle()
+            val queueClearTrashIcon by AppSettings.queueClearTrashIcon.collectAsStateWithLifecycle()
+            val hideAutoPlayQueueSection by AppSettings.hideAutoPlayQueueSection.collectAsStateWithLifecycle()
+            val hideAutoPlayQueueDescription by AppSettings.hideAutoPlayQueueDescription.collectAsStateWithLifecycle()
+            val hideQueueLabelTitle = stringResource(R.string.ps_hide_queue_label)
+            row(hideQueueLabelTitle, "queue", "label", "hide", "up next") {
+                SettingsRow(
+                    title = hideQueueLabelTitle,
+                    trailing = { IosSwitch(checked = hideQueueLabel, onCheckedChange = AppSettings::setHideQueueLabel) },
+                    onClick = { AppSettings.setHideQueueLabel(!hideQueueLabel) },
+                )
+            }
+            val queueHeadingMusicNoteIconTitle = stringResource(R.string.ps_queue_heading_music_note_icon)
+            row(queueHeadingMusicNoteIconTitle, "queue", "heading", "note", "icon", "music note") {
+                SettingsRow(
+                    title = queueHeadingMusicNoteIconTitle,
+                    trailing = { IosSwitch(checked = queueHeadingMusicNoteIcon, onCheckedChange = AppSettings::setQueueHeadingMusicNoteIcon) },
+                    onClick = { AppSettings.setQueueHeadingMusicNoteIcon(!queueHeadingMusicNoteIcon) },
+                )
+            }
+            val queueHeadingItalicPlayQueueTitle = stringResource(R.string.ps_queue_heading_italic)
+            row(queueHeadingItalicPlayQueueTitle, "queue", "heading", "italic", "title") {
+                SettingsRow(
+                    title = queueHeadingItalicPlayQueueTitle,
+                    trailing = { IosSwitch(checked = queueHeadingItalicPlayQueue, onCheckedChange = AppSettings::setQueueHeadingItalicPlayQueue) },
+                    onClick = { AppSettings.setQueueHeadingItalicPlayQueue(!queueHeadingItalicPlayQueue) },
+                )
+            }
+            val queueClearTrashIconTitle = stringResource(R.string.ps_queue_clear_trash_icon)
+            row(queueClearTrashIconTitle, "queue", "clear", "trash", "delete", "icon") {
+                SettingsRow(
+                    title = queueClearTrashIconTitle,
+                    trailing = { IosSwitch(checked = queueClearTrashIcon, onCheckedChange = AppSettings::setQueueClearTrashIcon) },
+                    onClick = { AppSettings.setQueueClearTrashIcon(!queueClearTrashIcon) },
+                )
+            }
+            val hideAutoPlayQueueSectionTitle = stringResource(R.string.ps_hide_autoplay_queue_section)
+            row(hideAutoPlayQueueSectionTitle, "queue", "autoplay", "section", "hide", "keep playing") {
+                SettingsRow(
+                    title = hideAutoPlayQueueSectionTitle,
+                    trailing = { IosSwitch(checked = hideAutoPlayQueueSection, onCheckedChange = AppSettings::setHideAutoPlayQueueSection) },
+                    onClick = { AppSettings.setHideAutoPlayQueueSection(!hideAutoPlayQueueSection) },
+                )
+            }
+            val hideAutoPlayQueueDescriptionTitle = stringResource(R.string.ps_hide_autoplay_queue_description)
+            row(hideAutoPlayQueueDescriptionTitle, "queue", "autoplay", "description", "hide", "keep playing") {
+                SettingsRow(
+                    title = hideAutoPlayQueueDescriptionTitle,
+                    trailing = { IosSwitch(checked = hideAutoPlayQueueDescription, onCheckedChange = AppSettings::setHideAutoPlayQueueDescription) },
+                    onClick = { AppSettings.setHideAutoPlayQueueDescription(!hideAutoPlayQueueDescription) },
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_other_display),
+            dividerStart = ROW_INSET,
+        ) {
+            val showPlayHistorySongArtwork by AppSettings.showPlayHistorySongArtwork.collectAsStateWithLifecycle()
+            val localSearchCollectionSongArtwork by AppSettings.localSearchCollectionSongArtwork.collectAsStateWithLifecycle()
+            val hideUnknownPlaylistArtist by AppSettings.hideUnknownPlaylistArtist.collectAsStateWithLifecycle()
+            val matchButtonAccentToArtwork by AppSettings.matchButtonAccentToArtwork.collectAsStateWithLifecycle()
+            val showTrackDurationInsteadOfRemaining by AppSettings.showTrackDurationInsteadOfRemaining.collectAsStateWithLifecycle()
+            val showPlayHistorySongArtworkTitle = stringResource(R.string.ps_show_play_history_song_artwork)
+            row(showPlayHistorySongArtworkTitle, "history", "artwork", "sleeve", "recently played", "show") {
+                SettingsRow(
+                    title = showPlayHistorySongArtworkTitle,
+                    trailing = { IosSwitch(checked = showPlayHistorySongArtwork, onCheckedChange = AppSettings::setShowPlayHistorySongArtwork) },
+                    onClick = { AppSettings.setShowPlayHistorySongArtwork(!showPlayHistorySongArtwork) },
+                )
+            }
+            val localSearchCollectionSongArtworkTitle = stringResource(R.string.ps_local_search_collection_song_artwork)
+            row(localSearchCollectionSongArtworkTitle, "search", "local", "artwork", "sleeve", "library", "show") {
+                SettingsRow(
+                    title = localSearchCollectionSongArtworkTitle,
+                    trailing = { IosSwitch(checked = localSearchCollectionSongArtwork, onCheckedChange = AppSettings::setLocalSearchCollectionSongArtwork) },
+                    onClick = { AppSettings.setLocalSearchCollectionSongArtwork(!localSearchCollectionSongArtwork) },
+                )
+            }
+            val hideUnknownPlaylistArtistTitle = stringResource(R.string.ps_hide_unknown_playlist_artist)
+            row(hideUnknownPlaylistArtistTitle, "playlist", "unknown artist", "hide", "artist") {
+                SettingsRow(
+                    title = hideUnknownPlaylistArtistTitle,
+                    trailing = { IosSwitch(checked = hideUnknownPlaylistArtist, onCheckedChange = AppSettings::setHideUnknownPlaylistArtist) },
+                    onClick = { AppSettings.setHideUnknownPlaylistArtist(!hideUnknownPlaylistArtist) },
+                )
+            }
+            val matchButtonAccentToArtworkTitle = stringResource(R.string.ps_match_button_accent_to_artwork)
+            row(matchButtonAccentToArtworkTitle, "buttons", "accent", "artwork", "color", "colour", "play") {
+                SettingsRow(
+                    title = matchButtonAccentToArtworkTitle,
+                    trailing = { IosSwitch(checked = matchButtonAccentToArtwork, onCheckedChange = AppSettings::setMatchButtonAccentToArtwork) },
+                    onClick = { AppSettings.setMatchButtonAccentToArtwork(!matchButtonAccentToArtwork) },
+                )
+            }
+            val showTrackDurationInsteadOfRemainingTitle = stringResource(R.string.ps_show_track_duration_instead_of_remaining)
+            row(showTrackDurationInsteadOfRemainingTitle, "duration", "remaining", "scrubber", "time", "track") {
+                SettingsRow(
+                    title = showTrackDurationInsteadOfRemainingTitle,
+                    trailing = { IosSwitch(checked = showTrackDurationInsteadOfRemaining, onCheckedChange = AppSettings::setShowTrackDurationInsteadOfRemaining) },
+                    onClick = { AppSettings.setShowTrackDurationInsteadOfRemaining(!showTrackDurationInsteadOfRemaining) },
+                )
+            }
+            val playlistArtworkVibrancy by AppSettings.playlistArtworkVibrancy.collectAsStateWithLifecycle()
+            val playlistArtworkVibrancyTitle = stringResource(R.string.ps_playlist_artwork_vibrancy)
+            row(playlistArtworkVibrancyTitle, "playlist", "vibrancy", "saturation", "palette", "color", "colour") {
+                SettingsRow(
+                    title = playlistArtworkVibrancyTitle,
+                    value = vibrancyLabel(playlistArtworkVibrancy),
+                    onClick = { onOpenChoice(SettingsChoiceKind.PLAYLIST_ARTWORK_VIBRANCY) },
+                )
             }
         }
 
@@ -5104,6 +5516,11 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     DOWNLOADED_ALBUM_SORT(R.string.ps_downloaded_album_sort),
     DOWNLOADED_ARTIST_SORT(R.string.ps_downloaded_artist_sort),
     FAVORITE_SONG_SORT(R.string.ps_favorite_song_sort),
+    MAIN_NAV_TAB_ORDER(R.string.ps_main_navigation_tab_order),
+    STARTUP_TAB(R.string.ps_startup_tab),
+    LYRICS_TEXT_ALIGNMENT(R.string.ps_lyrics_text_alignment),
+    PLAYLIST_ARTWORK_VIBRANCY(R.string.ps_playlist_artwork_vibrancy),
+    SCREEN_ORIENTATION(R.string.ps_screen_orientation),
 }
 
 /**
@@ -5338,10 +5755,125 @@ fun SettingsChoicePage(
                     onChosen()
                 }
             }
+            SettingsChoiceKind.MAIN_NAV_TAB_ORDER -> {
+                val selected by AppSettings.mainNavigationTabOrder.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = MainNavigationTabOrder.entries,
+                    selected = selected,
+                    label = { tabOrderLabel(it) },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setMainNavigationTabOrder(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.STARTUP_TAB -> {
+                val selected by AppSettings.startupTab.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = StartupTab.entries,
+                    selected = selected,
+                    label = { startupTabLabel(it) },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setStartupTab(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.LYRICS_TEXT_ALIGNMENT -> {
+                val selected by AppSettings.lyricsTextAlignment.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = LyricsTextAlignment.entries,
+                    selected = selected,
+                    label = { lyricsAlignmentLabel(it) },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setLyricsTextAlignment(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.PLAYLIST_ARTWORK_VIBRANCY -> {
+                val selected by AppSettings.playlistArtworkVibrancy.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = PlaylistArtworkVibrancy.entries,
+                    selected = selected,
+                    label = { vibrancyLabel(it) },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setPlaylistArtworkVibrancy(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.SCREEN_ORIENTATION -> {
+                val selected by AppSettings.screenOrientationMode.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = ScreenOrientationMode.entries,
+                    selected = selected,
+                    label = { orientationLabel(it) },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setScreenOrientationMode(value)
+                    onChosen()
+                }
+            }
         }
         Spacer(Modifier.height(32.dp))
     }
 }
+
+/** A tab order spelled out in the tabs' own names: "Home · Explore · Library". */
+@Composable
+internal fun tabOrderLabel(order: MainNavigationTabOrder): String = order.name.split("_")
+    .joinToString(" · ") { part ->
+        when (part) {
+            "HOME" -> stringResource(R.string.home)
+            "EXPLORE" -> stringResource(R.string.explore)
+            else -> stringResource(R.string.library)
+        }
+    }
+
+/** A startup tab by its name. */
+@Composable
+internal fun startupTabLabel(tab: StartupTab): String = stringResource(
+    when (tab) {
+        StartupTab.HOME -> R.string.home
+        StartupTab.EXPLORE -> R.string.explore
+        StartupTab.LIBRARY -> R.string.library
+        StartupTab.SEARCH -> R.string.search
+    },
+)
+
+/** A lyrics alignment by its name; LANE is the panel's own direction-and-lane behaviour. */
+@Composable
+internal fun lyricsAlignmentLabel(alignment: LyricsTextAlignment): String = stringResource(
+    when (alignment) {
+        LyricsTextAlignment.LANE -> R.string.ps_lyrics_align_lane
+        LyricsTextAlignment.LEFT -> R.string.ps_lyrics_align_left
+        LyricsTextAlignment.CENTER -> R.string.ps_lyrics_align_center
+        LyricsTextAlignment.RIGHT -> R.string.ps_lyrics_align_right
+    },
+)
+
+/** A playlist palette's saturation push by its name. */
+@Composable
+internal fun vibrancyLabel(vibrancy: PlaylistArtworkVibrancy): String = stringResource(
+    when (vibrancy) {
+        PlaylistArtworkVibrancy.NONE -> R.string.ps_vibrancy_none
+        PlaylistArtworkVibrancy.SUBTLE -> R.string.ps_vibrancy_subtle
+        PlaylistArtworkVibrancy.MEDIUM -> R.string.ps_vibrancy_medium
+        PlaylistArtworkVibrancy.VIVID -> R.string.ps_vibrancy_vivid
+        PlaylistArtworkVibrancy.MORE_VIVID -> R.string.ps_vibrancy_more_vivid
+    },
+)
+
+/** A screen orientation by its name. */
+@Composable
+internal fun orientationLabel(mode: ScreenOrientationMode): String = stringResource(
+    when (mode) {
+        ScreenOrientationMode.SYSTEM -> R.string.ps_orientation_system
+        ScreenOrientationMode.PORTRAIT -> R.string.ps_orientation_portrait
+        ScreenOrientationMode.LANDSCAPE -> R.string.ps_orientation_landscape
+    },
+)
 
 /**
  * A card of options, one of them ticked: the body of every choice page. A
