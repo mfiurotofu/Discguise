@@ -8861,7 +8861,7 @@ private fun rememberPlaylistTrackMenuFill(menuFromPlayer: Boolean, detailType: B
 
 /** A playlist card's own colour for its menu, when asked. */
 @Composable
-private fun rememberLibraryGridMenuFill(item: ShelfItem?): Color? {
+private fun rememberLibraryGridMenuFill(item: BrowseTarget?): Color? {
     val artwork by AppSettings.libraryGridPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
     val palette = rememberArtworkPalette(imageUrl = item?.thumbnailUrl)
     return if (artwork && item?.type == BrowseType.PLAYLIST) palette.background.copy(alpha = 0.88f) else null
