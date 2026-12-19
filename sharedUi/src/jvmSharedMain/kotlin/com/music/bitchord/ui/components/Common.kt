@@ -570,6 +570,9 @@ private fun SongRowContent(
     val blocked = LocalOfflineBlocked.current?.song?.invoke(song) == true
     val unavailable = song.isMatchMissing || blocked
     val dim by animateFloatAsState(if (unavailable) 0.38f else 1f, label = "song row availability")
+    // The artwork at its own shape rather than filling the row's frame, for
+    // the listener who asked rows to keep it.
+    val keepOriginalShape by AppUi.host.keepOriginalArtworkAspectRatio.collectAsStateWithLifecycle()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -615,7 +618,7 @@ private fun SongRowContent(
                 AsyncImage(
                     model = com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = if (keepOriginalShape) ContentScale.Fit else ContentScale.Crop,
                     modifier = Modifier
                         .matchParentSize()
                         .clip(RoundedCornerShape(8.dp))

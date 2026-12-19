@@ -174,6 +174,7 @@ import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.durationMillis
 import com.music.bitchord.data.model.playingRowMatcher
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.FavoriteSongSort
 import com.music.bitchord.ui.components.DownloadedBadge
 import com.music.bitchord.ui.components.ExplicitSongTitle
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
@@ -418,8 +419,15 @@ fun DetailScreen(
     // A folder keeps its own sort — the one its top bar menu sets — rather
     // than the per-page one a release takes.
     val folderSort = folder?.sort
-    val songs = remember(rawSongs, songSort, folderSort, page.browseId) {
-        if (folderSort != null) rawSongs.sortedForLibrary(folderSort) else rawSongs.sortedForDetail(songSort, page.browseId)
+    val songs = remember(rawSongs, songSort, folderSort, page.browseId, favoriteSongSort) {
+        val base = if (folderSort != null) rawSongs.sortedForLibrary(folderSort) else rawSongs.sortedForDetail(songSort, page.browseId)
+        // The Liked page's own order stands in where its per-page sort was
+        // left at the default; a sort chosen on the page itself wins.
+        if (folderSort == null && songSort == SongSort.DEFAULT) {
+            base.sortedForFavorites(favoriteSongSort, page.browseId)
+        } else {
+            base
+        }
     }
     // What a numbered row shows regardless of [songSort] — an album's track
     // numbers are the sleeve's own and must not relabel themselves to match
@@ -451,6 +459,12 @@ fun DetailScreen(
     // Secondary provider: handwritten signature from the user's own
     // artist-signature API. Drawn only when Apple has no title logo.
     val signatureEnabled by AppSettings.signatureApiEnabled.collectAsStateWithLifecycle()
+    val favoriteSongSort by AppSettings.libraryFavoriteSongSort.collectAsStateWithLifecycle()
+    val gridColumnOverrides by AppSettings.gridColumns.collectAsStateWithLifecycle()
+    val showCollectionArtwork by AppSettings.showCollectionSongArtwork.collectAsStateWithLifecycle()
+    val showPlaylistArtwork by AppSettings.showPlaylistSongArtwork.collectAsStateWithLifecycle()
+    val mostPlayedAsTracks by AppSettings.artistDetailMostPlayedLabelAsTracks.collectAsStateWithLifecycle()
+    val shuffleArtistAlbums by AppSettings.shuffleArtistAlbums.collectAsStateWithLifecycle()
     val signatureBaseUrl by AppSettings.signatureApiUrl.collectAsStateWithLifecycle()
     val signatureUpdates by ArtistSignatureRepository.updates.collectAsStateWithLifecycle()
     var signature by remember(page.browseId) { mutableStateOf<ArtistSignature?>(null) }
@@ -626,7 +640,7 @@ fun DetailScreen(
                 val fullBleedSleeve = fullBleedArtwork && maxWidth <= maxHeight * FULL_BLEED_MAX_HEIGHT
                 // A folder's grid view: the same column count the Library's
                 // "Show all" grids reach at this width.
-                val gridColumns = libraryGrid(maxWidth - PAGE_GUTTER * 2).columns
+                val gridColumns = libraryGrid(maxWidth - PAGE_GUTTER * 2, gridColumnOverrides["detail"]).columns
                 // A small copy of the artist clip's current frame feeds the continuation mesh below it.
                 // Keying by both page and clip keeps a prior artist's colours out of a new page.
                 var artistCanvasFrame by remember(page.browseId, canvas?.url) { mutableStateOf<ImageBitmap?>(null) }
@@ -736,7 +750,17 @@ fun DetailScreen(
                 item(key = "actions") {
                     ActionRow(
                         onPlay = { onPlayAll?.invoke(songs) ?: onSongClick(songs, 0) },
-                        onShuffle = { onShuffle(songs) },
+                        onShuffle = {
+                            if (shuffleArtistAlbums) {
+                                // Album by album, played in that order: the
+                                // queue's own shuffle would scatter the
+                                // albums again.
+                                val queue = songs.shuffledByAlbum()
+                                onPlayAll?.invoke(queue) ?: onSongClick(queue, 0)
+                            } else {
+                                onShuffle(songs)
+                            }
+                        },
                         subscription = page.subscription?.takeIf { onToggleSubscription != null },
                         onToggleSubscription = onToggleSubscription,
                         bottomSpace = 22.dp,
@@ -854,7 +878,13 @@ fun DetailScreen(
                         val top = state.data.take(MAX_ARTIST_SONGS)
                         val isCurrentRow = playingRowMatcher(top, currentSong)
                         SectionHeading(
-                            title = stringResource(if (LocalGroups.isArtist(page.browseId)) R.string.downloaded_songs else R.string.top_songs),
+                            title = stringResource(
+                                when {
+                                    LocalGroups.isArtist(page.browseId) -> R.string.downloaded_songs
+                                    mostPlayedAsTracks -> R.string.songs
+                                    else -> R.string.top_songs
+                                },
+                            ),
                             palette = palette,
                             horizontalPadding = ARTIST_CONTENT_GUTTER,
                         )
@@ -889,7 +919,10 @@ fun DetailScreen(
                     // Every row on an album carries the same sleeve, which is
                     // already the largest thing on the page — Apple Music
                     // numbers those rows instead, and so does this.
-                    val numbered = page.type == BrowseType.ALBUM
+                    // An album's rows are numbered and a playlist's carry
+                    // their own artwork — each until its setting says otherwise.
+                    val numbered = (page.type == BrowseType.ALBUM && !showCollectionArtwork) ||
+                        (page.type == BrowseType.PLAYLIST && !showPlaylistArtwork)
                     val isCurrentRow = playingRowMatcher(matches.map { it.value }, currentSong)
                     if (matches.isEmpty() && state.data.isNotEmpty()) {
                         item(key = "no-matches") {
@@ -925,7 +958,11 @@ fun DetailScreen(
                             rowBackground = Color.Transparent,
                             // The track's place on the release, not its place in
                             // what the filter — or a sort — left standing.
-                            trackNumber = originalTrackNumbers[song.videoId].takeIf { numbered },
+                            trackNumber = when {
+                                !numbered -> null
+                                page.type == BrowseType.PLAYLIST -> entry.index + 1
+                                else -> originalTrackNumbers[song.videoId]
+                            },
                             subtitleColor = palette.onBackgroundVariant,
                             downloadedTint = downloadedTint,
                             isCurrent = isCurrent,
@@ -1081,6 +1118,14 @@ private fun ReleaseHeader(
     // own long-press "Open artist" already reads from.
     val artist = songs.firstOrNull()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val liquidGlassButtons by AppSettings.playlistDetailLiquidGlassButtons.collectAsStateWithLifecycle()
+    val whiteButtons by AppSettings.whiteCollectionActionButtons.collectAsStateWithLifecycle()
+    val keepArtworkShape by AppSettings.keepCollectionArtworkAspectRatio.collectAsStateWithLifecycle()
+    val titleNoWrap by AppSettings.playlistDetailTitleNoWrap.collectAsStateWithLifecycle()
+    val hidePlayLabel by AppSettings.hidePlaylistPlayButtonLabel.collectAsStateWithLifecycle()
+    // A playlist page, or one of the device's own lists standing in for one:
+    // the pages the playlist-side detail settings speak to.
+    val playlistPage = page.type == BrowseType.PLAYLIST || ownList
     var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
@@ -1147,7 +1192,7 @@ private fun ReleaseHeader(
                         // Below a zoom of 1 the sleeve's artwork is fitted
                         // whole into the page's width, as the player's cover
                         // is; the crop only ever showed a smaller crop.
-                        contentScale = if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                        contentScale = if (keepArtworkShape || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                         onState = { artFailed = it is AsyncImagePainter.State.Error },
                         modifier = dissolve
                             .background(palette.elevated)
@@ -1165,7 +1210,7 @@ private fun ReleaseHeader(
                         AsyncImage(
                             model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
                             contentDescription = null,
-                            contentScale = if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                            contentScale = if (keepArtworkShape || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                             modifier = Modifier
                                 .matchParentSize()
                                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
@@ -1236,7 +1281,7 @@ private fun ReleaseHeader(
             if (mixKind == null) AsyncImage(
                 model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = if (keepArtworkShape) ContentScale.Fit else ContentScale.Crop,
                 onState = { artFailed = it is AsyncImagePainter.State.Error },
                 modifier = Modifier.matchParentSize(),
             )
@@ -1268,7 +1313,7 @@ private fun ReleaseHeader(
                 style = MaterialTheme.typography.headlineMedium,
                 color = palette.onBackground,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = if (titleNoWrap && playlistPage) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -1381,6 +1426,8 @@ private fun ReleaseHeader(
                     // A list of the library: the three buttons a list outside it has, with Download where Add was — it
                     // is already added.
                     CircleIconButton(
+                        glass = if (playlistPage) liquidGlassButtons else true,
+                        white = whiteButtons,
                         icon = BitChordIcons.Shuffle,
                         contentDescription = stringResource(R.string.shuffle),
                         onClick = onShuffle,
@@ -1388,6 +1435,9 @@ private fun ReleaseHeader(
                         size = side,
                     )
                     ActionPill(
+                        glass = if (playlistPage) liquidGlassButtons else true,
+                        white = whiteButtons,
+                        showLabel = !(hidePlayLabel && playlistPage),
                         icon = BitChordIcons.Play,
                         label = stringResource(R.string.play),
                         onClick = onPlay,
@@ -1410,6 +1460,9 @@ private fun ReleaseHeader(
                     // greyed-out plus would only promise one. Apple Music's
                     // own pair for that case: Play and Shuffle, side by side.
                     ActionPill(
+                        glass = if (playlistPage) liquidGlassButtons else true,
+                        white = whiteButtons,
+                        showLabel = !(hidePlayLabel && playlistPage),
                         icon = BitChordIcons.Play,
                         label = stringResource(R.string.play),
                         onClick = onPlay,
@@ -1418,6 +1471,8 @@ private fun ReleaseHeader(
                         modifier = Modifier.weight(1f),
                     )
                     ActionPill(
+                        glass = if (playlistPage) liquidGlassButtons else true,
+                        white = whiteButtons,
                         icon = BitChordIcons.Shuffle,
                         label = stringResource(R.string.shuffle),
                         onClick = onShuffle,
@@ -1429,6 +1484,8 @@ private fun ReleaseHeader(
                     // from disk, so it works offline. See [LocalFolder.onDownload].
                     onDownloadAll?.let {
                         CircleIconButton(
+                            glass = if (playlistPage) liquidGlassButtons else true,
+                            white = whiteButtons,
                             icon = Icons.Rounded.Download,
                             contentDescription = stringResource(R.string.download_all),
                             onClick = it,
@@ -1438,6 +1495,8 @@ private fun ReleaseHeader(
                     return@Row
                 }
                 CircleIconButton(
+                    glass = if (playlistPage) liquidGlassButtons else true,
+                    white = whiteButtons,
                     icon = BitChordIcons.Shuffle,
                     contentDescription = stringResource(R.string.shuffle),
                     onClick = onShuffle,
@@ -1445,6 +1504,9 @@ private fun ReleaseHeader(
                     size = side,
                 )
                 ActionPill(
+                    glass = if (playlistPage) liquidGlassButtons else true,
+                    white = whiteButtons,
+                    showLabel = !(hidePlayLabel && playlistPage),
                     icon = BitChordIcons.Play,
                     label = stringResource(R.string.play),
                     onClick = onPlay,
@@ -1454,6 +1516,8 @@ private fun ReleaseHeader(
                 )
                 if (library != null) {
                     CircleIconButton(
+                        glass = if (playlistPage) liquidGlassButtons else true,
+                        white = whiteButtons,
                         // A tick, not a filled-in plus: the pair reads as
                         // "not yet / done", which is what the state is.
                         icon = if (library.saved) BitChordIcons.Check else BitChordIcons.Plus,
@@ -1480,6 +1544,8 @@ private fun ReleaseHeader(
                         }
                     } else {
                         CircleIconButton(
+                            glass = if (playlistPage) liquidGlassButtons else true,
+                            white = whiteButtons,
                             icon = if (savedOnDevice) BitChordIcons.Check else BitChordIcons.Plus,
                             contentDescription = stringResource(
                                 if (savedOnDevice) R.string.remove_from_device else R.string.save_to_device,
@@ -1492,6 +1558,8 @@ private fun ReleaseHeader(
                 } else {
                     // Shown but greyed out where nothing can take it, rather than leaving a hole beside Play.
                     CircleIconButton(
+                        glass = if (playlistPage) liquidGlassButtons else true,
+                        white = whiteButtons,
                         icon = BitChordIcons.Plus,
                         contentDescription = stringResource(R.string.add_to_library),
                         onClick = {},
@@ -1672,6 +1740,45 @@ internal fun List<Song>.sortedForDetail(
         .map { it.value }
 }
 
+
+/**
+ * The Liked page's own order — see [AppSettings.libraryFavoriteSongSort].
+ * Any other page is left exactly as it stands.
+ */
+internal fun List<Song>.sortedForFavorites(sort: FavoriteSongSort, browseId: String?): List<Song> {
+    if (!com.music.bitchord.data.OfflinePlaylists.isLikedPage(browseId)) return this
+    return when (sort) {
+        FavoriteSongSort.DEFAULT -> this
+        FavoriteSongSort.TITLE_ASC -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
+        FavoriteSongSort.TITLE_DESC -> sortedWith(compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title })
+        FavoriteSongSort.ARTIST_ASC -> sortedWith(
+            compareBy<Song>(String.CASE_INSENSITIVE_ORDER) { it.artist }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+        )
+        FavoriteSongSort.ARTIST_DESC -> sortedWith(
+            compareByDescending<Song>(String.CASE_INSENSITIVE_ORDER) { it.artist }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+        )
+        FavoriteSongSort.ALBUM_ASC -> sortedWith(
+            compareBy<Song>(String.CASE_INSENSITIVE_ORDER) { it.albumName.orEmpty() }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+        )
+        FavoriteSongSort.ALBUM_DESC -> sortedWith(
+            compareByDescending<Song>(String.CASE_INSENSITIVE_ORDER) { it.albumName.orEmpty() }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.title },
+        )
+    }
+}
+
+/**
+ * This list regrouped album by album, the albums themselves shuffled, each
+ * album's tracks kept in their standing order — the artist shuffle for the
+ * listener who asked for it by album (see [AppSettings.shuffleArtistAlbums]).
+ */
+internal fun List<Song>.shuffledByAlbum(): List<Song> =
+    groupBy { it.albumName?.trim()?.lowercase(Locale.ROOT).orEmpty() }
+        .values.shuffled().flatten()
+
 /** Any page's sort, a playlist's "Date added" aside — see [playlistAddedKey]. */
 private fun List<Song>.sortedByRows(sort: SongSort): List<Song> = when (sort) {
     SongSort.DEFAULT -> this
@@ -1739,6 +1846,7 @@ private fun ArtistHeader(
     appleArt: AppleArtistArt?,
     signature: ArtistSignature?,
 ) {
+    val centerName by AppSettings.centerArtistDetailName.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxWidth()) {
         Spacer(Modifier.fillMaxWidth().height(artHeight + HEADER_DROP - ARTIST_HEADER_LIFT))
         val logoUrl = appleArt?.logoUrl
@@ -1802,8 +1910,8 @@ private fun ArtistHeader(
             val sizeFactor = if (isSignature) SIGNATURE_SCALE else 1f
             val maxLogoHeight = artHeight * ARTIST_LOGO_MAX_HEIGHT * sizeFactor
             Column(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.align(if (centerName) Alignment.BottomCenter else Alignment.BottomStart),
+                horizontalAlignment = if (centerName) Alignment.CenterHorizontally else Alignment.Start,
             ) {
             AsyncImage(
                 model = request,
@@ -1847,11 +1955,11 @@ private fun ArtistHeader(
             text = page.title,
             style = MaterialTheme.typography.displayLarge,
             color = palette.onBackground,
-            textAlign = TextAlign.Center,
+            textAlign = if (centerName) TextAlign.Center else TextAlign.Start,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(if (centerName) Alignment.BottomCenter else Alignment.BottomStart)
                 // Bottom is half the top inset — the stats pills (or, absent
                 // those, the action row) sit closer under the name than the
                 // name sits under the artwork.
@@ -2121,6 +2229,8 @@ private fun ActionRow(
     /** Apple's fill for the Play circle; null leaves it white. */
     playColor: Color? = null,
 ) {
+    val artistGlass by AppSettings.artistDetailActionsLiquidGlass.collectAsStateWithLifecycle()
+    val whiteButtons by AppSettings.whiteCollectionActionButtons.collectAsStateWithLifecycle()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -2129,6 +2239,8 @@ private fun ActionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircleIconButton(
+            glass = artistGlass,
+            white = whiteButtons,
             icon = BitChordIcons.Shuffle,
             contentDescription = stringResource(R.string.shuffle),
             onClick = onShuffle,
@@ -2145,6 +2257,8 @@ private fun ActionRow(
 
         if (subscription != null) {
             CircleIconButton(
+                glass = artistGlass,
+                white = whiteButtons,
                 icon = if (subscription.subscribed) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                 contentDescription = stringResource(
                     if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe,
@@ -2155,6 +2269,8 @@ private fun ActionRow(
             )
         } else {
             CircleIconButton(
+                glass = artistGlass,
+                white = whiteButtons,
                 icon = Icons.Rounded.StarBorder,
                 contentDescription = stringResource(R.string.subscribe),
                 onClick = {},
@@ -2180,23 +2296,29 @@ private fun ActionPill(
     filled: Boolean,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
+    /** False drops the glass rim and border, leaving the plain veil — a playlist page off the glass. */
+    glass: Boolean = true,
+    /** White with black content, like the filled pill — the detail pages' white buttons. */
+    white: Boolean = false,
+    /** False draws the glyph alone, with no word beside it. */
+    showLabel: Boolean = true,
 ) {
     // Resume rather than a flat tap: both start a queue, and the rising pair
     // says so.
     val haptics = rememberHaptics()
-    val content = if (filled) Color.Black else MaterialTheme.colorScheme.onSurface
+    val content = if (filled || white) Color.Black else MaterialTheme.colorScheme.onSurface
     Row(
         modifier = modifier
             .height(size)
             .clip(SquirclePillShape())
             .then(
-                if (filled) {
-                    Modifier.background(Color.White)
-                } else {
-                    Modifier
+                when {
+                    filled || white -> Modifier.background(Color.White)
+                    glass -> Modifier
                         .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), SquirclePillShape())
                         .liquidGlassRim(SquirclePillShape())
                         .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), SquirclePillShape())
+                    else -> Modifier.background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), SquirclePillShape())
                 },
             )
             .clickable {
@@ -2214,13 +2336,15 @@ private fun ActionPill(
             tint = content,
             modifier = Modifier.size(18.dp),
         )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
-            color = content,
-            maxLines = 1,
-        )
+        if (showLabel) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                color = content,
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -2388,6 +2512,10 @@ private fun CircleIconButton(
      * Dimmed rather than dropped, so the row keeps its shape.
      */
     enabled: Boolean = true,
+    /** False drops the glass rim and border, leaving the plain veil — a page off the glass. */
+    glass: Boolean = true,
+    /** White with black content — the detail pages' white buttons. A white button wears no rim. */
+    white: Boolean = false,
 ) {
     val haptics = rememberHaptics()
     Box(
@@ -2395,11 +2523,18 @@ private fun CircleIconButton(
             .size(size)
             .alpha(if (enabled) 1f else DISABLED_ACTION_ALPHA)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
+            .background(if (white) Color.White else Color.White.copy(alpha = LIGHT_FILL_ALPHA), CircleShape)
             // The glass rim the floating bars wear, with Liquid Glass on. Rim
             // only: over the page's flat tint a blurred fill would look the same.
-            .liquidGlassRim(CircleShape)
-            .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
+            .then(
+                if (glass && !white) {
+                    Modifier
+                        .liquidGlassRim(CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_EDGE_ALPHA), CircleShape)
+                } else {
+                    Modifier
+                },
+            )
             .clickable(enabled = enabled) {
                 haptics.play(haptic)
                 onClick()
@@ -2409,7 +2544,7 @@ private fun CircleIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = if (white) Color.Black else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(size * 0.44f),
         )
     }
@@ -3048,8 +3183,9 @@ private fun ArtistShelfGridPage(
     modifier: Modifier = Modifier,
 ) {
     val gridState = rememberLazyGridState()
+    val gridColumnOverrides by AppSettings.gridColumns.collectAsStateWithLifecycle()
     BoxWithConstraints(modifier.fillMaxSize().background(palette.background)) {
-        val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
+        val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2, gridColumnOverrides["detail"])
         LazyVerticalGrid(
             columns = GridCells.Fixed(grid.columns),
             state = gridState,

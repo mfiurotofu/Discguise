@@ -1615,6 +1615,7 @@ fun NowPlayingScreen(
     // full-bleed sleeve: it multiplies the cover's own play/pause zoom
     // rather than replacing it, so pausing still lets the cover back.
     val artworkZoom by PlayerSettings.artworkZoomScale.collectAsStateWithLifecycle()
+    val keepOriginalAspect by PlayerSettings.keepOriginalArtworkAspectRatio.collectAsStateWithLifecycle()
     val artScale by animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0.94f,
         animationSpec = spring(dampingRatio = 1f, stiffness = 300f),
@@ -3853,7 +3854,7 @@ fun NowPlayingScreen(
                                 RowNeighbourArt(
                                     slot.song,
                                     pictureModifier,
-                                    if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                                    if (keepOriginalAspect || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                                 )
                                 return@RowPage
                             }
@@ -3879,7 +3880,7 @@ fun NowPlayingScreen(
                                 // Below a zoom of 1 the cover is fitted whole into
                                 // its page instead: shrinking a cropped cover only
                                 // ever showed a smaller crop, never the jacket.
-                                contentScale = if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                                contentScale = if (keepOriginalAspect || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                                 onState = art::onState,
                                 // TextureView-backed canvas frames can arrive
                                 // before Coil has decoded the sleeve. Alpha alone
