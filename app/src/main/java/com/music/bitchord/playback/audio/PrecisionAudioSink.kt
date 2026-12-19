@@ -224,6 +224,11 @@ class PrecisionAudioSink(
                     )
                     return
                 } catch (e: Exception) {
+                    // Said out loud, where a later reader can find it: this
+                    // catch is what stands between a delegate refusal and
+                    // the plainer shapes below, and a failure swallowed
+                    // here in silence once cost an evening of guessing.
+                    Log.w(TAG, "Delegate configure failed for target $targetEncoding; trying plainer shapes", e)
                     // If the Float32 delegate config failed, try PCM16 before aborting precision
                     if (targetEncoding != PcmEncoding.PCM_16BIT) {
                         try {
@@ -251,6 +256,7 @@ class PrecisionAudioSink(
                             return
                         } catch (e2: Exception) {
                             // Delegate configuration failed completely; fall back safely
+                            Log.w(TAG, "Delegate configure failed for the PCM16 fallback too; continuing in legacy mode", e2)
                         }
                     }
                     isPrecisionActive = false

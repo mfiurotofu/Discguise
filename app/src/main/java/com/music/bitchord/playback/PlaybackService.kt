@@ -5186,6 +5186,15 @@ class PlaybackService : MediaLibraryService() {
             error,
             about = mediaId,
         )
+        // The same fact for the system log, with the whole cause chain:
+        // TrackLog is memory-only, so a failure that happens while nobody
+        // is looking at the app leaves nothing behind to read afterwards,
+        // and the error code name alone cannot say which stage threw.
+        Log.e(
+            "BitChordPlayback",
+            "playback failed for $mediaId at ${position}ms (${error.errorCodeName}), attempt $attempts",
+            error,
+        )
         // A local file that is not there is the one failure retrying cannot
         // touch, and the only one where the fix is to stop asking for the file.
         //
