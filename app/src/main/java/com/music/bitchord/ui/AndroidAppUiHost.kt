@@ -22,6 +22,11 @@ object AndroidAppUiHost : AppUiHost {
     override val swipeToPlayNext = AppSettings.swipeToPlayNext
     override val pinnedPlaylists = AppSettings.pinnedPlaylists
     override val librarySort = AppSettings.librarySort
+    override val gridColumns = AppSettings.gridColumns
+    override val stopLibraryAtScrollBounds = AppSettings.stopLibraryAtScrollBounds
+    override val pinMusicLibraryTopBar = AppSettings.pinMusicLibraryTopBar
+    override val keepMusicLibraryTopBarHiddenUntilTop = AppSettings.keepMusicLibraryTopBarHiddenUntilTop
+    override val keepOriginalArtworkAspectRatio = AppSettings.keepOriginalArtworkAspectRatio
 
     @Composable
     override fun downloadedIds(): Set<String> {

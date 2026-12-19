@@ -23,6 +23,21 @@ interface AppUiHost {
     /** How a Library "Show all" grid is ordered. */
     val librarySort: StateFlow<LibrarySort>
 
+    /** Grid column counts the listener set, keyed by surface name ("library", "detail"); no entry keeps the width-derived count. */
+    val gridColumns: StateFlow<Map<String, Int>>
+
+    /** Stops the Library's lists at their ends instead of letting them bounce past. */
+    val stopLibraryAtScrollBounds: StateFlow<Boolean>
+
+    /** Pins the Library's title over its list; off lets it hide on scroll. */
+    val pinMusicLibraryTopBar: StateFlow<Boolean>
+
+    /** With the title unpinned, keeps it hidden until the list is back at its very top. */
+    val keepMusicLibraryTopBarHiddenUntilTop: StateFlow<Boolean>
+
+    /** Draws track rows' thumbnails at the artwork's own shape rather than filling their frames. */
+    val keepOriginalArtworkAspectRatio: StateFlow<Boolean>
+
     /**
      * Moves a queue row into Next in queue, as a swipe on it asks. False where the host can't — the swipe then
      * only removes.
