@@ -3042,22 +3042,22 @@ fun SettingsScreen(
             row(gridColumnsLibraryTitle, "grid", "columns", "library", "layout") {
                 SliderRow(
                     title = gridColumnsLibraryTitle,
-                    value = (gridColumns["library"] ?: 0).toFloat(),
-                    valueText = if ((gridColumns["library"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["library"] ?: 0).toString(),
-                    range = 0f..6f,
+                    value = if ((gridColumns["library"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["library"] ?: 0).toString(),
+                    sliderValue = (gridColumns["library"] ?: 0).toFloat(),
+                    onSliderValue = { AppSettings.setGridColumns("library", it.roundToInt()) },
+                    valueRange = 0f..6f,
                     steps = 5,
-                    onValueChange = { AppSettings.setGridColumns("library", it.roundToInt()) },
                 )
             }
             val gridColumnsDetailTitle = stringResource(R.string.ps_grid_columns_detail)
             row(gridColumnsDetailTitle, "grid", "columns", "detail", "shelves", "layout") {
                 SliderRow(
                     title = gridColumnsDetailTitle,
-                    value = (gridColumns["detail"] ?: 0).toFloat(),
-                    valueText = if ((gridColumns["detail"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["detail"] ?: 0).toString(),
-                    range = 0f..6f,
+                    value = if ((gridColumns["detail"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["detail"] ?: 0).toString(),
+                    sliderValue = (gridColumns["detail"] ?: 0).toFloat(),
+                    onSliderValue = { AppSettings.setGridColumns("detail", it.roundToInt()) },
+                    valueRange = 0f..6f,
                     steps = 5,
-                    onValueChange = { AppSettings.setGridColumns("detail", it.roundToInt()) },
                 )
             }
             val hideNewPlaylistLabelTitle = stringResource(R.string.ps_hide_new_playlist_label)
