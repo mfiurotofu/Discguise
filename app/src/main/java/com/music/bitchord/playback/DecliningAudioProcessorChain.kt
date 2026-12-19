@@ -53,6 +53,12 @@ internal class DecliningAudioProcessorChain(
 
     override fun applySkipSilenceEnabled(skipSilenceEnabled: Boolean): Boolean =
         inner.applySkipSilenceEnabled(skipSilenceEnabled)
+
+    override fun getMediaDuration(positionUs: Long): Long =
+        inner.getMediaDuration(positionUs)
+
+    override fun getSkippedOutputFrameCount(): Long =
+        inner.skippedOutputFrameCount
 }
 
 /** [inner], with its configure-time refusal turned into a decline; see [DecliningAudioProcessorChain]. */
