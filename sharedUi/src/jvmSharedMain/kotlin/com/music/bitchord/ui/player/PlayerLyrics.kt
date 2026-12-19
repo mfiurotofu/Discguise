@@ -652,19 +652,25 @@ internal fun CurrentLyricStrip(
                         .align(align),
                 )
             } else if (lyricsUnavailable) {
-                LyricsUnavailableLine(
-                    trackKey = trackKey,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(align),
-                )
+                val hideUnavailable by PlayerSettings.hideLyricsUnavailableLabel.collectAsStateWithLifecycle()
+                if (!hideUnavailable) {
+                    LyricsUnavailableLine(
+                        trackKey = trackKey,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(align),
+                    )
+                }
             } else {
-                LyricsLoadingLine(
-                    text = loadingText,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(align),
-                )
+                val hideStatus by PlayerSettings.hideLyricsStatusText.collectAsStateWithLifecycle()
+                if (!hideStatus) {
+                    LyricsLoadingLine(
+                        text = loadingText,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(align),
+                    )
+                }
             }
         }
     }
@@ -1515,7 +1521,8 @@ internal fun TranslationToggleButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (state is LyricsTranslationUiState.Loading) {
+        val hideProgress by PlayerSettings.hideLyricsTranslationProgress.collectAsStateWithLifecycle()
+        if (state is LyricsTranslationUiState.Loading && !hideProgress) {
             CircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
                 color = tint,
@@ -1568,7 +1575,8 @@ internal fun RomanizationToggleButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (state is LyricsTranslationUiState.Loading) {
+        val hideProgress by PlayerSettings.hideLyricsTranslationProgress.collectAsStateWithLifecycle()
+        if (state is LyricsTranslationUiState.Loading && !hideProgress) {
             CircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
                 color = tint,
@@ -1889,6 +1897,8 @@ internal fun LyricsPanel(
     }
 
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val lyricsFontScale by PlayerSettings.lyricsFontScale.collectAsStateWithLifecycle()
+    val lyricsTextAlignment by PlayerSettings.lyricsTextAlignment.collectAsStateWithLifecycle()
     val lyricsBlur by PlayerSettings.lyricsBlur.collectAsStateWithLifecycle()
     val lyricsBlurAmount by PlayerSettings.lyricsBlurAmount.collectAsStateWithLifecycle()
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -2254,19 +2264,28 @@ internal fun LyricsPanel(
                 }
             } else {
                 val alignEnd = duet && line.alignment == LyricAlignment.End
+                // The alignment the setting names, or — on LANE, the shipped
+                // behaviour — the line's own: a duet's second voice to the
+                // end of its lane, everything else to the start of its.
+                val lineAlign = when (lyricsTextAlignment) {
+                    LyricsTextAlignment.LEFT -> TextAlign.Left
+                    LyricsTextAlignment.CENTER -> TextAlign.Center
+                    LyricsTextAlignment.RIGHT -> TextAlign.Right
+                    LyricsTextAlignment.LANE -> if (alignEnd) TextAlign.End else TextAlign.Start
+                }
                 val style = if (isSynced) {
                     MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 34.sp,
-                        lineHeight = 41.sp,
+                        fontSize = (34f * lyricsFontScale).sp,
+                        lineHeight = (41f * lyricsFontScale).sp,
                         fontWeight = FontWeight.ExtraBold,
-                        textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
+                        textAlign = lineAlign,
                     )
                 } else {
                     MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 30.sp,
-                        lineHeight = 38.sp,
+                        fontSize = (30f * lyricsFontScale).sp,
+                        lineHeight = (38f * lyricsFontScale).sp,
                         fontWeight = FontWeight.ExtraBold,
-                        textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
+                        textAlign = lineAlign,
                     )
                 }
                 // The stack sits fractionally back and the playing line comes
@@ -3297,7 +3316,12 @@ internal fun rememberLyricsTranslation(
     // Worked out once for both layouts — the portrait player puts it over its
     // half-player, the landscape one under its lyric column — so the two can
     // never disagree about what it says.
-    val status = when {
+    val hideLyricsSavedMessage by PlayerSettings.hideLyricsSavedMessage.collectAsStateWithLifecycle()
+    val hideLyricsStatusText by PlayerSettings.hideLyricsStatusText.collectAsStateWithLifecycle()
+    val hideLyricsUnavailableLabel by PlayerSettings.hideLyricsUnavailableLabel.collectAsStateWithLifecycle()
+    val status = if (hideLyricsStatusText) {
+        ""
+    } else when {
         translationState is LyricsTranslationUiState.Loading ->
             stringResource(Res.string.translating_lyrics_to, translationLanguageName)
         romanizationState is LyricsTranslationUiState.Loading ->
@@ -3311,9 +3335,11 @@ internal fun rememberLyricsTranslation(
         romanizationState is LyricsTranslationUiState.SameLanguage ->
             stringResource(Res.string.lyrics_already_romanized)
         lyricsSource != null -> stringResource(Res.string.lyrics_by, lyricsSource.label)
-        lyricsUnavailable -> stringResource(Res.string.no_lyrics_found)
+        lyricsUnavailable ->
+            if (hideLyricsUnavailableLabel) "" else stringResource(Res.string.no_lyrics_found)
         lyrics.isNullOrEmpty() -> loadingText
-        else -> stringResource(Res.string.lyrics_saved_with_download)
+        else ->
+            if (hideLyricsSavedMessage) "" else stringResource(Res.string.lyrics_saved_with_download)
     }
 
     return LyricsTranslationUi(
