@@ -2,6 +2,8 @@ package com.music.bitchord.data
 
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.settings.ArtistSort
+import com.music.bitchord.data.settings.CollectionSort
 import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.download.DownloadedCollection
 import com.music.bitchord.download.Downloads
@@ -143,6 +145,7 @@ object LocalGroups {
         folderId: String,
         songs: List<Song>,
         collections: List<DownloadedCollection>,
+        sort: CollectionSort = CollectionSort.DEFAULT,
     ): List<LocalGroup> {
         val asked = collections.map { collection ->
             LocalGroup(
@@ -169,17 +172,14 @@ object LocalGroups {
                 if (name == null || name.lowercase(Locale.ROOT) in claimed) return@mapNotNull null
                 album(folderId, name, group)
             }
-        return (asked + derived).sortedWith(
-            compareByDescending<LocalGroup> { it.downloadId != null }
-                .thenBy { it.title.lowercase(Locale.ROOT) },
-        )
+        return (asked + derived).sortedForCollection(sort)
     }
 
     /**
      * The Artists tab, by name. No cover of their own: a track's sleeve is not
      * a picture of whoever made it, so the page opens on a placeholder.
      */
-    fun artistsOf(folderId: String, songs: List<Song>): List<LocalGroup> =
+    fun artistsOf(folderId: String, songs: List<Song>, sort: ArtistSort = ArtistSort.DEFAULT): List<LocalGroup> =
         // A collaboration is listed under every artist on it, not as an artist of its own.
         songs.flatMap { song -> ArtistSplitter.split(song.artist).ifEmpty { listOf(song.artist) }.map { it to song } }
             .groupBy({ it.first }, { it.second })
@@ -195,7 +195,54 @@ object LocalGroups {
                     songs = group.sortedByTitle(),
                 )
             }
-            .sortedBy { it.title.lowercase(Locale.ROOT) }
+            .sortedForArtist(sort)
+
+    /** A grouping's added date: when its first track arrived. Null where no track carries one. */
+    private fun LocalGroup.addedSeconds(): Long? = songs.mapNotNull { it.localDateAddedSeconds }.minOrNull()
+
+    /** A grouping's modified date: when its last-changed track changed. */
+    private fun LocalGroup.modifiedSeconds(): Long? = songs.mapNotNull { it.localDateModifiedSeconds }.maxOrNull()
+
+    /**
+     * The Albums tab's orders. [CollectionSort.DEFAULT] is the order the tab
+     * has always stood in — the releases downloaded whole first, then by
+     * title; the date orders run newest first, as the folder's own track
+     * sorts do (see [sortedForLibrary]).
+     */
+    private fun List<LocalGroup>.sortedForCollection(sort: CollectionSort): List<LocalGroup> = when (sort) {
+        CollectionSort.DEFAULT -> sortedWith(
+            compareByDescending<LocalGroup> { it.downloadId != null }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
+        )
+        CollectionSort.TITLE_ASC -> sortedBy { it.title.lowercase(Locale.ROOT) }
+        CollectionSort.TITLE_DESC -> sortedByDescending { it.title.lowercase(Locale.ROOT) }
+        CollectionSort.DATE_ADDED -> sortedWith(
+            compareByDescending<LocalGroup> { it.addedSeconds() ?: Long.MIN_VALUE }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
+        )
+        CollectionSort.DATE_MODIFIED -> sortedWith(
+            compareByDescending<LocalGroup> { it.modifiedSeconds() ?: Long.MIN_VALUE }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
+        )
+    }
+
+    /** The Artists tab's orders; [ArtistSort.DEFAULT] is by name, as the tab has always stood. */
+    private fun List<LocalGroup>.sortedForArtist(sort: ArtistSort): List<LocalGroup> = when (sort) {
+        ArtistSort.DEFAULT, ArtistSort.TITLE_ASC -> sortedBy { it.title.lowercase(Locale.ROOT) }
+        ArtistSort.MOST_SONGS -> sortedWith(
+            compareByDescending<LocalGroup> { it.songs.size }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
+        )
+        ArtistSort.TITLE_DESC -> sortedByDescending { it.title.lowercase(Locale.ROOT) }
+        ArtistSort.DATE_ADDED -> sortedWith(
+            compareByDescending<LocalGroup> { it.addedSeconds() ?: Long.MIN_VALUE }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
+        )
+        ArtistSort.DATE_MODIFIED -> sortedWith(
+            compareByDescending<LocalGroup> { it.modifiedSeconds() ?: Long.MIN_VALUE }
+                .thenBy { it.title.lowercase(Locale.ROOT) },
+        )
+    }
 
     /** The Genres tab: tracks grouped by their genre tag; untagged tracks stay out. */
     fun genresOf(folderId: String, songs: List<Song>): List<LocalGroup> =

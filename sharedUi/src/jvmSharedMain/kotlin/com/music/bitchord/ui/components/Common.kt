@@ -275,10 +275,13 @@ private const val LIBRARY_GRID_MAX_COLUMNS = 5
  * five-card cap rather than a width-derived one, so a card is the same size
  * whether the row it's in scrolls or not. See `LibraryGridShelf`.
  */
-fun libraryGrid(available: Dp): LibraryGridSpec {
+fun libraryGrid(available: Dp, columnsOverride: Int? = null): LibraryGridSpec {
     val raw = ((available + LIBRARY_GRID_SPACING) / (LIBRARY_GRID_MIN_CARD_WIDTH + LIBRARY_GRID_SPACING))
         .toInt()
-    val columns = raw.coerceIn(LIBRARY_GRID_MIN_COLUMNS, LIBRARY_GRID_MAX_COLUMNS)
+    // A count the listener set for the surface wins over the width's own
+    // answer; the card width follows from it as it does from a derived count.
+    val columns = columnsOverride?.takeIf { it > 0 }?.coerceIn(1, 12)
+        ?: raw.coerceIn(LIBRARY_GRID_MIN_COLUMNS, LIBRARY_GRID_MAX_COLUMNS)
     val cardWidth = (available - LIBRARY_GRID_SPACING * (columns - 1)) / columns
     return LibraryGridSpec(columns, cardWidth)
 }
