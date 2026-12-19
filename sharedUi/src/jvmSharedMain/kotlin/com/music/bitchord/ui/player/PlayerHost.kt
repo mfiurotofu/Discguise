@@ -299,6 +299,9 @@ enum class PlayerDetailsActionVis {
     ADD_TO_QUEUE, MANAGE_DOWNLOAD, REPAIR_METADATA, SONG_INFO, OPEN_ALBUM, OPEN_ARTIST,
 }
 
+/** How lyric lines align. LANE is the shipped behaviour: each line follows its own writing direction, and a duet's second voice keeps its lane. */
+enum class LyricsTextAlignment { LANE, LEFT, CENTER, RIGHT }
+
 /** The settings the player reads, named and typed as the phone's AppSettings has them. */
 interface PlayerSettingsSource {
     val animatedCanvas: StateFlow<Boolean>
@@ -400,6 +403,21 @@ interface PlayerSettingsSource {
     val hidePlayerArtist: StateFlow<Boolean>
     val hidePlayerHeaderDuringLyrics: StateFlow<Boolean>
     val hideUnknownPlayerArtist: StateFlow<Boolean>
+    val keepScreenOnDuringLyrics: StateFlow<Boolean>
+    val lyricsFontScale: StateFlow<Float>
+    val lyricsTextAlignment: StateFlow<LyricsTextAlignment>
+    val hideLyricsSavedMessage: StateFlow<Boolean>
+    val hideLyricsStatusText: StateFlow<Boolean>
+    val hideLyricsTranslationProgress: StateFlow<Boolean>
+    val hideLyricsUnavailableLabel: StateFlow<Boolean>
+    val showLyricsCloseButton: StateFlow<Boolean>
+    val hideQueueLabel: StateFlow<Boolean>
+    val queueHeadingMusicNoteIcon: StateFlow<Boolean>
+    val queueHeadingItalicPlayQueue: StateFlow<Boolean>
+    val queueClearTrashIcon: StateFlow<Boolean>
+    val hideAutoPlayQueueSection: StateFlow<Boolean>
+    val hideAutoPlayQueueDescription: StateFlow<Boolean>
+    val showTrackDurationInsteadOfRemaining: StateFlow<Boolean>
     val hideLosslessLabel: StateFlow<Boolean>
     /** The status bar's master switch: false hides it across the whole app. */
     val showStatusBar: StateFlow<Boolean>
