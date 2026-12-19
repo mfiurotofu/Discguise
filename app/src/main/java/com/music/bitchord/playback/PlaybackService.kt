@@ -8246,7 +8246,7 @@ class PlaybackService : MediaLibraryService() {
                                 armSurroundProcessors()
                             },
                         ),
-                        SilenceSkippingAudioProcessor(
+                        Pcm16SilenceSkippingAudioProcessor(
                             MIN_SILENCE_US,
                             SilenceSkippingAudioProcessor.DEFAULT_SILENCE_RETENTION_RATIO,
                             SilenceSkippingAudioProcessor.DEFAULT_MAX_SILENCE_TO_KEEP_DURATION_US,
