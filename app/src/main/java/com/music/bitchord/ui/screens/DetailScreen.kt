@@ -1751,22 +1751,15 @@ internal fun List<Song>.sortedForFavorites(sort: FavoriteSongSort, browseId: Str
         FavoriteSongSort.DEFAULT -> this
         FavoriteSongSort.TITLE_ASC -> sortedBy { it.title.lowercase(Locale.ROOT) }
         FavoriteSongSort.TITLE_DESC -> sortedByDescending { it.title.lowercase(Locale.ROOT) }
-        FavoriteSongSort.ARTIST_ASC -> sortedWith(
-            compareBy<Song, String> { it.artist.lowercase(Locale.ROOT) }
-                .thenBy { it.title.lowercase(Locale.ROOT) },
-        )
-        FavoriteSongSort.ARTIST_DESC -> sortedWith(
-            compareByDescending<Song, String> { it.artist.lowercase(Locale.ROOT) }
-                .thenBy { it.title.lowercase(Locale.ROOT) },
-        )
-        FavoriteSongSort.ALBUM_ASC -> sortedWith(
-            compareBy<Song, String> { it.albumName.orEmpty().lowercase(Locale.ROOT) }
-                .thenBy { it.title.lowercase(Locale.ROOT) },
-        )
-        FavoriteSongSort.ALBUM_DESC -> sortedWith(
-            compareByDescending<Song, String> { it.albumName.orEmpty().lowercase(Locale.ROOT) }
-                .thenBy { it.title.lowercase(Locale.ROOT) },
-        )
+        // Two keys are two passes of the stable sort, the lesser key first.
+        FavoriteSongSort.ARTIST_ASC -> sortedBy { it.title.lowercase(Locale.ROOT) }
+            .sortedBy { it.artist.lowercase(Locale.ROOT) }
+        FavoriteSongSort.ARTIST_DESC -> sortedBy { it.title.lowercase(Locale.ROOT) }
+            .sortedByDescending { it.artist.lowercase(Locale.ROOT) }
+        FavoriteSongSort.ALBUM_ASC -> sortedBy { it.title.lowercase(Locale.ROOT) }
+            .sortedBy { it.albumName.orEmpty().lowercase(Locale.ROOT) }
+        FavoriteSongSort.ALBUM_DESC -> sortedBy { it.title.lowercase(Locale.ROOT) }
+            .sortedByDescending { it.albumName.orEmpty().lowercase(Locale.ROOT) }
     }
 }
 
