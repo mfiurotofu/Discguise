@@ -750,6 +750,89 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+/**
+ * The system navigation bar's standing and the window's orientation, both
+ * held by their settings. Kept out of [BitChordApp], which is large enough.
+ */
+@Composable
+private fun NavigationBarAndOrientation() {
+    val showNavigationBar by AppSettings.showNavigationBar.collectAsStateWithLifecycle()
+    com.music.bitchord.ui.theme.HideNavigationBar(hidden = !showNavigationBar)
+    // The orientation the app asks its window for, held for as long as the
+    // setting stands: SYSTEM hands the choice back to the device.
+    val screenOrientationMode by AppSettings.screenOrientationMode.collectAsStateWithLifecycle()
+    val orientationActivity = LocalContext.current as? android.app.Activity
+    LaunchedEffect(screenOrientationMode, orientationActivity) {
+        orientationActivity?.requestedOrientation = when (screenOrientationMode) {
+            ScreenOrientationMode.SYSTEM -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            ScreenOrientationMode.PORTRAIT -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            ScreenOrientationMode.LANDSCAPE -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
+    }
+}
+
+/** What the bottom bar needs from the settings: its tabs, its DJ slot, its tint, its labels. */
+private data class BottomBarState(
+    val shownTabs: List<Int>,
+    /** Always just before Library, as it is with Explore in the bar. */
+    val djSlot: Int,
+    val tint: androidx.compose.ui.graphics.Color?,
+    val hideLabels: Boolean,
+)
+
+/**
+ * The bottom bar's tabs in the listener's order, minus the ones switched
+ * off — Search always closing the list, since the glass bar's fold is built
+ * on it standing last — and the plain bar's ground in the playing sleeve's
+ * colours, the same pair of palettes the glass bar tints itself with.
+ */
+@Composable
+private fun rememberBottomBarState(songThumbnailUrl: String?, hasSong: Boolean): BottomBarState {
+    val hideNavLabels by AppSettings.hideNavigationBarLabels.collectAsStateWithLifecycle()
+    val navMatchesMini by AppSettings.navigationBarMatchesMiniPlayerColor.collectAsStateWithLifecycle()
+    val navPlayerBg by AppSettings.navigationBarPlayerBackgroundColor.collectAsStateWithLifecycle()
+    val miniArtCol by AppSettings.miniPlayerArtworkColor.collectAsStateWithLifecycle()
+    val miniPlayBg by AppSettings.miniPlayerPlayerBackgroundColor.collectAsStateWithLifecycle()
+    val navArtPalette = rememberArtworkPalette(imageUrl = songThumbnailUrl, dark = true)
+    val navMiniPalette = rememberArtworkPalette(
+        imageUrl = songThumbnailUrl,
+        dark = miniPlayBg || MaterialTheme.colorScheme.background.luminance() < 0.5f,
+    )
+    val tint: androidx.compose.ui.graphics.Color? = when {
+        !hasSong -> null
+        navPlayerBg -> navArtPalette.background
+        navMatchesMini && (miniArtCol || miniPlayBg) -> navMiniPalette.background
+        else -> null
+    }
+    val tabOrder by AppSettings.mainNavigationTabOrder.collectAsStateWithLifecycle()
+    val showHomeTab by AppSettings.showHomeTab.collectAsStateWithLifecycle()
+    val showExploreTab by AppSettings.showExploreTab.collectAsStateWithLifecycle()
+    val showLibraryTab by AppSettings.showLibraryTab.collectAsStateWithLifecycle()
+    val shownTabs = remember(tabOrder, showHomeTab, showExploreTab, showLibraryTab) {
+        val ordered = when (tabOrder) {
+            MainNavigationTabOrder.HOME_EXPLORE_LIBRARY -> listOf(TAB_HOME, TAB_EXPLORE, TAB_LIBRARY)
+            MainNavigationTabOrder.HOME_LIBRARY_EXPLORE -> listOf(TAB_HOME, TAB_LIBRARY, TAB_EXPLORE)
+            MainNavigationTabOrder.EXPLORE_HOME_LIBRARY -> listOf(TAB_EXPLORE, TAB_HOME, TAB_LIBRARY)
+            MainNavigationTabOrder.EXPLORE_LIBRARY_HOME -> listOf(TAB_EXPLORE, TAB_LIBRARY, TAB_HOME)
+            MainNavigationTabOrder.LIBRARY_HOME_EXPLORE -> listOf(TAB_LIBRARY, TAB_HOME, TAB_EXPLORE)
+            MainNavigationTabOrder.LIBRARY_EXPLORE_HOME -> listOf(TAB_LIBRARY, TAB_EXPLORE, TAB_HOME)
+        }
+        ordered.filter { tab ->
+            when (tab) {
+                TAB_HOME -> showHomeTab
+                TAB_EXPLORE -> showExploreTab
+                else -> showLibraryTab
+            }
+        } + TAB_SEARCH
+    }
+    return BottomBarState(
+        shownTabs = shownTabs,
+        djSlot = shownTabs.indexOf(TAB_LIBRARY).coerceAtLeast(0),
+        tint = tint,
+        hideLabels = hideNavLabels,
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTransitionApi::class)
 @Composable
 private fun BitChordApp(
@@ -866,19 +949,7 @@ private fun BitChordApp(
     // switch plus this one — see NowPlayingScreen's HideStatusBar call.
     val showStatusBar by AppSettings.showStatusBar.collectAsStateWithLifecycle()
     com.music.bitchord.ui.theme.HideStatusBar(hidden = statusBarHidden(showStatusBar, viewModel))
-    val showNavigationBar by AppSettings.showNavigationBar.collectAsStateWithLifecycle()
-    com.music.bitchord.ui.theme.HideNavigationBar(hidden = !showNavigationBar)
-    // The orientation the app asks its window for, held for as long as the
-    // setting stands: SYSTEM hands the choice back to the device.
-    val screenOrientationMode by AppSettings.screenOrientationMode.collectAsStateWithLifecycle()
-    val orientationActivity = LocalContext.current as? android.app.Activity
-    LaunchedEffect(screenOrientationMode, orientationActivity) {
-        orientationActivity?.requestedOrientation = when (screenOrientationMode) {
-            ScreenOrientationMode.SYSTEM -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            ScreenOrientationMode.PORTRAIT -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            ScreenOrientationMode.LANDSCAPE -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        }
-    }
+    NavigationBarAndOrientation()
     // The sheet motion's closing edge, relayed to the player so its status
     // bar can come back at the start of a close when the setting asks for it.
     LaunchedEffect(playerSheetMotion) {
@@ -5578,24 +5649,11 @@ private fun BitChordApp(
                 // The DJ's button in the middle of the bar: a button, not a page. The rest of the app counts
                 // its four tabs as it always has, so the bars are handed this list with the DJ slotted in at
                 // the middle and the selection and the taps translated across.
-                val hideNavLabels by AppSettings.hideNavigationBarLabels.collectAsStateWithLifecycle()
-                val navMatchesMini by AppSettings.navigationBarMatchesMiniPlayerColor.collectAsStateWithLifecycle()
-                val navPlayerBg by AppSettings.navigationBarPlayerBackgroundColor.collectAsStateWithLifecycle()
-                val miniArtCol by AppSettings.miniPlayerArtworkColor.collectAsStateWithLifecycle()
-                val miniPlayBg by AppSettings.miniPlayerPlayerBackgroundColor.collectAsStateWithLifecycle()
-                // The plain bar's ground in the playing sleeve's colours, the
-                // same pair of palettes the glass bar tints itself with.
-                val navArtPalette = rememberArtworkPalette(imageUrl = player.song?.thumbnailUrl, dark = true)
-                val navMiniPalette = rememberArtworkPalette(
-                    imageUrl = player.song?.thumbnailUrl,
-                    dark = miniPlayBg || MaterialTheme.colorScheme.background.luminance() < 0.5f,
-                )
-                val bottomBarTint: androidx.compose.ui.graphics.Color? = when {
-                    player.song == null -> null
-                    navPlayerBg -> navArtPalette.background
-                    navMatchesMini && (miniArtCol || miniPlayBg) -> navMiniPalette.background
-                    else -> null
-                }
+                val barState = rememberBottomBarState(player.song?.thumbnailUrl, hasSong = player.song != null)
+                val bottomBarTint = barState.tint
+                val hideNavLabels = barState.hideLabels
+                val shownTabs = barState.shownTabs
+                val djSlot = barState.djSlot
                 val showDjTabSetting by AppSettings.showDjTab.collectAsStateWithLifecycle()
                 val djFeatureOnNav by AppSettings.djEnabled.collectAsStateWithLifecycle()
                 // The DJ stays offline: it works from the library, or from the device alone.
@@ -5604,32 +5662,8 @@ private fun BitChordApp(
                 val djLabel = stringResource(R.string.dj_nav_tab)
                 // Explore needs the internet and has nothing to show without it: its tab leaves the bar while offline. The
                 // rest of the app keeps counting its four tabs; [shownTabs] says which of them the bar draws, in order.
-                val tabOrder by AppSettings.mainNavigationTabOrder.collectAsStateWithLifecycle()
-                val showHomeTab by AppSettings.showHomeTab.collectAsStateWithLifecycle()
-                val showExploreTab by AppSettings.showExploreTab.collectAsStateWithLifecycle()
-                val showLibraryTab by AppSettings.showLibraryTab.collectAsStateWithLifecycle()
-                // The bar's tabs in the listener's order, minus the ones
-                // switched off — and Search always closing the list, since
-                // the glass bar's fold is built on it standing last.
-                val shownTabs = remember(tabOrder, showHomeTab, showExploreTab, showLibraryTab) {
-                    val ordered = when (tabOrder) {
-                        MainNavigationTabOrder.HOME_EXPLORE_LIBRARY -> listOf(TAB_HOME, TAB_EXPLORE, TAB_LIBRARY)
-                        MainNavigationTabOrder.HOME_LIBRARY_EXPLORE -> listOf(TAB_HOME, TAB_LIBRARY, TAB_EXPLORE)
-                        MainNavigationTabOrder.EXPLORE_HOME_LIBRARY -> listOf(TAB_EXPLORE, TAB_HOME, TAB_LIBRARY)
-                        MainNavigationTabOrder.EXPLORE_LIBRARY_HOME -> listOf(TAB_EXPLORE, TAB_LIBRARY, TAB_HOME)
-                        MainNavigationTabOrder.LIBRARY_HOME_EXPLORE -> listOf(TAB_LIBRARY, TAB_HOME, TAB_EXPLORE)
-                        MainNavigationTabOrder.LIBRARY_EXPLORE_HOME -> listOf(TAB_LIBRARY, TAB_EXPLORE, TAB_HOME)
-                    }
-                    ordered.filter { tab ->
-                        when (tab) {
-                            TAB_HOME -> showHomeTab
-                            TAB_EXPLORE -> showExploreTab
-                            else -> showLibraryTab
-                        }
-                    } + TAB_SEARCH
-                }
-                // Always just before Library, as it is with Explore in the bar.
-                val djSlot = shownTabs.indexOf(TAB_LIBRARY).coerceAtLeast(0)
+                // [shownTabs] and [djSlot] come from [rememberBottomBarState] above:
+                // the DJ's slot is always just before Library, as it is with Explore in the bar.
                 val navTabs = remember(tabs, showDjTab, djLabel, shownTabs) {
                     val base = shownTabs.map { tabs[it] }
                     if (showDjTab) {
