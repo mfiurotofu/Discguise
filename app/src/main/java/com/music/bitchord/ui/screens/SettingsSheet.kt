@@ -232,6 +232,9 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.scrobbling.LastFM
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.ArtistSort
+import com.music.bitchord.data.settings.CollectionSort
+import com.music.bitchord.data.settings.FavoriteSongSort
 import com.music.bitchord.data.settings.ReplayGainLevelingMode
 import com.music.bitchord.playback.ReplayGainScanner
 import com.music.bitchord.data.settings.OutputPcmMode
@@ -353,6 +356,35 @@ fun SettingsScreen(
     val playerLyricsStripVerticalOffsetDp by AppSettings.playerLyricsStripVerticalOffsetDp.collectAsStateWithLifecycle()
     val playerOuterActionControlScale by AppSettings.playerOuterActionControlScale.collectAsStateWithLifecycle()
     val albumDetailPlayButtonScale by AppSettings.albumDetailPlayButtonScale.collectAsStateWithLifecycle()
+    val gridColumns by AppSettings.gridColumns.collectAsStateWithLifecycle()
+    val localAlbumSort by AppSettings.localAlbumSort.collectAsStateWithLifecycle()
+    val localArtistSort by AppSettings.localArtistSort.collectAsStateWithLifecycle()
+    val downloadedAlbumSort by AppSettings.downloadedAlbumSort.collectAsStateWithLifecycle()
+    val downloadedArtistSort by AppSettings.downloadedArtistSort.collectAsStateWithLifecycle()
+    val libraryFavoriteSongSort by AppSettings.libraryFavoriteSongSort.collectAsStateWithLifecycle()
+    val hideLibraryNewPlaylistTapLabel by AppSettings.hideLibraryNewPlaylistTapLabel.collectAsStateWithLifecycle()
+    val frostedLibraryNewPlaylistMenu by AppSettings.frostedLibraryNewPlaylistMenu.collectAsStateWithLifecycle()
+    val frostedLibraryOverflowMenu by AppSettings.frostedLibraryOverflowMenu.collectAsStateWithLifecycle()
+    val libraryGridPlaylistMenuUsesArtworkColor by AppSettings.libraryGridPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
+    val stopLibraryAtScrollBounds by AppSettings.stopLibraryAtScrollBounds.collectAsStateWithLifecycle()
+    val keepMusicLibraryTopBarHiddenUntilTop by AppSettings.keepMusicLibraryTopBarHiddenUntilTop.collectAsStateWithLifecycle()
+    val pinMusicLibraryTopBar by AppSettings.pinMusicLibraryTopBar.collectAsStateWithLifecycle()
+    val hideStatusBarInLibraryPlaylists by AppSettings.hideStatusBarInLibraryPlaylists.collectAsStateWithLifecycle()
+    val centerArtistDetailName by AppSettings.centerArtistDetailName.collectAsStateWithLifecycle()
+    val artistDetailActionsLiquidGlass by AppSettings.artistDetailActionsLiquidGlass.collectAsStateWithLifecycle()
+    val playlistDetailLiquidGlassButtons by AppSettings.playlistDetailLiquidGlassButtons.collectAsStateWithLifecycle()
+    val artistDetailMostPlayedLabelAsTracks by AppSettings.artistDetailMostPlayedLabelAsTracks.collectAsStateWithLifecycle()
+    val shuffleArtistAlbums by AppSettings.shuffleArtistAlbums.collectAsStateWithLifecycle()
+    val hideCollectionTopBar by AppSettings.hideCollectionTopBar.collectAsStateWithLifecycle()
+    val whiteCollectionActionButtons by AppSettings.whiteCollectionActionButtons.collectAsStateWithLifecycle()
+    val keepCollectionArtworkAspectRatio by AppSettings.keepCollectionArtworkAspectRatio.collectAsStateWithLifecycle()
+    val keepOriginalArtworkAspectRatio by AppSettings.keepOriginalArtworkAspectRatio.collectAsStateWithLifecycle()
+    val playlistDetailTitleNoWrap by AppSettings.playlistDetailTitleNoWrap.collectAsStateWithLifecycle()
+    val hidePlaylistPlayButtonLabel by AppSettings.hidePlaylistPlayButtonLabel.collectAsStateWithLifecycle()
+    val playlistTrackMenuUsesArtworkColor by AppSettings.playlistTrackMenuUsesArtworkColor.collectAsStateWithLifecycle()
+    val addToPlaylistMenuUsesArtworkColor by AppSettings.addToPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
+    val showCollectionSongArtwork by AppSettings.showCollectionSongArtwork.collectAsStateWithLifecycle()
+    val showPlaylistSongArtwork by AppSettings.showPlaylistSongArtwork.collectAsStateWithLifecycle()
     val playlistDetailPlayButtonScale by AppSettings.playlistDetailPlayButtonScale.collectAsStateWithLifecycle()
     val artworkBackdropBlurDp by AppSettings.artworkBackdropBlurDp.collectAsStateWithLifecycle()
     val fullBleedArtworkBottomBlurStrengthDp by AppSettings.fullBleedArtworkBottomBlurStrengthDp.collectAsStateWithLifecycle()
@@ -2768,6 +2800,370 @@ fun SettingsScreen(
                     onClick = { AppSettings.setDetailsSheetArtworkBackdrop(!detailsSheetArtworkBackdrop) },
                 )
             }
+            val centerArtistNameTitle = stringResource(R.string.ps_center_artist_name)
+            row(centerArtistNameTitle, "artist", "name", "centre", "detail") {
+                SettingsRow(
+                    title = centerArtistNameTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = centerArtistDetailName,
+                            onCheckedChange = AppSettings::setCenterArtistDetailName,
+                        )
+                    },
+                    onClick = { AppSettings.setCenterArtistDetailName(!centerArtistDetailName) },
+                )
+            }
+            val artistActionsGlassTitle = stringResource(R.string.ps_artist_actions_glass)
+            row(artistActionsGlassTitle, "artist", "actions", "glass", "liquid", "detail") {
+                SettingsRow(
+                    title = artistActionsGlassTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = artistDetailActionsLiquidGlass,
+                            onCheckedChange = AppSettings::setArtistDetailActionsLiquidGlass,
+                        )
+                    },
+                    onClick = { AppSettings.setArtistDetailActionsLiquidGlass(!artistDetailActionsLiquidGlass) },
+                )
+            }
+            val playlistButtonsGlassTitle = stringResource(R.string.ps_playlist_buttons_glass)
+            row(playlistButtonsGlassTitle, "playlist", "buttons", "glass", "liquid", "detail") {
+                SettingsRow(
+                    title = playlistButtonsGlassTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = playlistDetailLiquidGlassButtons,
+                            onCheckedChange = AppSettings::setPlaylistDetailLiquidGlassButtons,
+                        )
+                    },
+                    onClick = { AppSettings.setPlaylistDetailLiquidGlassButtons(!playlistDetailLiquidGlassButtons) },
+                )
+            }
+            val topSongsLabelTitle = stringResource(R.string.ps_top_songs_label)
+            row(topSongsLabelTitle, "artist", "top", "songs", "label", "detail") {
+                SettingsRow(
+                    title = topSongsLabelTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = artistDetailMostPlayedLabelAsTracks,
+                            onCheckedChange = AppSettings::setArtistDetailMostPlayedLabelAsTracks,
+                        )
+                    },
+                    onClick = { AppSettings.setArtistDetailMostPlayedLabelAsTracks(!artistDetailMostPlayedLabelAsTracks) },
+                )
+            }
+            val shuffleArtistAlbumsTitle = stringResource(R.string.ps_shuffle_artist_albums)
+            row(shuffleArtistAlbumsTitle, "artist", "shuffle", "albums", "detail") {
+                SettingsRow(
+                    title = shuffleArtistAlbumsTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = shuffleArtistAlbums,
+                            onCheckedChange = AppSettings::setShuffleArtistAlbums,
+                        )
+                    },
+                    onClick = { AppSettings.setShuffleArtistAlbums(!shuffleArtistAlbums) },
+                )
+            }
+            val hideCollectionTopBarTitle = stringResource(R.string.ps_hide_collection_top_bar)
+            row(hideCollectionTopBarTitle, "top bar", "hide", "album", "playlist", "detail") {
+                SettingsRow(
+                    title = hideCollectionTopBarTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hideCollectionTopBar,
+                            onCheckedChange = AppSettings::setHideCollectionTopBar,
+                        )
+                    },
+                    onClick = { AppSettings.setHideCollectionTopBar(!hideCollectionTopBar) },
+                )
+            }
+            val whiteCollectionButtonsTitle = stringResource(R.string.ps_white_collection_buttons)
+            row(whiteCollectionButtonsTitle, "white", "buttons", "actions", "detail") {
+                SettingsRow(
+                    title = whiteCollectionButtonsTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = whiteCollectionActionButtons,
+                            onCheckedChange = AppSettings::setWhiteCollectionActionButtons,
+                        )
+                    },
+                    onClick = { AppSettings.setWhiteCollectionActionButtons(!whiteCollectionActionButtons) },
+                )
+            }
+            val keepCollectionArtworkRatioTitle = stringResource(R.string.ps_keep_collection_artwork_ratio)
+            row(keepCollectionArtworkRatioTitle, "artwork", "aspect", "ratio", "sleeve", "detail") {
+                SettingsRow(
+                    title = keepCollectionArtworkRatioTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = keepCollectionArtworkAspectRatio,
+                            onCheckedChange = AppSettings::setKeepCollectionArtworkAspectRatio,
+                        )
+                    },
+                    onClick = { AppSettings.setKeepCollectionArtworkAspectRatio(!keepCollectionArtworkAspectRatio) },
+                )
+            }
+            val keepOriginalArtworkRatioTitle = stringResource(R.string.ps_keep_original_artwork_ratio)
+            row(keepOriginalArtworkRatioTitle, "artwork", "aspect", "ratio", "original", "rows", "player") {
+                SettingsRow(
+                    title = keepOriginalArtworkRatioTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = keepOriginalArtworkAspectRatio,
+                            onCheckedChange = AppSettings::setKeepOriginalArtworkAspectRatio,
+                        )
+                    },
+                    onClick = { AppSettings.setKeepOriginalArtworkAspectRatio(!keepOriginalArtworkAspectRatio) },
+                )
+            }
+            val playlistTitleNoWrapTitle = stringResource(R.string.ps_playlist_title_no_wrap)
+            row(playlistTitleNoWrapTitle, "playlist", "title", "wrap", "line", "detail") {
+                SettingsRow(
+                    title = playlistTitleNoWrapTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = playlistDetailTitleNoWrap,
+                            onCheckedChange = AppSettings::setPlaylistDetailTitleNoWrap,
+                        )
+                    },
+                    onClick = { AppSettings.setPlaylistDetailTitleNoWrap(!playlistDetailTitleNoWrap) },
+                )
+            }
+            val hidePlaylistPlayLabelTitle = stringResource(R.string.ps_hide_playlist_play_label)
+            row(hidePlaylistPlayLabelTitle, "playlist", "play", "label", "hide", "detail") {
+                SettingsRow(
+                    title = hidePlaylistPlayLabelTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hidePlaylistPlayButtonLabel,
+                            onCheckedChange = AppSettings::setHidePlaylistPlayButtonLabel,
+                        )
+                    },
+                    onClick = { AppSettings.setHidePlaylistPlayButtonLabel(!hidePlaylistPlayButtonLabel) },
+                )
+            }
+            val playlistMenuArtworkColorTitle = stringResource(R.string.ps_playlist_menu_artwork_color)
+            row(playlistMenuArtworkColorTitle, "playlist", "menu", "artwork", "colour", "track") {
+                SettingsRow(
+                    title = playlistMenuArtworkColorTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = playlistTrackMenuUsesArtworkColor,
+                            onCheckedChange = AppSettings::setPlaylistTrackMenuUsesArtworkColor,
+                        )
+                    },
+                    onClick = { AppSettings.setPlaylistTrackMenuUsesArtworkColor(!playlistTrackMenuUsesArtworkColor) },
+                )
+            }
+            val addToPlaylistArtworkColorTitle = stringResource(R.string.ps_add_to_playlist_artwork_color)
+            row(addToPlaylistArtworkColorTitle, "playlist", "add", "sheet", "artwork", "colour") {
+                SettingsRow(
+                    title = addToPlaylistArtworkColorTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = addToPlaylistMenuUsesArtworkColor,
+                            onCheckedChange = AppSettings::setAddToPlaylistMenuUsesArtworkColor,
+                        )
+                    },
+                    onClick = { AppSettings.setAddToPlaylistMenuUsesArtworkColor(!addToPlaylistMenuUsesArtworkColor) },
+                )
+            }
+            val showCollectionSongArtworkTitle = stringResource(R.string.ps_show_collection_song_artwork)
+            row(showCollectionSongArtworkTitle, "album", "artwork", "rows", "songs", "detail") {
+                SettingsRow(
+                    title = showCollectionSongArtworkTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = showCollectionSongArtwork,
+                            onCheckedChange = AppSettings::setShowCollectionSongArtwork,
+                        )
+                    },
+                    onClick = { AppSettings.setShowCollectionSongArtwork(!showCollectionSongArtwork) },
+                )
+            }
+            val showPlaylistSongArtworkTitle = stringResource(R.string.ps_show_playlist_song_artwork)
+            row(showPlaylistSongArtworkTitle, "playlist", "artwork", "rows", "songs", "detail") {
+                SettingsRow(
+                    title = showPlaylistSongArtworkTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = showPlaylistSongArtwork,
+                            onCheckedChange = AppSettings::setShowPlaylistSongArtwork,
+                        )
+                    },
+                    onClick = { AppSettings.setShowPlaylistSongArtwork(!showPlaylistSongArtwork) },
+                )
+            }
+        }
+        val libraryHeader = stringResource(R.string.library)
+        SearchableSettingsGroup(header = libraryHeader, query = query) {
+            val localAlbumSortTitle = stringResource(R.string.ps_local_album_sort)
+            row(localAlbumSortTitle, "sort", "local", "albums", "order", "library") {
+                SettingsRow(
+                    title = localAlbumSortTitle,
+                    value = localAlbumSort.localizedLabel(),
+                    onClick = { onOpenChoice(SettingsChoiceKind.LOCAL_ALBUM_SORT) },
+                )
+            }
+            val localArtistSortTitle = stringResource(R.string.ps_local_artist_sort)
+            row(localArtistSortTitle, "sort", "local", "artists", "order", "library") {
+                SettingsRow(
+                    title = localArtistSortTitle,
+                    value = localArtistSort.localizedLabel(),
+                    onClick = { onOpenChoice(SettingsChoiceKind.LOCAL_ARTIST_SORT) },
+                )
+            }
+            val downloadedAlbumSortTitle = stringResource(R.string.ps_downloaded_album_sort)
+            row(downloadedAlbumSortTitle, "sort", "downloaded", "albums", "order", "library") {
+                SettingsRow(
+                    title = downloadedAlbumSortTitle,
+                    value = downloadedAlbumSort.localizedLabel(),
+                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOADED_ALBUM_SORT) },
+                )
+            }
+            val downloadedArtistSortTitle = stringResource(R.string.ps_downloaded_artist_sort)
+            row(downloadedArtistSortTitle, "sort", "downloaded", "artists", "order", "library") {
+                SettingsRow(
+                    title = downloadedArtistSortTitle,
+                    value = downloadedArtistSort.localizedLabel(),
+                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOADED_ARTIST_SORT) },
+                )
+            }
+            val favoriteSongSortTitle = stringResource(R.string.ps_favorite_song_sort)
+            row(favoriteSongSortTitle, "sort", "liked", "favorites", "songs", "order") {
+                SettingsRow(
+                    title = favoriteSongSortTitle,
+                    value = libraryFavoriteSongSort.localizedLabel(),
+                    onClick = { onOpenChoice(SettingsChoiceKind.FAVORITE_SONG_SORT) },
+                )
+            }
+            val gridColumnsLibraryTitle = stringResource(R.string.ps_grid_columns_library)
+            row(gridColumnsLibraryTitle, "grid", "columns", "library", "layout") {
+                SliderRow(
+                    title = gridColumnsLibraryTitle,
+                    value = (gridColumns["library"] ?: 0).toFloat(),
+                    valueText = if ((gridColumns["library"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["library"] ?: 0).toString(),
+                    range = 0f..6f,
+                    steps = 5,
+                    onValueChange = { AppSettings.setGridColumns("library", it.roundToInt()) },
+                )
+            }
+            val gridColumnsDetailTitle = stringResource(R.string.ps_grid_columns_detail)
+            row(gridColumnsDetailTitle, "grid", "columns", "detail", "shelves", "layout") {
+                SliderRow(
+                    title = gridColumnsDetailTitle,
+                    value = (gridColumns["detail"] ?: 0).toFloat(),
+                    valueText = if ((gridColumns["detail"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["detail"] ?: 0).toString(),
+                    range = 0f..6f,
+                    steps = 5,
+                    onValueChange = { AppSettings.setGridColumns("detail", it.roundToInt()) },
+                )
+            }
+            val hideNewPlaylistLabelTitle = stringResource(R.string.ps_hide_new_playlist_label)
+            row(hideNewPlaylistLabelTitle, "new playlist", "label", "hide", "library") {
+                SettingsRow(
+                    title = hideNewPlaylistLabelTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hideLibraryNewPlaylistTapLabel,
+                            onCheckedChange = AppSettings::setHideLibraryNewPlaylistTapLabel,
+                        )
+                    },
+                    onClick = { AppSettings.setHideLibraryNewPlaylistTapLabel(!hideLibraryNewPlaylistTapLabel) },
+                )
+            }
+            val frostedNewPlaylistMenuTitle = stringResource(R.string.ps_frosted_new_playlist_menu)
+            row(frostedNewPlaylistMenuTitle, "new playlist", "menu", "frosted", "glass", "library") {
+                SettingsRow(
+                    title = frostedNewPlaylistMenuTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = frostedLibraryNewPlaylistMenu,
+                            onCheckedChange = AppSettings::setFrostedLibraryNewPlaylistMenu,
+                        )
+                    },
+                    onClick = { AppSettings.setFrostedLibraryNewPlaylistMenu(!frostedLibraryNewPlaylistMenu) },
+                )
+            }
+            val frostedLibraryMenuTitle = stringResource(R.string.ps_frosted_library_menu)
+            row(frostedLibraryMenuTitle, "menu", "frosted", "glass", "options", "library") {
+                SettingsRow(
+                    title = frostedLibraryMenuTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = frostedLibraryOverflowMenu,
+                            onCheckedChange = AppSettings::setFrostedLibraryOverflowMenu,
+                        )
+                    },
+                    onClick = { AppSettings.setFrostedLibraryOverflowMenu(!frostedLibraryOverflowMenu) },
+                )
+            }
+            val libraryMenuArtworkColorTitle = stringResource(R.string.ps_library_menu_artwork_color)
+            row(libraryMenuArtworkColorTitle, "menu", "artwork", "colour", "playlist", "library") {
+                SettingsRow(
+                    title = libraryMenuArtworkColorTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = libraryGridPlaylistMenuUsesArtworkColor,
+                            onCheckedChange = AppSettings::setLibraryGridPlaylistMenuUsesArtworkColor,
+                        )
+                    },
+                    onClick = { AppSettings.setLibraryGridPlaylistMenuUsesArtworkColor(!libraryGridPlaylistMenuUsesArtworkColor) },
+                )
+            }
+            val stopLibraryScrollTitle = stringResource(R.string.ps_stop_library_scroll)
+            row(stopLibraryScrollTitle, "scroll", "bounce", "overscroll", "stop", "library") {
+                SettingsRow(
+                    title = stopLibraryScrollTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = stopLibraryAtScrollBounds,
+                            onCheckedChange = AppSettings::setStopLibraryAtScrollBounds,
+                        )
+                    },
+                    onClick = { AppSettings.setStopLibraryAtScrollBounds(!stopLibraryAtScrollBounds) },
+                )
+            }
+            val pinLibraryTitleTitle = stringResource(R.string.ps_pin_library_title)
+            row(pinLibraryTitleTitle, "title", "pin", "header", "library") {
+                SettingsRow(
+                    title = pinLibraryTitleTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = pinMusicLibraryTopBar,
+                            onCheckedChange = AppSettings::setPinMusicLibraryTopBar,
+                        )
+                    },
+                    onClick = { AppSettings.setPinMusicLibraryTopBar(!pinMusicLibraryTopBar) },
+                )
+            }
+            val libraryTitleUntilTopTitle = stringResource(R.string.ps_library_title_until_top)
+            row(libraryTitleUntilTopTitle, "title", "hide", "scroll", "top", "library") {
+                SettingsRow(
+                    title = libraryTitleUntilTopTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = keepMusicLibraryTopBarHiddenUntilTop,
+                            onCheckedChange = AppSettings::setKeepMusicLibraryTopBarHiddenUntilTop,
+                        )
+                    },
+                    onClick = { AppSettings.setKeepMusicLibraryTopBarHiddenUntilTop(!keepMusicLibraryTopBarHiddenUntilTop) },
+                )
+            }
+            val hideStatusBarPlaylistsTitle = stringResource(R.string.ps_hide_status_bar_library_playlists)
+            row(hideStatusBarPlaylistsTitle, "status bar", "hide", "playlists", "library") {
+                SettingsRow(
+                    title = hideStatusBarPlaylistsTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hideStatusBarInLibraryPlaylists,
+                            onCheckedChange = AppSettings::setHideStatusBarInLibraryPlaylists,
+                        )
+                    },
+                    onClick = { AppSettings.setHideStatusBarInLibraryPlaylists(!hideStatusBarInLibraryPlaylists) },
+                )
+            }
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
@@ -3883,6 +4279,42 @@ private fun AppFont.localizedLabel(): String = stringResource(
     },
 )
 
+@Composable
+private fun CollectionSort.localizedLabel(): String = stringResource(
+    when (this) {
+        CollectionSort.DEFAULT -> R.string.sort_default
+        CollectionSort.TITLE_ASC -> R.string.sort_title_ascending
+        CollectionSort.TITLE_DESC -> R.string.sort_title_descending
+        CollectionSort.DATE_ADDED -> R.string.sort_date_added
+        CollectionSort.DATE_MODIFIED -> R.string.sort_date_modified
+    },
+)
+
+@Composable
+private fun ArtistSort.localizedLabel(): String = stringResource(
+    when (this) {
+        ArtistSort.DEFAULT -> R.string.sort_default
+        ArtistSort.MOST_SONGS -> R.string.ps_sort_most_songs
+        ArtistSort.TITLE_ASC -> R.string.sort_title_ascending
+        ArtistSort.TITLE_DESC -> R.string.sort_title_descending
+        ArtistSort.DATE_ADDED -> R.string.sort_date_added
+        ArtistSort.DATE_MODIFIED -> R.string.sort_date_modified
+    },
+)
+
+@Composable
+private fun FavoriteSongSort.localizedLabel(): String = stringResource(
+    when (this) {
+        FavoriteSongSort.DEFAULT -> R.string.sort_default
+        FavoriteSongSort.TITLE_ASC -> R.string.sort_title_ascending
+        FavoriteSongSort.TITLE_DESC -> R.string.sort_title_descending
+        FavoriteSongSort.ARTIST_ASC -> R.string.ps_sort_artist_ascending
+        FavoriteSongSort.ARTIST_DESC -> R.string.ps_sort_artist_descending
+        FavoriteSongSort.ALBUM_ASC -> R.string.ps_sort_album_ascending
+        FavoriteSongSort.ALBUM_DESC -> R.string.ps_sort_album_descending
+    },
+)
+
 /** The typeface each [AppFont] sets, named under its label. */
 @Composable
 private fun AppFont.description(): String = stringResource(
@@ -4664,6 +5096,11 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     AUTOMIX_PERFORMANCE(R.string.automix_performance),
     BIT_PERFECT(R.string.bit_perfect_output),
     FONT(R.string.font),
+    LOCAL_ALBUM_SORT(R.string.ps_local_album_sort),
+    LOCAL_ARTIST_SORT(R.string.ps_local_artist_sort),
+    DOWNLOADED_ALBUM_SORT(R.string.ps_downloaded_album_sort),
+    DOWNLOADED_ARTIST_SORT(R.string.ps_downloaded_artist_sort),
+    FAVORITE_SONG_SORT(R.string.ps_favorite_song_sort),
 }
 
 /**
@@ -4835,6 +5272,66 @@ fun SettingsChoicePage(
                     footer = stringResource(R.string.font_footer),
                 ) { font ->
                     AppSettings.setAppFont(font)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.LOCAL_ALBUM_SORT -> {
+                val selected by AppSettings.localAlbumSort.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = CollectionSort.entries,
+                    selected = selected,
+                    label = { it.localizedLabel() },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setLocalAlbumSort(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.LOCAL_ARTIST_SORT -> {
+                val selected by AppSettings.localArtistSort.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = ArtistSort.entries,
+                    selected = selected,
+                    label = { it.localizedLabel() },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setLocalArtistSort(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.DOWNLOADED_ALBUM_SORT -> {
+                val selected by AppSettings.downloadedAlbumSort.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = CollectionSort.entries,
+                    selected = selected,
+                    label = { it.localizedLabel() },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setDownloadedAlbumSort(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.DOWNLOADED_ARTIST_SORT -> {
+                val selected by AppSettings.downloadedArtistSort.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = ArtistSort.entries,
+                    selected = selected,
+                    label = { it.localizedLabel() },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setDownloadedArtistSort(value)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.FAVORITE_SONG_SORT -> {
+                val selected by AppSettings.libraryFavoriteSongSort.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = FavoriteSongSort.entries,
+                    selected = selected,
+                    label = { it.localizedLabel() },
+                    footer = null,
+                ) { value ->
+                    AppSettings.setLibraryFavoriteSongSort(value)
                     onChosen()
                 }
             }
