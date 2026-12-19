@@ -289,8 +289,13 @@ internal fun PlayerScrubber(
                     style = MaterialTheme.typography.labelMedium,
                     color = timeColor,
                 )
+                val showDuration by PlayerSettings.showTrackDurationInsteadOfRemaining.collectAsStateWithLifecycle()
                 Text(
-                    text = "-" + formatTime(durationMs - (shown * durationMs).toLong()),
+                    text = if (showDuration) {
+                        formatTime(durationMs)
+                    } else {
+                        "-" + formatTime(durationMs - (shown * durationMs).toLong())
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = timeColor,
                 )
