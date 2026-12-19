@@ -344,6 +344,7 @@ internal fun InlineQueue(
     val autoplayChosen by AutoplayMood.selected.collectAsState()
     val autoplayLoading by AutoplayMood.loading.collectAsState()
     // The room of the songs still to come, held by placeholders while AutoPlay is fetching them.
+    val hideAutoPlaySection by PlayerSettings.hideAutoPlayQueueSection.collectAsStateWithLifecycle()
     val autoplaySkeleton = !hideAutoPlaySection && autoplayEnabled && autoplayLoading && tracks.autoplay.isEmpty()
     val controlsOnScroll = rememberPlayerControlsOnScroll(
         enabled = collapsePlayerOnScroll,
@@ -352,7 +353,6 @@ internal fun InlineQueue(
     )
     val drag = rememberQueueDrag(listState, tracks, onMove, onDragActiveChange)
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val hideAutoPlaySection by PlayerSettings.hideAutoPlayQueueSection.collectAsStateWithLifecycle()
     val swipeToPlayNext by AppUi.host.swipeToPlayNext.collectAsStateWithLifecycle()
     val latestTracks by rememberUpdatedState(tracks)
     val swipesEnabled = !controlsLocked && gesturesEnabled && drag.held == null

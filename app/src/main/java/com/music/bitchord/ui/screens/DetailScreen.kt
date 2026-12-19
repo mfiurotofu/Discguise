@@ -2569,7 +2569,6 @@ private val SOFT_FOOT_BLUR = 48.dp
  * The star is the page's existing subscribe toggle. Where the page offers none
  * (a guest) it stays, greyed out and untappable, so Play keeps the middle.
  */
-@Composable
 /** This palette with its colours pushed [scale] times as far from grey. 1 leaves it exactly as it stands. */
 private fun ArtworkPalette.withSaturationScale(scale: Float): ArtworkPalette {
     if (scale == 1f) return this
@@ -2592,6 +2591,7 @@ private fun ArtworkPalette.withSaturationScale(scale: Float): ArtworkPalette {
     )
 }
 
+@Composable
 private fun ActionRow(
     onPlay: () -> Unit,
     onShuffle: () -> Unit,

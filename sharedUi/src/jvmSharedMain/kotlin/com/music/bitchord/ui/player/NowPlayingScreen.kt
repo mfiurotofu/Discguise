@@ -5013,6 +5013,7 @@ fun NowPlayingScreen(
                         }
                     }
                     }
+                    }
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
                     Box(Modifier.offset(y = seekBarOffsetDp.dp)) {
                     PlayerScrubber(

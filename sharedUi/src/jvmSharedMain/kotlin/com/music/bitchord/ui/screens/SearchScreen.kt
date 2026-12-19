@@ -54,6 +54,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -171,6 +173,9 @@ fun SearchScreen(
      */
     sourceSwitcher: (@Composable () -> Unit)? = null,
 ) {
+    // Whether the library's own search rows carry their sleeves.
+    val localSongArtwork by com.music.bitchord.ui.AppUi.host.localSearchCollectionSongArtwork
+        .collectAsStateWithLifecycle()
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -280,6 +285,7 @@ fun SearchScreen(
                     onSongSwipe = onSongSwipe,
                     isBlocked = if (searchingAddons) isBlocked else { _ -> false },
                     onBlockedSongClick = onBlockedSongClick,
+                    localSongArtwork = localSongArtwork,
                 )
                 suggesting -> {
                     searchSuggestions(
@@ -445,6 +451,8 @@ private fun LazyListScope.librarySearchResults(
     onSongSwipe: (Song) -> Unit,
     isBlocked: (Song) -> Boolean,
     onBlockedSongClick: (Song) -> Unit,
+    /** Whether the library's own rows carry their sleeves. An addon's rows are not the library's to undress. */
+    localSongArtwork: Boolean = true,
 ) {
     when (results) {
         null -> if (addons && query.isEmpty() && addonHistory.isNotEmpty()) {
@@ -469,15 +477,13 @@ private fun LazyListScope.librarySearchResults(
         } else {
             val tracks = results.data
             val isCurrentRow = playingRowMatcher(tracks, currentSong)
-            val localArtwork by com.music.bitchord.ui.AppUi.host.localSearchCollectionSongArtwork
-                .collectAsStateWithLifecycle()
             itemsIndexed(tracks, key = { index, song -> "${if (addons) "addon" else "library"}_${song.videoId}_$index" }) { index, song ->
                 val blocked = isBlocked(song)
                 SongRow(
                     song = song,
                     // The library's own rows can stand without their sleeves;
                     // an addon's rows are not the library's to undress.
-                    showArtwork = addons || localArtwork,
+                    showArtwork = addons || localSongArtwork,
                     // Dimmed rather than hidden, so the listener can see the
                     // addon has the song and tap to learn why it won't play.
                     modifier = if (blocked) Modifier.alpha(BLOCKED_ROW_ALPHA) else Modifier,
