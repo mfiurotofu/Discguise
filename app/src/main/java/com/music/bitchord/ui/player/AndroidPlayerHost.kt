@@ -68,6 +68,17 @@ import kotlin.math.roundToInt
  * moved into the shared module.
  */
 class AndroidPlayerHost(context: Context) : PlayerHost {
+
+    companion object {
+        /**
+         * True while the player's sheet is on its way down. Written by the
+         * sheet's host (MainActivity, off [PlayerSheetMotion.closing]) and
+         * read by the player through the settings source, for the status
+         * bar's instant restore.
+         */
+        val playerClosingState = MutableStateFlow(false)
+    }
+
     private val app = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val main = Handler(Looper.getMainLooper())
@@ -123,6 +134,38 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val syncedLyrics get() = AppSettings.syncedLyrics
         override val translationLanguage get() = AppSettings.translationLanguage
         override val versionAlignmentInProgress get() = AppSettings.versionAlignmentInProgress
+        override val playerTitleFontSizeSp get() = AppSettings.playerTitleFontSizeSp
+        override val playerArtistFontSizeSp get() = AppSettings.playerArtistFontSizeSp
+        override val playerPlayPauseIconSizeDp get() = AppSettings.playerPlayPauseIconSizeDp
+        override val playerSeekBarThicknessDp get() = AppSettings.playerSeekBarThicknessDp
+        override val playerVolumeBarThicknessDp get() = AppSettings.playerVolumeBarThicknessDp
+        override val playerActionButtonSpacingDp get() = AppSettings.playerActionButtonSpacingDp
+        override val playerTransportButtonSpacingDp get() = AppSettings.playerTransportButtonSpacingDp
+        override val playerBottomActionsVerticalOffsetDp get() = AppSettings.playerBottomActionsVerticalOffsetDp
+        override val playerTransportVerticalOffsetDp get() = AppSettings.playerTransportVerticalOffsetDp
+        override val playerSeekBarVerticalOffsetDp get() = AppSettings.playerSeekBarVerticalOffsetDp
+        override val playerVolumeBarVerticalOffsetDp get() = AppSettings.playerVolumeBarVerticalOffsetDp
+        override val playerLyricsStripVerticalOffsetDp get() = AppSettings.playerLyricsStripVerticalOffsetDp
+        override val playerOuterActionControlScale get() = AppSettings.playerOuterActionControlScale
+        override val hidePlayerArtist get() = AppSettings.hidePlayerArtist
+        override val hidePlayerHeaderDuringLyrics get() = AppSettings.hidePlayerHeaderDuringLyrics
+        override val hideUnknownPlayerArtist get() = AppSettings.hideUnknownPlayerArtist
+        override val hideLosslessLabel get() = AppSettings.hideLosslessLabel
+        override val showStatusBar get() = AppSettings.showStatusBar
+        override val instantStatusBarOnPlayerClose get() = AppSettings.instantStatusBarOnPlayerClose
+        override val playerClosing get() = playerClosingState
+        override val centerPlayerTrackInfo get() = AppSettings.centerPlayerTrackInfo
+        override val keepArtworkFullSizeWhenPaused get() = AppSettings.keepArtworkFullSizeWhenPaused
+        override val expandFullScreenArtworkWhenVolumeBarHidden get() = AppSettings.expandFullScreenArtworkWhenVolumeBarHidden
+        override val artworkTapOpensLyrics get() = AppSettings.artworkTapOpensLyrics
+        override val autoShowLyricsOnPlayback get() = AppSettings.autoShowLyricsOnPlayback
+        override val playerGesturesEnabled get() = AppSettings.playerGesturesEnabled
+        override val playerPlayPauseAnimation get() = AppSettings.playerPlayPauseAnimation
+        override val playerSkipAnimations get() = AppSettings.playerSkipAnimations
+        override val playerArtworkTransition get() = AppSettings.playerArtworkTransition
+        override val repeatButtonUsesReferenceIcon get() = AppSettings.repeatButtonUsesReferenceIcon
+        override val visiblePlayerControls get() = AppSettings.visiblePlayerControls
+        override val artworkBackdropBlurDp get() = AppSettings.artworkBackdropBlurDp
 
         override fun setLastPlayerScreen(value: LastPlayerScreen) = AppSettings.setLastPlayerScreen(value)
         override fun setLyricsOffsetMs(value: Int) = dev.auden.library.lyrics.SongLyricsOffset.set(value)

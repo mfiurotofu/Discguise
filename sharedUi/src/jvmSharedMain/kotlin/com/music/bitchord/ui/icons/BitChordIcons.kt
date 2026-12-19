@@ -484,6 +484,34 @@ object BitChordIcons {
 
     val Repeat: ImageVector by lazy { repeatLoop("bc_repeat") }
 
+    /** Tabler repeat arrows, matching Tinque's Apple Music-style repeat control. */
+    val RepeatTinque: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "bc_repeat_tinque",
+            defaultWidth = 24.dp, defaultHeight = 24.dp,
+            viewportWidth = 24f, viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = stroke,
+                strokeLineWidth = 2.1f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4f, 12f)
+                verticalLineTo(9f)
+                arcToRelative(3f, 3f, 0f, isMoreThanHalf = false, isPositiveArc = true, 3f, -3f)
+                horizontalLineTo(20f)
+                moveTo(17f, 3f); lineTo(20f, 6f); lineTo(17f, 9f)
+
+                moveTo(20f, 12f)
+                verticalLineTo(15f)
+                arcToRelative(3f, 3f, 0f, isMoreThanHalf = false, isPositiveArc = true, -3f, 3f)
+                horizontalLineTo(4f)
+                moveTo(7f, 21f); lineTo(4f, 18f); lineTo(7f, 15f)
+            }
+        }.build()
+    }
+
     /**
      * Two straight runs joined by semicircles, with the arrow heads lying flat
      * at the ends of the straights. Putting them on the curves instead — as a

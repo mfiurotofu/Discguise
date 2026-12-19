@@ -3,6 +3,8 @@ package com.music.bitchord.data.settings
 import com.music.bitchord.data.webdav.update
 import com.music.bitchord.ui.components.VideoThumbnails
 import com.music.bitchord.ui.haptics.HapticsSettings
+import com.music.bitchord.ui.player.PlayerControlVis
+import com.music.bitchord.ui.player.PlayerDetailsActionVis
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
@@ -902,6 +904,128 @@ object AppSettings {
      */
     val artworkZoomScale = MutableStateFlow(1f)
 
+    // ---- Player fine measurements and switches (screen-settings port) ----
+    // Defaults are this app's shipped values, not the reference app's: where
+    // the two disagreed, the shipped look wins, so adding the setting changes
+    // nothing until it is touched.
+
+    /** The player title's text size, in sp. */
+    val playerTitleFontSizeSp = MutableStateFlow(20f)
+
+    /** The player artist line's text size, in sp. */
+    val playerArtistFontSizeSp = MutableStateFlow(20f)
+
+    /** The play/pause glyph's size on the main player, in dp. 74 is the size the transport ships with. */
+    val playerPlayPauseIconSizeDp = MutableStateFlow(74f)
+
+    /** The seek bar's resting thickness, in dp (the pressed thickness follows it). */
+    val playerSeekBarThicknessDp = MutableStateFlow(7)
+
+    /** The volume bar's resting thickness, in dp (the pressed thickness follows it). */
+    val playerVolumeBarThicknessDp = MutableStateFlow(6)
+
+    /** Extra spacing worked into the bottom action row, in dp; 0 is the shipped layout. */
+    val playerActionButtonSpacingDp = MutableStateFlow(0f)
+
+    /** Extra spacing between the transport buttons, in dp; 0 keeps the shipped spread. */
+    val playerTransportButtonSpacingDp = MutableStateFlow(0f)
+
+    /** Vertical shift of the bottom action row, in dp. */
+    val playerBottomActionsVerticalOffsetDp = MutableStateFlow(0)
+
+    /** Vertical shift of the transport row, in dp. */
+    val playerTransportVerticalOffsetDp = MutableStateFlow(0)
+
+    /** Vertical shift of the seek bar, in dp. */
+    val playerSeekBarVerticalOffsetDp = MutableStateFlow(0)
+
+    /** Vertical shift of the volume bar, in dp. */
+    val playerVolumeBarVerticalOffsetDp = MutableStateFlow(0)
+
+    /** Vertical shift of the one-line lyrics strip above the seek bar, in dp. */
+    val playerLyricsStripVerticalOffsetDp = MutableStateFlow(0)
+
+    /** Scale of the bottom row's two outer glyphs (lyrics and queue). */
+    val playerOuterActionControlScale = MutableStateFlow(1f)
+
+    /** Scale of an album page's play row. 1 is this app's shipped size. */
+    val albumDetailPlayButtonScale = MutableStateFlow(1f)
+
+    /** Scale of a playlist page's play row. 1 is this app's shipped size. */
+    val playlistDetailPlayButtonScale = MutableStateFlow(1f)
+
+    /** How hard the player's full-cover backdrop is blurred, in dp; 32 matches the shipped bake. */
+    val artworkBackdropBlurDp = MutableStateFlow(32f)
+
+    /** Extra blur laid over the foot of a detail page's full-bleed sleeve, in dp; 0 is off. */
+    val fullBleedArtworkBottomBlurStrengthDp = MutableStateFlow(0)
+
+    /** Hides the artist line on the main player. */
+    val hidePlayerArtist = MutableStateFlow(false)
+
+    /** Hides the player's top strip (handle and caption) while the lyrics are up. */
+    val hidePlayerHeaderDuringLyrics = MutableStateFlow(false)
+
+    /** Hides the artist line when the artist is unknown. */
+    val hideUnknownPlayerArtist = MutableStateFlow(false)
+
+    /** Hides the lossless / hi-res badges under the seek bar. */
+    val hideLosslessLabel = MutableStateFlow(false)
+
+    /** The status bar's master switch: off hides it across the whole app. */
+    val showStatusBar = MutableStateFlow(true)
+
+    /**
+     * Brings the status bar back the moment the player starts closing rather
+     * than when it has gone. Off is the shipped behaviour.
+     */
+    val instantStatusBarOnPlayerClose = MutableStateFlow(false)
+
+    /** Centres the player's title and artist lines when they fit. */
+    val centerPlayerTrackInfo = MutableStateFlow(false)
+
+    /** Keeps the cover at its playing size while paused, instead of letting it back 5%. */
+    val keepArtworkFullSizeWhenPaused = MutableStateFlow(false)
+
+    /** Runs the cover full-bleed while the volume bar is hidden, as though full-bleed were on. */
+    val expandFullScreenArtworkWhenVolumeBarHidden = MutableStateFlow(false)
+
+    /** A tap on the player's sleeve opens the lyrics. */
+    val artworkTapOpensLyrics = MutableStateFlow(false)
+
+    /** Opens the lyrics by itself when a track starts. */
+    val autoShowLyricsOnPlayback = MutableStateFlow(false)
+
+    /** The player's own gestures (cover swipe to skip, pulling the queue in) as one switch. */
+    val playerGesturesEnabled = MutableStateFlow(true)
+
+    /** The play/pause glyph's morph animation. */
+    val playerPlayPauseAnimation = MutableStateFlow(true)
+
+    /** The previous/next glyphs' skip animation. Off is the shipped behaviour. */
+    val playerSkipAnimations = MutableStateFlow(false)
+
+    /** The cover carousel's glide on a track change; off lands the new cover at once. */
+    val playerArtworkTransition = MutableStateFlow(true)
+
+    /** The repeat glyph drawn as the reference (Tabler) loop instead of this app's own. Off is the shipped glyph. */
+    val repeatButtonUsesReferenceIcon = MutableStateFlow(false)
+
+    /** The song-information sheet drawn frosted. */
+    val frostedPlayerDetails = MutableStateFlow(true)
+
+    /** A detail page's full-bleed sleeve drawn taller than square. */
+    val largerFullBleedArtwork = MutableStateFlow(false)
+
+    /** The song's artwork laid behind the song-information sheet. Off is the shipped plain sheet. */
+    val detailsSheetArtworkBackdrop = MutableStateFlow(false)
+
+    /** Which of the main player's controls stand. All of them is the shipped player. */
+    val visiblePlayerControls = MutableStateFlow<Set<PlayerControlVis>>(PlayerControlVis.entries.toSet())
+
+    /** Which of the song menu's principal rows are hidden. None is the shipped menu. */
+    val hiddenPlayerDetailsActions = MutableStateFlow<Set<PlayerDetailsActionVis>>(emptySet())
+
     /**
      * What the main player stands on below the artwork.
      *
@@ -1599,6 +1723,51 @@ object AppSettings {
         homeLocalWeight.value = prefs.getInt(KEY_HOME_LOCAL_WEIGHT, dev.auden.home.HomeSettings.DEFAULT_WEIGHT).coerceIn(0, 100)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
         artworkZoomScale.value = prefs.getFloat(KEY_ARTWORK_ZOOM_SCALE, 1f).coerceIn(0.5f, 1.5f)
+        playerTitleFontSizeSp.value = prefs.getFloat(KEY_PLAYER_TITLE_FONT_SIZE, 20f).coerceIn(12f, 36f)
+        playerArtistFontSizeSp.value = prefs.getFloat(KEY_PLAYER_ARTIST_FONT_SIZE, 20f).coerceIn(12f, 36f)
+        playerPlayPauseIconSizeDp.value = prefs.getFloat(KEY_PLAYER_PLAY_PAUSE_ICON_SIZE, 74f).coerceIn(40f, 78f)
+        playerSeekBarThicknessDp.value = prefs.getInt(KEY_PLAYER_SEEK_BAR_THICKNESS, 7).coerceIn(2, 14)
+        playerVolumeBarThicknessDp.value = prefs.getInt(KEY_PLAYER_VOLUME_BAR_THICKNESS, 6).coerceIn(2, 14)
+        playerActionButtonSpacingDp.value = prefs.getFloat(KEY_PLAYER_ACTION_BUTTON_SPACING, 0f).coerceIn(0f, 160f)
+        playerTransportButtonSpacingDp.value = prefs.getFloat(KEY_PLAYER_TRANSPORT_BUTTON_SPACING, 0f).coerceIn(0f, 160f)
+        playerBottomActionsVerticalOffsetDp.value = prefs.getInt(KEY_PLAYER_BOTTOM_ACTIONS_VERTICAL_OFFSET, 0).coerceIn(-160, 160)
+        playerTransportVerticalOffsetDp.value = prefs.getInt(KEY_PLAYER_TRANSPORT_VERTICAL_OFFSET, 0).coerceIn(-160, 160)
+        playerSeekBarVerticalOffsetDp.value = prefs.getInt(KEY_PLAYER_SEEK_BAR_VERTICAL_OFFSET, 0).coerceIn(-160, 160)
+        playerVolumeBarVerticalOffsetDp.value = prefs.getInt(KEY_PLAYER_VOLUME_BAR_VERTICAL_OFFSET, 0).coerceIn(-96, 16)
+        playerLyricsStripVerticalOffsetDp.value = prefs.getInt(KEY_PLAYER_LYRICS_STRIP_VERTICAL_OFFSET, 0).coerceIn(-80, 80)
+        playerOuterActionControlScale.value = prefs.getFloat(KEY_PLAYER_OUTER_ACTION_CONTROL_SCALE, 1f).coerceIn(0.5f, 1.6f)
+        albumDetailPlayButtonScale.value = prefs.getFloat(KEY_ALBUM_DETAIL_PLAY_BUTTON_SCALE, 1f).coerceIn(0.9f, 1.7f)
+        playlistDetailPlayButtonScale.value = prefs.getFloat(KEY_PLAYLIST_DETAIL_PLAY_BUTTON_SCALE, 1f).coerceIn(0.9f, 1.7f)
+        artworkBackdropBlurDp.value = prefs.getFloat(KEY_ARTWORK_BACKDROP_BLUR, 32f).coerceIn(0f, 128f)
+        fullBleedArtworkBottomBlurStrengthDp.value = prefs.getInt(KEY_FULL_BLEED_ARTWORK_BOTTOM_BLUR, 0).coerceIn(0, 200)
+        hidePlayerArtist.value = prefs.getBoolean(KEY_HIDE_PLAYER_ARTIST, false)
+        hidePlayerHeaderDuringLyrics.value = prefs.getBoolean(KEY_HIDE_PLAYER_HEADER_DURING_LYRICS, false)
+        hideUnknownPlayerArtist.value = prefs.getBoolean(KEY_HIDE_UNKNOWN_PLAYER_ARTIST, false)
+        hideLosslessLabel.value = prefs.getBoolean(KEY_HIDE_LOSSLESS_LABEL, false)
+        showStatusBar.value = prefs.getBoolean(KEY_SHOW_STATUS_BAR, true)
+        instantStatusBarOnPlayerClose.value = prefs.getBoolean(KEY_INSTANT_STATUS_BAR_ON_PLAYER_CLOSE, false)
+        centerPlayerTrackInfo.value = prefs.getBoolean(KEY_CENTER_PLAYER_TRACK_INFO, false)
+        keepArtworkFullSizeWhenPaused.value = prefs.getBoolean(KEY_KEEP_ARTWORK_FULL_SIZE_WHEN_PAUSED, false)
+        expandFullScreenArtworkWhenVolumeBarHidden.value = prefs.getBoolean(KEY_EXPAND_FULL_SCREEN_ARTWORK_WHEN_VOLUME_BAR_HIDDEN, false)
+        artworkTapOpensLyrics.value = prefs.getBoolean(KEY_ARTWORK_TAP_OPENS_LYRICS, false)
+        autoShowLyricsOnPlayback.value = prefs.getBoolean(KEY_AUTO_SHOW_LYRICS_ON_PLAYBACK, false)
+        playerGesturesEnabled.value = prefs.getBoolean(KEY_PLAYER_GESTURES_ENABLED, true)
+        playerPlayPauseAnimation.value = prefs.getBoolean(KEY_PLAYER_PLAY_PAUSE_ANIMATION, true)
+        playerSkipAnimations.value = prefs.getBoolean(KEY_PLAYER_SKIP_ANIMATIONS, false)
+        playerArtworkTransition.value = prefs.getBoolean(KEY_PLAYER_ARTWORK_TRANSITION, true)
+        repeatButtonUsesReferenceIcon.value = prefs.getBoolean(KEY_REPEAT_BUTTON_USES_REFERENCE_ICON, false)
+        frostedPlayerDetails.value = prefs.getBoolean(KEY_FROSTED_PLAYER_DETAILS, true)
+        largerFullBleedArtwork.value = prefs.getBoolean(KEY_LARGER_FULL_BLEED_ARTWORK, false)
+        detailsSheetArtworkBackdrop.value = prefs.getBoolean(KEY_DETAILS_SHEET_ARTWORK_BACKDROP, false)
+        visiblePlayerControls.value = prefs.getStringSet(KEY_VISIBLE_PLAYER_CONTROLS, null)
+            ?.mapNotNull { runCatching { PlayerControlVis.valueOf(it) }.getOrNull() }
+            ?.toSet()
+            ?.takeIf { it.isNotEmpty() }
+            ?: PlayerControlVis.entries.toSet()
+        hiddenPlayerDetailsActions.value = prefs.getStringSet(KEY_HIDDEN_PLAYER_DETAILS_ACTIONS, null)
+            ?.mapNotNull { runCatching { PlayerDetailsActionVis.valueOf(it) }.getOrNull() }
+            ?.toSet()
+            ?: emptySet()
         // The old legacy mesh switch answers until a theme has been picked.
         playerTheme.value = runCatching {
             PlayerTheme.valueOf(prefs.getString(KEY_PLAYER_THEME, null).orEmpty())
@@ -2295,6 +2464,222 @@ object AppSettings {
         val clamped = value.coerceIn(0.5f, 1.5f)
         artworkZoomScale.value = clamped
         prefs.edit().putFloat(KEY_ARTWORK_ZOOM_SCALE, clamped).apply()
+    }
+
+    fun setPlayerTitleFontSizeSp(value: Float) {
+        val clamped = value.coerceIn(12f, 36f)
+        playerTitleFontSizeSp.value = clamped
+        prefs.edit().putFloat(KEY_PLAYER_TITLE_FONT_SIZE, clamped).apply()
+    }
+
+    fun setPlayerArtistFontSizeSp(value: Float) {
+        val clamped = value.coerceIn(12f, 36f)
+        playerArtistFontSizeSp.value = clamped
+        prefs.edit().putFloat(KEY_PLAYER_ARTIST_FONT_SIZE, clamped).apply()
+    }
+
+    fun setPlayerPlayPauseIconSizeDp(value: Float) {
+        val clamped = value.coerceIn(40f, 78f)
+        playerPlayPauseIconSizeDp.value = clamped
+        prefs.edit().putFloat(KEY_PLAYER_PLAY_PAUSE_ICON_SIZE, clamped).apply()
+    }
+
+    fun setPlayerSeekBarThicknessDp(value: Int) {
+        val clamped = value.coerceIn(2, 14)
+        playerSeekBarThicknessDp.value = clamped
+        prefs.edit().putInt(KEY_PLAYER_SEEK_BAR_THICKNESS, clamped).apply()
+    }
+
+    fun setPlayerVolumeBarThicknessDp(value: Int) {
+        val clamped = value.coerceIn(2, 14)
+        playerVolumeBarThicknessDp.value = clamped
+        prefs.edit().putInt(KEY_PLAYER_VOLUME_BAR_THICKNESS, clamped).apply()
+    }
+
+    fun setPlayerActionButtonSpacingDp(value: Float) {
+        val clamped = value.coerceIn(0f, 160f)
+        playerActionButtonSpacingDp.value = clamped
+        prefs.edit().putFloat(KEY_PLAYER_ACTION_BUTTON_SPACING, clamped).apply()
+    }
+
+    fun setPlayerTransportButtonSpacingDp(value: Float) {
+        val clamped = value.coerceIn(0f, 160f)
+        playerTransportButtonSpacingDp.value = clamped
+        prefs.edit().putFloat(KEY_PLAYER_TRANSPORT_BUTTON_SPACING, clamped).apply()
+    }
+
+    fun setPlayerBottomActionsVerticalOffsetDp(value: Int) {
+        val clamped = value.coerceIn(-160, 160)
+        playerBottomActionsVerticalOffsetDp.value = clamped
+        prefs.edit().putInt(KEY_PLAYER_BOTTOM_ACTIONS_VERTICAL_OFFSET, clamped).apply()
+    }
+
+    fun setPlayerTransportVerticalOffsetDp(value: Int) {
+        val clamped = value.coerceIn(-160, 160)
+        playerTransportVerticalOffsetDp.value = clamped
+        prefs.edit().putInt(KEY_PLAYER_TRANSPORT_VERTICAL_OFFSET, clamped).apply()
+    }
+
+    fun setPlayerSeekBarVerticalOffsetDp(value: Int) {
+        val clamped = value.coerceIn(-160, 160)
+        playerSeekBarVerticalOffsetDp.value = clamped
+        prefs.edit().putInt(KEY_PLAYER_SEEK_BAR_VERTICAL_OFFSET, clamped).apply()
+    }
+
+    fun setPlayerVolumeBarVerticalOffsetDp(value: Int) {
+        val clamped = value.coerceIn(-96, 16)
+        playerVolumeBarVerticalOffsetDp.value = clamped
+        prefs.edit().putInt(KEY_PLAYER_VOLUME_BAR_VERTICAL_OFFSET, clamped).apply()
+    }
+
+    fun setPlayerLyricsStripVerticalOffsetDp(value: Int) {
+        val clamped = value.coerceIn(-80, 80)
+        playerLyricsStripVerticalOffsetDp.value = clamped
+        prefs.edit().putInt(KEY_PLAYER_LYRICS_STRIP_VERTICAL_OFFSET, clamped).apply()
+    }
+
+    fun setPlayerOuterActionControlScale(value: Float) {
+        val clamped = value.coerceIn(0.5f, 1.6f)
+        playerOuterActionControlScale.value = clamped
+        prefs.edit().putFloat(KEY_PLAYER_OUTER_ACTION_CONTROL_SCALE, clamped).apply()
+    }
+
+    fun setAlbumDetailPlayButtonScale(value: Float) {
+        val clamped = (kotlin.math.round(value * 10f) / 10f).coerceIn(0.9f, 1.7f)
+        albumDetailPlayButtonScale.value = clamped
+        prefs.edit().putFloat(KEY_ALBUM_DETAIL_PLAY_BUTTON_SCALE, clamped).apply()
+    }
+
+    fun setPlaylistDetailPlayButtonScale(value: Float) {
+        val clamped = (kotlin.math.round(value * 10f) / 10f).coerceIn(0.9f, 1.7f)
+        playlistDetailPlayButtonScale.value = clamped
+        prefs.edit().putFloat(KEY_PLAYLIST_DETAIL_PLAY_BUTTON_SCALE, clamped).apply()
+    }
+
+    fun setArtworkBackdropBlurDp(value: Float) {
+        val clamped = value.coerceIn(0f, 128f)
+        artworkBackdropBlurDp.value = clamped
+        prefs.edit().putFloat(KEY_ARTWORK_BACKDROP_BLUR, clamped).apply()
+    }
+
+    fun setFullBleedArtworkBottomBlurStrengthDp(value: Int) {
+        val clamped = value.coerceIn(0, 200)
+        fullBleedArtworkBottomBlurStrengthDp.value = clamped
+        prefs.edit().putInt(KEY_FULL_BLEED_ARTWORK_BOTTOM_BLUR, clamped).apply()
+    }
+
+    fun setHidePlayerArtist(value: Boolean) {
+        hidePlayerArtist.value = value
+        prefs.edit().putBoolean(KEY_HIDE_PLAYER_ARTIST, value).apply()
+    }
+
+    fun setHidePlayerHeaderDuringLyrics(value: Boolean) {
+        hidePlayerHeaderDuringLyrics.value = value
+        prefs.edit().putBoolean(KEY_HIDE_PLAYER_HEADER_DURING_LYRICS, value).apply()
+    }
+
+    fun setHideUnknownPlayerArtist(value: Boolean) {
+        hideUnknownPlayerArtist.value = value
+        prefs.edit().putBoolean(KEY_HIDE_UNKNOWN_PLAYER_ARTIST, value).apply()
+    }
+
+    fun setHideLosslessLabel(value: Boolean) {
+        hideLosslessLabel.value = value
+        prefs.edit().putBoolean(KEY_HIDE_LOSSLESS_LABEL, value).apply()
+    }
+
+    fun setShowStatusBar(value: Boolean) {
+        showStatusBar.value = value
+        prefs.edit().putBoolean(KEY_SHOW_STATUS_BAR, value).apply()
+    }
+
+    fun setInstantStatusBarOnPlayerClose(value: Boolean) {
+        instantStatusBarOnPlayerClose.value = value
+        prefs.edit().putBoolean(KEY_INSTANT_STATUS_BAR_ON_PLAYER_CLOSE, value).apply()
+    }
+
+    fun setCenterPlayerTrackInfo(value: Boolean) {
+        centerPlayerTrackInfo.value = value
+        prefs.edit().putBoolean(KEY_CENTER_PLAYER_TRACK_INFO, value).apply()
+    }
+
+    fun setKeepArtworkFullSizeWhenPaused(value: Boolean) {
+        keepArtworkFullSizeWhenPaused.value = value
+        prefs.edit().putBoolean(KEY_KEEP_ARTWORK_FULL_SIZE_WHEN_PAUSED, value).apply()
+    }
+
+    fun setExpandFullScreenArtworkWhenVolumeBarHidden(value: Boolean) {
+        expandFullScreenArtworkWhenVolumeBarHidden.value = value
+        prefs.edit().putBoolean(KEY_EXPAND_FULL_SCREEN_ARTWORK_WHEN_VOLUME_BAR_HIDDEN, value).apply()
+    }
+
+    fun setArtworkTapOpensLyrics(value: Boolean) {
+        artworkTapOpensLyrics.value = value
+        prefs.edit().putBoolean(KEY_ARTWORK_TAP_OPENS_LYRICS, value).apply()
+    }
+
+    fun setAutoShowLyricsOnPlayback(value: Boolean) {
+        autoShowLyricsOnPlayback.value = value
+        prefs.edit().putBoolean(KEY_AUTO_SHOW_LYRICS_ON_PLAYBACK, value).apply()
+    }
+
+    fun setPlayerGesturesEnabled(value: Boolean) {
+        playerGesturesEnabled.value = value
+        prefs.edit().putBoolean(KEY_PLAYER_GESTURES_ENABLED, value).apply()
+    }
+
+    fun setPlayerPlayPauseAnimation(value: Boolean) {
+        playerPlayPauseAnimation.value = value
+        prefs.edit().putBoolean(KEY_PLAYER_PLAY_PAUSE_ANIMATION, value).apply()
+    }
+
+    fun setPlayerSkipAnimations(value: Boolean) {
+        playerSkipAnimations.value = value
+        prefs.edit().putBoolean(KEY_PLAYER_SKIP_ANIMATIONS, value).apply()
+    }
+
+    fun setPlayerArtworkTransition(value: Boolean) {
+        playerArtworkTransition.value = value
+        prefs.edit().putBoolean(KEY_PLAYER_ARTWORK_TRANSITION, value).apply()
+    }
+
+    fun setRepeatButtonUsesReferenceIcon(value: Boolean) {
+        repeatButtonUsesReferenceIcon.value = value
+        prefs.edit().putBoolean(KEY_REPEAT_BUTTON_USES_REFERENCE_ICON, value).apply()
+    }
+
+    fun setFrostedPlayerDetails(value: Boolean) {
+        frostedPlayerDetails.value = value
+        prefs.edit().putBoolean(KEY_FROSTED_PLAYER_DETAILS, value).apply()
+    }
+
+    fun setLargerFullBleedArtwork(value: Boolean) {
+        largerFullBleedArtwork.value = value
+        prefs.edit().putBoolean(KEY_LARGER_FULL_BLEED_ARTWORK, value).apply()
+    }
+
+    fun setDetailsSheetArtworkBackdrop(value: Boolean) {
+        detailsSheetArtworkBackdrop.value = value
+        prefs.edit().putBoolean(KEY_DETAILS_SHEET_ARTWORK_BACKDROP, value).apply()
+    }
+
+    /** Shows or hides one of the player's controls; the last one standing stays. */
+    fun setPlayerControlVisible(control: PlayerControlVis, visible: Boolean) {
+        val current = visiblePlayerControls.value
+        if (!visible && current.size <= 1 && control in current) return
+        val next = if (visible) current + control else current - control
+        if (next == current) return
+        visiblePlayerControls.value = next
+        prefs.edit().putStringSet(KEY_VISIBLE_PLAYER_CONTROLS, next.map { it.name }.toSet()).apply()
+    }
+
+    /** Shows or hides one of the song menu's principal rows. */
+    fun setPlayerDetailsActionVisible(action: PlayerDetailsActionVis, visible: Boolean) {
+        val current = hiddenPlayerDetailsActions.value
+        val next = if (visible) current - action else current + action
+        if (next == current) return
+        hiddenPlayerDetailsActions.value = next
+        prefs.edit().putStringSet(KEY_HIDDEN_PLAYER_DETAILS_ACTIONS, next.map { it.name }.toSet()).apply()
     }
 
     fun setHighPerformanceMode(value: Boolean) {
@@ -3737,6 +4122,44 @@ object AppSettings {
     private const val KEY_DJ_BLOCK_SIZE = "dj_block_size"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_ARTWORK_ZOOM_SCALE = "artwork_zoom_scale"
+    private const val KEY_PLAYER_TITLE_FONT_SIZE = "player_title_font_size"
+    private const val KEY_PLAYER_ARTIST_FONT_SIZE = "player_artist_font_size"
+    private const val KEY_PLAYER_PLAY_PAUSE_ICON_SIZE = "player_play_pause_icon_size"
+    private const val KEY_PLAYER_SEEK_BAR_THICKNESS = "player_seek_bar_thickness"
+    private const val KEY_PLAYER_VOLUME_BAR_THICKNESS = "player_volume_bar_thickness"
+    private const val KEY_PLAYER_ACTION_BUTTON_SPACING = "player_action_button_spacing"
+    private const val KEY_PLAYER_TRANSPORT_BUTTON_SPACING = "player_transport_button_spacing"
+    private const val KEY_PLAYER_BOTTOM_ACTIONS_VERTICAL_OFFSET = "player_bottom_actions_vertical_offset"
+    private const val KEY_PLAYER_TRANSPORT_VERTICAL_OFFSET = "player_transport_vertical_offset"
+    private const val KEY_PLAYER_SEEK_BAR_VERTICAL_OFFSET = "player_seek_bar_vertical_offset"
+    private const val KEY_PLAYER_VOLUME_BAR_VERTICAL_OFFSET = "player_volume_bar_vertical_offset"
+    private const val KEY_PLAYER_LYRICS_STRIP_VERTICAL_OFFSET = "player_lyrics_strip_vertical_offset"
+    private const val KEY_PLAYER_OUTER_ACTION_CONTROL_SCALE = "player_outer_action_control_scale"
+    private const val KEY_ALBUM_DETAIL_PLAY_BUTTON_SCALE = "album_detail_play_button_scale"
+    private const val KEY_PLAYLIST_DETAIL_PLAY_BUTTON_SCALE = "playlist_detail_play_button_scale"
+    private const val KEY_ARTWORK_BACKDROP_BLUR = "artwork_backdrop_blur"
+    private const val KEY_FULL_BLEED_ARTWORK_BOTTOM_BLUR = "full_bleed_artwork_bottom_blur"
+    private const val KEY_HIDE_PLAYER_ARTIST = "hide_player_artist"
+    private const val KEY_HIDE_PLAYER_HEADER_DURING_LYRICS = "hide_player_header_during_lyrics"
+    private const val KEY_HIDE_UNKNOWN_PLAYER_ARTIST = "hide_unknown_player_artist"
+    private const val KEY_HIDE_LOSSLESS_LABEL = "hide_lossless_label"
+    private const val KEY_SHOW_STATUS_BAR = "show_status_bar"
+    private const val KEY_INSTANT_STATUS_BAR_ON_PLAYER_CLOSE = "instant_status_bar_on_player_close"
+    private const val KEY_CENTER_PLAYER_TRACK_INFO = "center_player_track_info"
+    private const val KEY_KEEP_ARTWORK_FULL_SIZE_WHEN_PAUSED = "keep_artwork_full_size_when_paused"
+    private const val KEY_EXPAND_FULL_SCREEN_ARTWORK_WHEN_VOLUME_BAR_HIDDEN = "expand_full_screen_artwork_when_volume_bar_hidden"
+    private const val KEY_ARTWORK_TAP_OPENS_LYRICS = "artwork_tap_opens_lyrics"
+    private const val KEY_AUTO_SHOW_LYRICS_ON_PLAYBACK = "auto_show_lyrics_on_playback"
+    private const val KEY_PLAYER_GESTURES_ENABLED = "player_gestures_enabled"
+    private const val KEY_PLAYER_PLAY_PAUSE_ANIMATION = "player_play_pause_animation"
+    private const val KEY_PLAYER_SKIP_ANIMATIONS = "player_skip_animations"
+    private const val KEY_PLAYER_ARTWORK_TRANSITION = "player_artwork_transition"
+    private const val KEY_REPEAT_BUTTON_USES_REFERENCE_ICON = "repeat_button_uses_reference_icon"
+    private const val KEY_FROSTED_PLAYER_DETAILS = "frosted_player_details"
+    private const val KEY_LARGER_FULL_BLEED_ARTWORK = "larger_full_bleed_artwork"
+    private const val KEY_DETAILS_SHEET_ARTWORK_BACKDROP = "details_sheet_artwork_backdrop"
+    private const val KEY_VISIBLE_PLAYER_CONTROLS = "visible_player_controls"
+    private const val KEY_HIDDEN_PLAYER_DETAILS_ACTIONS = "hidden_player_details_actions"
     private const val KEY_PLAYER_THEME = "player_theme"
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"
     private const val KEY_LAST_PLAYER_SCREEN = "last_player_screen"
