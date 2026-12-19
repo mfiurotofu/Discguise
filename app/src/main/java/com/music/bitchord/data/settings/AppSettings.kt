@@ -194,6 +194,47 @@ enum class SongSort {
 }
 
 /**
+ * Ordering for a folder's album groupings — the local library's and the
+ * Downloads folder's, which keep separate choices. [DEFAULT] is the order the
+ * groupings have always stood in (for albums, the releases downloaded whole
+ * first and then by title). The upstream sorts that count plays have no seat
+ * here — nothing counts a local track's plays where a grouping could read
+ * it — and a manual order would need a drag UI the folder page doesn't have.
+ */
+enum class CollectionSort {
+    DEFAULT,
+    TITLE_ASC,
+    TITLE_DESC,
+    DATE_ADDED,
+    DATE_MODIFIED,
+}
+
+/** Ordering for a folder's artist groupings; [CollectionSort]'s sibling. */
+enum class ArtistSort {
+    DEFAULT,
+    MOST_SONGS,
+    TITLE_ASC,
+    TITLE_DESC,
+    DATE_ADDED,
+    DATE_MODIFIED,
+}
+
+/**
+ * Ordering for the Liked page's tracks, standing in where the page's own
+ * per-page sort has been left at its default — a choice of its own, as the
+ * upstream library keeps one for its favourites.
+ */
+enum class FavoriteSongSort {
+    DEFAULT,
+    TITLE_ASC,
+    TITLE_DESC,
+    ARTIST_ASC,
+    ARTIST_DESC,
+    ALBUM_ASC,
+    ALBUM_DESC,
+}
+
+/**
  * App settings, backed by SharedPreferences and exposed as flows.
  *
  * PlaybackService runs in the same process as the UI, so it observes these
@@ -1146,6 +1187,102 @@ object AppSettings {
     val detailSongSorts = MutableStateFlow<Map<String, SongSort>>(emptyMap())
 
     /**
+     * Grid column counts the listener set for a surface, keyed by the
+     * surface's name ("library", "detail"); a surface with no entry keeps the
+     * count its width derives. Set from Settings — this app's grids have no
+     * pinch to set them with.
+     */
+    val gridColumns = MutableStateFlow<Map<String, Int>>(emptyMap())
+
+    /** The local library's album order. [CollectionSort.DEFAULT] is the order the Albums tab has always used. */
+    val localAlbumSort = MutableStateFlow(CollectionSort.DEFAULT)
+
+    /** The local library's artist order. [ArtistSort.DEFAULT] is by name, as the Artists tab has always stood. */
+    val localArtistSort = MutableStateFlow(ArtistSort.DEFAULT)
+
+    /** The Downloads folder's album order, kept apart from the library's. */
+    val downloadedAlbumSort = MutableStateFlow(CollectionSort.DEFAULT)
+
+    /** The Downloads folder's artist order, kept apart from the library's. */
+    val downloadedArtistSort = MutableStateFlow(ArtistSort.DEFAULT)
+
+    /** The Liked page's own order, standing in under its per-page sort's default. */
+    val libraryFavoriteSongSort = MutableStateFlow(FavoriteSongSort.DEFAULT)
+
+    /** Hides the words beside the folder page's new-playlist entry, leaving the plus. The label stands today, so this starts off. */
+    val hideLibraryNewPlaylistTapLabel = MutableStateFlow(false)
+
+    /** The new-playlist flow's card frosted, as it is today; off draws it on the plain surface. */
+    val frostedLibraryNewPlaylistMenu = MutableStateFlow(true)
+
+    /** The Library's overflow menu frosted, as it is today; off draws it on the plain slab. */
+    val frostedLibraryOverflowMenu = MutableStateFlow(true)
+
+    /** Paints a playlist card's long-press menu in the playlist's own artwork colour instead of the neutral glass. */
+    val libraryGridPlaylistMenuUsesArtworkColor = MutableStateFlow(false)
+
+    /** Stops the Library's lists at their ends instead of letting them bounce past them, as the rest of the app does. */
+    val stopLibraryAtScrollBounds = MutableStateFlow(false)
+
+    /**
+     * With the Library's title unpinned, keeps it hidden from the first scroll
+     * until the list is back at its very top; off, it returns as soon as the
+     * list moves back up. Read only when [pinMusicLibraryTopBar] is off.
+     */
+    val keepMusicLibraryTopBarHiddenUntilTop = MutableStateFlow(true)
+
+    /** Pins the Library's title over its list, as it stands today; off lets it hide on scroll. */
+    val pinMusicLibraryTopBar = MutableStateFlow(true)
+
+    /** Hides the device status bar while a playlist page is open. The master [showStatusBar] still wins. */
+    val hideStatusBarInLibraryPlaylists = MutableStateFlow(false)
+
+    /** Centres the artist page's name, as it stands today; off sets it to the left. */
+    val centerArtistDetailName = MutableStateFlow(true)
+
+    /** The artist page's round actions wear their glass rim, as they do today; off draws them plain. */
+    val artistDetailActionsLiquidGlass = MutableStateFlow(true)
+
+    /** A playlist page's buttons wear the glass rim, as every detail page's do today; off draws them plain. */
+    val playlistDetailLiquidGlassButtons = MutableStateFlow(true)
+
+    /** Heads the artist page's top section "Songs" rather than "Top songs". */
+    val artistDetailMostPlayedLabelAsTracks = MutableStateFlow(false)
+
+    /** The artist page's shuffle builds its queue album by album — albums in a shuffled order, each album's tracks in their own. */
+    val shuffleArtistAlbums = MutableStateFlow(false)
+
+    /** Hides the app's top bar while an album or playlist page is open. */
+    val hideCollectionTopBar = MutableStateFlow(false)
+
+    /** Draws a detail page's round action buttons white with black content — Play's own colours. */
+    val whiteCollectionActionButtons = MutableStateFlow(false)
+
+    /** Draws a detail page's sleeve at the artwork's own shape (fit) rather than filling its frame (crop). */
+    val keepCollectionArtworkAspectRatio = MutableStateFlow(false)
+
+    /** Draws the player's cover and the track rows' thumbnails at the artwork's own shape rather than filling their frames. */
+    val keepOriginalArtworkAspectRatio = MutableStateFlow(false)
+
+    /** Keeps a playlist page's title to one line; every other title still wraps to two, as all titles do today. */
+    val playlistDetailTitleNoWrap = MutableStateFlow(false)
+
+    /** Hides the word on a playlist page's Play pill, leaving the triangle. */
+    val hidePlaylistPlayButtonLabel = MutableStateFlow(false)
+
+    /** Paints the track menu opened from a playlist page in the page's artwork colour instead of the neutral glass. */
+    val playlistTrackMenuUsesArtworkColor = MutableStateFlow(false)
+
+    /** Paints the add-to-playlist sheet in the track's artwork colour instead of the plain background. */
+    val addToPlaylistMenuUsesArtworkColor = MutableStateFlow(false)
+
+    /** Shows each album row's own artwork instead of its track number. */
+    val showCollectionSongArtwork = MutableStateFlow(false)
+
+    /** Shows each playlist row's artwork, as today; off numbers the rows by their place instead. */
+    val showPlaylistSongArtwork = MutableStateFlow(true)
+
+    /**
      * App-only tag edits for local files whose bytes could not be rewritten
      * (unsupported format, or no write access), keyed by local URI, else the
      * song's video id. Written by LocalTagWriter, applied by
@@ -1830,6 +1967,45 @@ object AppSettings {
             ?.let { saved -> LibrarySort.entries.firstOrNull { it.name == saved } }
             ?: LibrarySort.DEFAULT
         detailSongSorts.value = readDetailSongSorts()
+        gridColumns.value = readGridColumns()
+        localAlbumSort.value = prefs.getString(KEY_LOCAL_ALBUM_SORT, null)
+            ?.let { saved -> CollectionSort.entries.firstOrNull { it.name == saved } }
+            ?: CollectionSort.DEFAULT
+        localArtistSort.value = prefs.getString(KEY_LOCAL_ARTIST_SORT, null)
+            ?.let { saved -> ArtistSort.entries.firstOrNull { it.name == saved } }
+            ?: ArtistSort.DEFAULT
+        downloadedAlbumSort.value = prefs.getString(KEY_DOWNLOADED_ALBUM_SORT, null)
+            ?.let { saved -> CollectionSort.entries.firstOrNull { it.name == saved } }
+            ?: CollectionSort.DEFAULT
+        downloadedArtistSort.value = prefs.getString(KEY_DOWNLOADED_ARTIST_SORT, null)
+            ?.let { saved -> ArtistSort.entries.firstOrNull { it.name == saved } }
+            ?: ArtistSort.DEFAULT
+        libraryFavoriteSongSort.value = prefs.getString(KEY_LIBRARY_FAVORITE_SONG_SORT, null)
+            ?.let { saved -> FavoriteSongSort.entries.firstOrNull { it.name == saved } }
+            ?: FavoriteSongSort.DEFAULT
+        hideLibraryNewPlaylistTapLabel.value = prefs.getBoolean(KEY_HIDE_LIBRARY_NEW_PLAYLIST_TAP_LABEL, false)
+        frostedLibraryNewPlaylistMenu.value = prefs.getBoolean(KEY_FROSTED_LIBRARY_NEW_PLAYLIST_MENU, true)
+        frostedLibraryOverflowMenu.value = prefs.getBoolean(KEY_FROSTED_LIBRARY_OVERFLOW_MENU, true)
+        libraryGridPlaylistMenuUsesArtworkColor.value = prefs.getBoolean(KEY_LIBRARY_GRID_PLAYLIST_MENU_ARTWORK_COLOR, false)
+        stopLibraryAtScrollBounds.value = prefs.getBoolean(KEY_STOP_LIBRARY_AT_SCROLL_BOUNDS, false)
+        keepMusicLibraryTopBarHiddenUntilTop.value = prefs.getBoolean(KEY_KEEP_MUSIC_LIBRARY_TOP_BAR_HIDDEN_UNTIL_TOP, true)
+        pinMusicLibraryTopBar.value = prefs.getBoolean(KEY_PIN_MUSIC_LIBRARY_TOP_BAR, true)
+        hideStatusBarInLibraryPlaylists.value = prefs.getBoolean(KEY_HIDE_STATUS_BAR_IN_LIBRARY_PLAYLISTS, false)
+        centerArtistDetailName.value = prefs.getBoolean(KEY_CENTER_ARTIST_DETAIL_NAME, true)
+        artistDetailActionsLiquidGlass.value = prefs.getBoolean(KEY_ARTIST_DETAIL_ACTIONS_LIQUID_GLASS, true)
+        playlistDetailLiquidGlassButtons.value = prefs.getBoolean(KEY_PLAYLIST_DETAIL_LIQUID_GLASS_BUTTONS, true)
+        artistDetailMostPlayedLabelAsTracks.value = prefs.getBoolean(KEY_ARTIST_DETAIL_MOST_PLAYED_LABEL_AS_TRACKS, false)
+        shuffleArtistAlbums.value = prefs.getBoolean(KEY_SHUFFLE_ARTIST_ALBUMS, false)
+        hideCollectionTopBar.value = prefs.getBoolean(KEY_HIDE_COLLECTION_TOP_BAR, false)
+        whiteCollectionActionButtons.value = prefs.getBoolean(KEY_WHITE_COLLECTION_ACTION_BUTTONS, false)
+        keepCollectionArtworkAspectRatio.value = prefs.getBoolean(KEY_KEEP_COLLECTION_ARTWORK_ASPECT_RATIO, false)
+        keepOriginalArtworkAspectRatio.value = prefs.getBoolean(KEY_KEEP_ORIGINAL_ARTWORK_ASPECT_RATIO, false)
+        playlistDetailTitleNoWrap.value = prefs.getBoolean(KEY_PLAYLIST_DETAIL_TITLE_NO_WRAP, false)
+        hidePlaylistPlayButtonLabel.value = prefs.getBoolean(KEY_HIDE_PLAYLIST_PLAY_BUTTON_LABEL, false)
+        playlistTrackMenuUsesArtworkColor.value = prefs.getBoolean(KEY_PLAYLIST_TRACK_MENU_ARTWORK_COLOR, false)
+        addToPlaylistMenuUsesArtworkColor.value = prefs.getBoolean(KEY_ADD_TO_PLAYLIST_MENU_ARTWORK_COLOR, false)
+        showCollectionSongArtwork.value = prefs.getBoolean(KEY_SHOW_COLLECTION_SONG_ARTWORK, false)
+        showPlaylistSongArtwork.value = prefs.getBoolean(KEY_SHOW_PLAYLIST_SONG_ARTWORK, true)
         localMusicTagOverrides.value = readLocalMusicTagOverrides()
         localMusicFolderUri.value = prefs.getString(KEY_LOCAL_MUSIC_FOLDER_URI, "").orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
@@ -3606,6 +3782,158 @@ object AppSettings {
         ).apply()
     }
 
+    fun setGridColumns(surface: String, columns: Int) {
+        gridColumns.value = if (columns <= 0) {
+            gridColumns.value - surface
+        } else {
+            gridColumns.value + (surface to columns)
+        }
+        prefs.edit().putString(
+            KEY_GRID_COLUMNS,
+            gridColumns.value.entries.joinToString(",") { (name, count) -> "$name=$count" },
+        ).apply()
+    }
+
+    fun setLocalAlbumSort(value: CollectionSort) {
+        localAlbumSort.value = value
+        prefs.edit().putString(KEY_LOCAL_ALBUM_SORT, value.name).apply()
+    }
+
+    fun setLocalArtistSort(value: ArtistSort) {
+        localArtistSort.value = value
+        prefs.edit().putString(KEY_LOCAL_ARTIST_SORT, value.name).apply()
+    }
+
+    fun setDownloadedAlbumSort(value: CollectionSort) {
+        downloadedAlbumSort.value = value
+        prefs.edit().putString(KEY_DOWNLOADED_ALBUM_SORT, value.name).apply()
+    }
+
+    fun setDownloadedArtistSort(value: ArtistSort) {
+        downloadedArtistSort.value = value
+        prefs.edit().putString(KEY_DOWNLOADED_ARTIST_SORT, value.name).apply()
+    }
+
+    fun setLibraryFavoriteSongSort(value: FavoriteSongSort) {
+        libraryFavoriteSongSort.value = value
+        prefs.edit().putString(KEY_LIBRARY_FAVORITE_SONG_SORT, value.name).apply()
+    }
+
+    fun setHideLibraryNewPlaylistTapLabel(value: Boolean) {
+        hideLibraryNewPlaylistTapLabel.value = value
+        prefs.edit().putBoolean(KEY_HIDE_LIBRARY_NEW_PLAYLIST_TAP_LABEL, value).apply()
+    }
+
+    fun setFrostedLibraryNewPlaylistMenu(value: Boolean) {
+        frostedLibraryNewPlaylistMenu.value = value
+        prefs.edit().putBoolean(KEY_FROSTED_LIBRARY_NEW_PLAYLIST_MENU, value).apply()
+    }
+
+    fun setFrostedLibraryOverflowMenu(value: Boolean) {
+        frostedLibraryOverflowMenu.value = value
+        prefs.edit().putBoolean(KEY_FROSTED_LIBRARY_OVERFLOW_MENU, value).apply()
+    }
+
+    fun setLibraryGridPlaylistMenuUsesArtworkColor(value: Boolean) {
+        libraryGridPlaylistMenuUsesArtworkColor.value = value
+        prefs.edit().putBoolean(KEY_LIBRARY_GRID_PLAYLIST_MENU_ARTWORK_COLOR, value).apply()
+    }
+
+    fun setStopLibraryAtScrollBounds(value: Boolean) {
+        stopLibraryAtScrollBounds.value = value
+        prefs.edit().putBoolean(KEY_STOP_LIBRARY_AT_SCROLL_BOUNDS, value).apply()
+    }
+
+    fun setKeepMusicLibraryTopBarHiddenUntilTop(value: Boolean) {
+        keepMusicLibraryTopBarHiddenUntilTop.value = value
+        prefs.edit().putBoolean(KEY_KEEP_MUSIC_LIBRARY_TOP_BAR_HIDDEN_UNTIL_TOP, value).apply()
+    }
+
+    fun setPinMusicLibraryTopBar(value: Boolean) {
+        pinMusicLibraryTopBar.value = value
+        prefs.edit().putBoolean(KEY_PIN_MUSIC_LIBRARY_TOP_BAR, value).apply()
+    }
+
+    fun setHideStatusBarInLibraryPlaylists(value: Boolean) {
+        hideStatusBarInLibraryPlaylists.value = value
+        prefs.edit().putBoolean(KEY_HIDE_STATUS_BAR_IN_LIBRARY_PLAYLISTS, value).apply()
+    }
+
+    fun setCenterArtistDetailName(value: Boolean) {
+        centerArtistDetailName.value = value
+        prefs.edit().putBoolean(KEY_CENTER_ARTIST_DETAIL_NAME, value).apply()
+    }
+
+    fun setArtistDetailActionsLiquidGlass(value: Boolean) {
+        artistDetailActionsLiquidGlass.value = value
+        prefs.edit().putBoolean(KEY_ARTIST_DETAIL_ACTIONS_LIQUID_GLASS, value).apply()
+    }
+
+    fun setPlaylistDetailLiquidGlassButtons(value: Boolean) {
+        playlistDetailLiquidGlassButtons.value = value
+        prefs.edit().putBoolean(KEY_PLAYLIST_DETAIL_LIQUID_GLASS_BUTTONS, value).apply()
+    }
+
+    fun setArtistDetailMostPlayedLabelAsTracks(value: Boolean) {
+        artistDetailMostPlayedLabelAsTracks.value = value
+        prefs.edit().putBoolean(KEY_ARTIST_DETAIL_MOST_PLAYED_LABEL_AS_TRACKS, value).apply()
+    }
+
+    fun setShuffleArtistAlbums(value: Boolean) {
+        shuffleArtistAlbums.value = value
+        prefs.edit().putBoolean(KEY_SHUFFLE_ARTIST_ALBUMS, value).apply()
+    }
+
+    fun setHideCollectionTopBar(value: Boolean) {
+        hideCollectionTopBar.value = value
+        prefs.edit().putBoolean(KEY_HIDE_COLLECTION_TOP_BAR, value).apply()
+    }
+
+    fun setWhiteCollectionActionButtons(value: Boolean) {
+        whiteCollectionActionButtons.value = value
+        prefs.edit().putBoolean(KEY_WHITE_COLLECTION_ACTION_BUTTONS, value).apply()
+    }
+
+    fun setKeepCollectionArtworkAspectRatio(value: Boolean) {
+        keepCollectionArtworkAspectRatio.value = value
+        prefs.edit().putBoolean(KEY_KEEP_COLLECTION_ARTWORK_ASPECT_RATIO, value).apply()
+    }
+
+    fun setKeepOriginalArtworkAspectRatio(value: Boolean) {
+        keepOriginalArtworkAspectRatio.value = value
+        prefs.edit().putBoolean(KEY_KEEP_ORIGINAL_ARTWORK_ASPECT_RATIO, value).apply()
+    }
+
+    fun setPlaylistDetailTitleNoWrap(value: Boolean) {
+        playlistDetailTitleNoWrap.value = value
+        prefs.edit().putBoolean(KEY_PLAYLIST_DETAIL_TITLE_NO_WRAP, value).apply()
+    }
+
+    fun setHidePlaylistPlayButtonLabel(value: Boolean) {
+        hidePlaylistPlayButtonLabel.value = value
+        prefs.edit().putBoolean(KEY_HIDE_PLAYLIST_PLAY_BUTTON_LABEL, value).apply()
+    }
+
+    fun setPlaylistTrackMenuUsesArtworkColor(value: Boolean) {
+        playlistTrackMenuUsesArtworkColor.value = value
+        prefs.edit().putBoolean(KEY_PLAYLIST_TRACK_MENU_ARTWORK_COLOR, value).apply()
+    }
+
+    fun setAddToPlaylistMenuUsesArtworkColor(value: Boolean) {
+        addToPlaylistMenuUsesArtworkColor.value = value
+        prefs.edit().putBoolean(KEY_ADD_TO_PLAYLIST_MENU_ARTWORK_COLOR, value).apply()
+    }
+
+    fun setShowCollectionSongArtwork(value: Boolean) {
+        showCollectionSongArtwork.value = value
+        prefs.edit().putBoolean(KEY_SHOW_COLLECTION_SONG_ARTWORK, value).apply()
+    }
+
+    fun setShowPlaylistSongArtwork(value: Boolean) {
+        showPlaylistSongArtwork.value = value
+        prefs.edit().putBoolean(KEY_SHOW_PLAYLIST_SONG_ARTWORK, value).apply()
+    }
+
     fun setLocalTagOverride(key: String, value: LocalTagOverride) {
         localMusicTagOverrides.value = localMusicTagOverrides.value + (key to value)
         writeLocalMusicTagOverrides()
@@ -3812,6 +4140,17 @@ object AppSettings {
                 val id = entry.substringBefore('=', "")
                 val sort = SongSort.entries.firstOrNull { it.name == entry.substringAfter('=', "") }
                 if (id.isBlank() || sort == null) null else id to sort
+            }
+            ?.toMap()
+            ?: emptyMap()
+
+    private fun readGridColumns(): Map<String, Int> =
+        prefs.getString(KEY_GRID_COLUMNS, null)
+            ?.split(",")
+            ?.mapNotNull { entry ->
+                val surface = entry.substringBefore('=', "")
+                val count = entry.substringAfter('=', "").toIntOrNull()
+                if (surface.isBlank() || count == null) null else surface to count
             }
             ?.toMap()
             ?: emptyMap()
@@ -4180,6 +4519,35 @@ object AppSettings {
     private const val KEY_LIBRARY_SORT = "library_sort"
     private const val KEY_LIBRARY_SECTION_VIEW_TYPE = "library_section_view_type"
     private const val KEY_DETAIL_SONG_SORTS = "detail_song_sorts"
+    private const val KEY_GRID_COLUMNS = "grid_columns"
+    private const val KEY_LOCAL_ALBUM_SORT = "local_album_sort"
+    private const val KEY_LOCAL_ARTIST_SORT = "local_artist_sort"
+    private const val KEY_DOWNLOADED_ALBUM_SORT = "downloaded_album_sort"
+    private const val KEY_DOWNLOADED_ARTIST_SORT = "downloaded_artist_sort"
+    private const val KEY_LIBRARY_FAVORITE_SONG_SORT = "library_favorite_song_sort"
+    private const val KEY_HIDE_LIBRARY_NEW_PLAYLIST_TAP_LABEL = "hide_library_new_playlist_tap_label"
+    private const val KEY_FROSTED_LIBRARY_NEW_PLAYLIST_MENU = "frosted_library_new_playlist_menu"
+    private const val KEY_FROSTED_LIBRARY_OVERFLOW_MENU = "frosted_library_overflow_menu"
+    private const val KEY_LIBRARY_GRID_PLAYLIST_MENU_ARTWORK_COLOR = "library_grid_playlist_menu_artwork_color"
+    private const val KEY_STOP_LIBRARY_AT_SCROLL_BOUNDS = "stop_library_at_scroll_bounds"
+    private const val KEY_KEEP_MUSIC_LIBRARY_TOP_BAR_HIDDEN_UNTIL_TOP = "keep_music_library_top_bar_hidden_until_top"
+    private const val KEY_PIN_MUSIC_LIBRARY_TOP_BAR = "pin_music_library_top_bar"
+    private const val KEY_HIDE_STATUS_BAR_IN_LIBRARY_PLAYLISTS = "hide_status_bar_in_library_playlists"
+    private const val KEY_CENTER_ARTIST_DETAIL_NAME = "center_artist_detail_name"
+    private const val KEY_ARTIST_DETAIL_ACTIONS_LIQUID_GLASS = "artist_detail_actions_liquid_glass"
+    private const val KEY_PLAYLIST_DETAIL_LIQUID_GLASS_BUTTONS = "playlist_detail_liquid_glass_buttons"
+    private const val KEY_ARTIST_DETAIL_MOST_PLAYED_LABEL_AS_TRACKS = "artist_detail_most_played_label_as_tracks"
+    private const val KEY_SHUFFLE_ARTIST_ALBUMS = "shuffle_artist_albums"
+    private const val KEY_HIDE_COLLECTION_TOP_BAR = "hide_collection_top_bar"
+    private const val KEY_WHITE_COLLECTION_ACTION_BUTTONS = "white_collection_action_buttons"
+    private const val KEY_KEEP_COLLECTION_ARTWORK_ASPECT_RATIO = "keep_collection_artwork_aspect_ratio"
+    private const val KEY_KEEP_ORIGINAL_ARTWORK_ASPECT_RATIO = "keep_original_artwork_aspect_ratio"
+    private const val KEY_PLAYLIST_DETAIL_TITLE_NO_WRAP = "playlist_detail_title_no_wrap"
+    private const val KEY_HIDE_PLAYLIST_PLAY_BUTTON_LABEL = "hide_playlist_play_button_label"
+    private const val KEY_PLAYLIST_TRACK_MENU_ARTWORK_COLOR = "playlist_track_menu_artwork_color"
+    private const val KEY_ADD_TO_PLAYLIST_MENU_ARTWORK_COLOR = "add_to_playlist_menu_artwork_color"
+    private const val KEY_SHOW_COLLECTION_SONG_ARTWORK = "show_collection_song_artwork"
+    private const val KEY_SHOW_PLAYLIST_SONG_ARTWORK = "show_playlist_song_artwork"
     private const val KEY_LOCAL_MUSIC_TAG_OVERRIDES = "local_music_tag_overrides"
     private const val KEY_LOCAL_MUSIC_VIEW_TYPE = "local_music_view_type"
     private const val KEY_DOWNLOADED_MUSIC_VIEW_TYPE = "downloaded_music_view_type"
