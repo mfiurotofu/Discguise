@@ -37,6 +37,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -341,7 +344,7 @@ internal fun InlineQueue(
     val autoplayChosen by AutoplayMood.selected.collectAsState()
     val autoplayLoading by AutoplayMood.loading.collectAsState()
     // The room of the songs still to come, held by placeholders while AutoPlay is fetching them.
-    val autoplaySkeleton = autoplayEnabled && autoplayLoading && tracks.autoplay.isEmpty()
+    val autoplaySkeleton = !hideAutoPlaySection && autoplayEnabled && autoplayLoading && tracks.autoplay.isEmpty()
     val controlsOnScroll = rememberPlayerControlsOnScroll(
         enabled = collapsePlayerOnScroll,
         onReveal = onRevealPlayer,
@@ -349,6 +352,7 @@ internal fun InlineQueue(
     )
     val drag = rememberQueueDrag(listState, tracks, onMove, onDragActiveChange)
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val hideAutoPlaySection by PlayerSettings.hideAutoPlayQueueSection.collectAsStateWithLifecycle()
     val swipeToPlayNext by AppUi.host.swipeToPlayNext.collectAsStateWithLifecycle()
     val latestTracks by rememberUpdatedState(tracks)
     val swipesEnabled = !controlsLocked && gesturesEnabled && drag.held == null
@@ -463,8 +467,8 @@ internal fun InlineQueue(
             tracks.context.forEach { live += it.key }
             tracks.autoplay.forEach { live += it.key }
             if (tracks.context.isNotEmpty()) live += "header-context"
-            if (autoplayEnabled || tracks.autoplay.isNotEmpty()) live += "autoplay-heading"
-            if (autoplayEnabled && autoplayChips.isNotEmpty()) live += "autoplay-chips"
+            if (!hideAutoPlaySection && (autoplayEnabled || tracks.autoplay.isNotEmpty())) live += "autoplay-heading"
+            if (!hideAutoPlaySection && autoplayEnabled && autoplayChips.isNotEmpty()) live += "autoplay-chips"
             if (autoplaySkeleton) repeat(AUTOPLAY_SKELETON_ROWS) { live += "autoplay-skeleton:$it" }
             val after = info.visibleItemsInfo.filter { it.key == QUEUE_GAP_KEY || (it.index > gapAt && it.key in live) }.sumOf { it.size }
             with(density) { (viewport - after).coerceAtLeast(0).toDp() }
@@ -695,7 +699,7 @@ internal fun InlineQueue(
                     queueSection(tracks.context, QueueSection.CONTEXT, drag, controlsLocked, onJumpTo, onRemove,
                         swipesEnabled, reduceAnimation, canCommitSwipe, commitSwipe)
                 }
-                if (autoplayEnabled || tracks.autoplay.isNotEmpty()) {
+                if (!hideAutoPlaySection && (autoplayEnabled || tracks.autoplay.isNotEmpty())) {
                     item(key = "autoplay-heading") {
                         AutoplayHeading(hasTracks = tracks.autoplay.isNotEmpty(), modifier = queueMotion())
                     }
@@ -1038,13 +1042,31 @@ private fun QueueHeading(
     subtitle: String? = null,
     trailing: @Composable () -> Unit = {},
 ) {
+    val hideLabel by PlayerSettings.hideQueueLabel.collectAsStateWithLifecycle()
+    val noteHeading by PlayerSettings.queueHeadingMusicNoteIcon.collectAsStateWithLifecycle()
+    val italicHeading by PlayerSettings.queueHeadingItalicPlayQueue.collectAsStateWithLifecycle()
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = if (subtitle != null) 0.92f else 0.75f),
-            )
+            // The heading word's three alternatives, in the order the
+            // upstream settings take them: a note stands in its place, or
+            // the word is italic, or — hidden — the subtitle and whatever
+            // trails the heading are all that stand.
+            when {
+                noteHeading -> Icon(
+                    imageVector = Icons.Rounded.MusicNote,
+                    contentDescription = title,
+                    tint = Color.White.copy(alpha = 0.75f),
+                    modifier = Modifier.size(20.dp),
+                )
+                hideLabel -> Unit
+                else -> Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontStyle = if (italicHeading) FontStyle.Italic else FontStyle.Normal,
+                    ),
+                    color = Color.White.copy(alpha = if (subtitle != null) 0.92f else 0.75f),
+                )
+            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,
@@ -1061,6 +1083,20 @@ private fun QueueHeading(
 
 @Composable
 private fun QueueClearButton(style: TextStyle, locked: Boolean, onClear: () -> Unit) {
+    val trashIcon by PlayerSettings.queueClearTrashIcon.collectAsStateWithLifecycle()
+    if (trashIcon) {
+        Icon(
+            imageVector = Icons.Rounded.Delete,
+            contentDescription = stringResource(Res.string.clear),
+            tint = Color.White.copy(alpha = if (locked) 0.25f else 0.75f),
+            modifier = Modifier
+                .clip(SquirclePillShape())
+                .clickable(enabled = !locked, onClick = onClear)
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .size(18.dp),
+        )
+        return
+    }
     Text(
         text = stringResource(Res.string.clear),
         style = style,
@@ -1123,13 +1159,16 @@ private fun AutoplayHeading(hasTracks: Boolean, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
             )
-            Text(
-                text = stringResource(
-                    if (hasTracks) Res.string.autoplay_queue_description else Res.string.autoplay_empty_description,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.55f),
-            )
+            val hideDescription by PlayerSettings.hideAutoPlayQueueDescription.collectAsStateWithLifecycle()
+            if (!hideDescription) {
+                Text(
+                    text = stringResource(
+                        if (hasTracks) Res.string.autoplay_queue_description else Res.string.autoplay_empty_description,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.55f),
+                )
+            }
         }
     }
 }
