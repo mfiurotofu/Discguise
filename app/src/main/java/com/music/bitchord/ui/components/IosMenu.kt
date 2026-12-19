@@ -470,6 +470,10 @@ fun <T : Any> IosMenuPopover(
     menuWidth: Dp = IosMenuWidth,
     /** False draws the rows plainly rather than added onto the glass; see [LocalMenuAdditive]. */
     additive: Boolean = true,
+    /** False draws the panel on the plain slab instead of frosting what is under it. */
+    translucent: Boolean = true,
+    /** Paints the panel in this instead of the glass's own tint — a page's artwork colour, say. */
+    fillOverride: Color? = null,
     content: @Composable (T) -> Unit,
 ) {
     var last by remember { mutableStateOf<Pair<T, Rect?>?>(null) }
@@ -570,10 +574,11 @@ fun <T : Any> IosMenuPopover(
                     // Taps between rows land on the panel, not the scrim under it.
                     .pointerInput(Unit) {}
                     .iosMenuPanel(
-                        translucent = true,
+                        translucent = translucent,
                         backdrop = backdrop,
                         hazeState = hazeState,
                         castsShadow = false,
+                        fillOverride = fillOverride,
                     ),
                 propagateMinConstraints = true,
             ) {

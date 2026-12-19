@@ -93,6 +93,8 @@ fun <T : Any> HeldContextMenu(
      * few to make a card of). Null lifts the picture.
      */
     preview: (@Composable (T) -> Unit)? = null,
+    /** Paints the menu's panel in this instead of the neutral glass — the page's artwork colour, say. */
+    artworkFill: Color? = null,
     actions: @Composable (T) -> Unit,
 ) {
     val requested = if (item != null && held != null) item to held else null
@@ -264,7 +266,7 @@ fun <T : Any> HeldContextMenu(
                         translucent = true,
                         hazeState = hazeState,
                         backdrop = LocalAppBackdrop.current,
-                        fillOverride = if (reduceDynamicBlur) plate else null,
+                        fillOverride = artworkFill ?: if (reduceDynamicBlur) plate else null,
                         rimOverride = hairline,
                         blurGain = if (asCardMenu) 2.2f else 1f,
                     )
