@@ -69,6 +69,14 @@ internal object LocalAudioSource {
      * its bottom rung.
      *
      * Callers must [MediaDataSource.close] the result.
+     *
+     * One open per extractor pass: a [android.media.MediaExtractor] takes
+     * the source it is fed into its own keeping, and a source shared
+     * across passes can be found already closed when the next pass reads
+     * it — which presented, for every local track classified, as a storm
+     * of EBADF reads and a classification that never landed. Callers that
+     * probe a duration and then decode (LocalHomeAi, vocal separation)
+     * open afresh for each pass, as [TrackAnalyzer] already did.
      */
     fun open(resolver: ContentResolver, uri: Uri): MediaDataSource? {
         val descriptor = runCatching { resolver.openFileDescriptor(uri, "r") }
@@ -91,9 +99,13 @@ internal object LocalAudioSource {
         private val length: Long,
     ) : MediaDataSource() {
 
+        @Volatile
+        private var closed = false
+
         override fun getSize(): Long = length
 
         override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+            if (closed) return -1
             if (position < 0 || position >= length) return -1
             if (size <= 0) return 0
             // Clamped rather than left to the kernel, so a read straddling the
@@ -107,11 +119,18 @@ internal object LocalAudioSource {
                     // Zero is end of stream, which [MediaDataSource] states as -1.
                     .takeIf { it > 0 } ?: -1
             } catch (error: ErrnoException) {
+                // A read that loses the race with [close] — an extractor
+                // still working through a source its owner has finished
+                // with — is an end of stream, not a failure: answering -1
+                // lets the extractor give up quietly instead of logging
+                // the same EBADF for every probe it makes.
+                if (closed) return -1
                 throw IOException("pread of $length bytes at $position failed", error)
             }
         }
 
         override fun close() {
+            closed = true
             runCatching { descriptor.close() }
         }
     }
