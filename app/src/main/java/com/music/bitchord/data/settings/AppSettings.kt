@@ -241,6 +241,26 @@ enum class FavoriteSongSort {
  * same flows and applies changes to the live ExoPlayer instance immediately —
  * no restart, no rebinding.
  */
+
+/** The order the three movable main tabs stand in. Search is not among them: the glass bar's fold geometry is built on Search closing the bar, so it always stands last. */
+enum class MainNavigationTabOrder {
+    HOME_EXPLORE_LIBRARY,
+    HOME_LIBRARY_EXPLORE,
+    EXPLORE_HOME_LIBRARY,
+    EXPLORE_LIBRARY_HOME,
+    LIBRARY_HOME_EXPLORE,
+    LIBRARY_EXPLORE_HOME,
+}
+
+/** Which of the main tabs a cold start opens on. */
+enum class StartupTab { HOME, EXPLORE, LIBRARY, SEARCH }
+
+/** The orientation the app asks its window for. SYSTEM leaves the choice to the device. */
+enum class ScreenOrientationMode { SYSTEM, PORTRAIT, LANDSCAPE }
+
+/** How far a playlist page's artwork palette is pushed in saturation. NONE is the shipped look: the palette stands exactly as the sleeve gave it. */
+enum class PlaylistArtworkVibrancy { NONE, SUBTLE, MEDIUM, VIVID, MORE_VIVID }
+
 object AppSettings {
 
     private lateinit var prefs: SharedPreferences
@@ -1282,6 +1302,93 @@ object AppSettings {
     /** Shows each playlist row's artwork, as today; off numbers the rows by their place instead. */
     val showPlaylistSongArtwork = MutableStateFlow(true)
 
+    // The third flight of screen settings (mini player, navigation, lyrics,
+    // queue and the rest). Every default below is the shipped behaviour, so
+    // the settings arriving changes nothing until one is touched.
+
+    /** The mini player's bar wears the playing sleeve's own colours. Off, it keeps the theme's glass. */
+    val miniPlayerArtworkColor = MutableStateFlow(false)
+    /** The mini player's bar wears the player's backdrop colours — the sleeve's palette read as a dark ground, as the full player's is. */
+    val miniPlayerPlayerBackgroundColor = MutableStateFlow(false)
+    /** A hairline stands around the mini player's sleeve. */
+    val miniPlayerArtworkOutline = MutableStateFlow(false)
+    /** A previous-track button stands in the mini player beside the next one. Shipped without one, so this starts off. */
+    val miniPlayerPreviousButton = MutableStateFlow(false)
+    /** The mini player's skip buttons are the double-arrow fast-forward/rewind pair. Shipped with the single skip glyph, so this starts off. */
+    val miniPlayerUseDoubleArrowSkipButtons = MutableStateFlow(false)
+    /** An upward pull on the mini player opens the full player. Shipped doing so. */
+    val miniPlayerSwipeUpExpands = MutableStateFlow(true)
+    /** A mini player whose artist is unknown says nothing where the artist would stand. Shipped always naming the line's artist, so this starts off. */
+    val hideUnknownMiniPlayerArtist = MutableStateFlow(false)
+    /** The navigation bar's glass takes the mini player's colour while a song plays. Only says anything while one of the mini player's own colour settings is on. */
+    val navigationBarMatchesMiniPlayerColor = MutableStateFlow(false)
+    /** The navigation bar's glass takes the player's backdrop colour while a song plays. */
+    val navigationBarPlayerBackgroundColor = MutableStateFlow(false)
+    /** Whether the Home tab stands in the main bar. Search cannot be hidden: the bar's fold is built on it. */
+    val showHomeTab = MutableStateFlow(true)
+    /** Whether the Explore tab stands in the main bar. */
+    val showExploreTab = MutableStateFlow(true)
+    /** Whether the Library tab stands in the main bar. */
+    val showLibraryTab = MutableStateFlow(true)
+    /** The main bar never folds away on scroll, the classic way. Shipped folding. */
+    val classicNavBar = MutableStateFlow(false)
+    /** The system navigation bar stands at the foot of the screen. Shipped standing. */
+    val showNavigationBar = MutableStateFlow(true)
+    /** The main bar's tabs carry no words under their glyphs. */
+    val hideNavigationBarLabels = MutableStateFlow(false)
+    /** The system navigation bar's glyphs are white whatever the page under them. */
+    val forceWhiteNavigationBar = MutableStateFlow(false)
+    /** The bottom bar is locked open: scrolling never folds it into its circle. */
+    val lockBottomBarExpanded = MutableStateFlow(false)
+    /** The screen stays awake while the lyrics are open. Shipped awake. */
+    val keepScreenOnDuringLyrics = MutableStateFlow(true)
+    /** The lyrics' type is scaled by this much. 1 is the shipped size. */
+    val lyricsFontScale = MutableStateFlow(1f)
+    /** How lyric lines align. LANE is the shipped behaviour: each line follows its own direction and the duet lanes. */
+    val lyricsTextAlignment = MutableStateFlow(com.music.bitchord.ui.player.LyricsTextAlignment.LANE)
+    /** The line saying the lyrics were saved with the download is not shown over the lyrics. */
+    val hideLyricsSavedMessage = MutableStateFlow(false)
+    /** The lyrics' source/status line is not shown. */
+    val hideLyricsStatusText = MutableStateFlow(false)
+    /** No spinner stands in the translation button while a translation is fetched. */
+    val hideLyricsTranslationProgress = MutableStateFlow(false)
+    /** Nothing stands in the lyric strip, or the status line, to say no lyrics were found. */
+    val hideLyricsUnavailableLabel = MutableStateFlow(false)
+    /** A close button stands at the head of the open lyrics, beside the status line. Shipped without one — the lyrics close the way they opened. */
+    val showLyricsCloseButton = MutableStateFlow(false)
+    /** Surfaces wear the liquid glass material. Shipped wearing it; off, they stand in the plain surface colour with the same rim. */
+    val liquidGlass = MutableStateFlow(true)
+    /** The queue panel's heading word is not shown; its count and its clear button stay. Shipped with the word standing. */
+    val hideQueueLabel = MutableStateFlow(false)
+    /** A music note stands where the queue's heading word would. */
+    val queueHeadingMusicNoteIcon = MutableStateFlow(false)
+    /** The queue's heading word is set in italic. */
+    val queueHeadingItalicPlayQueue = MutableStateFlow(false)
+    /** The queue's clear button is a trash glyph rather than the word. */
+    val queueClearTrashIcon = MutableStateFlow(false)
+    /** The Autoplay stretch of the queue — its heading, chips and tracks — is not shown. */
+    val hideAutoPlayQueueSection = MutableStateFlow(false)
+    /** The line under the Autoplay heading saying what it does is not shown. */
+    val hideAutoPlayQueueDescription = MutableStateFlow(false)
+    /** Rows in the play history carry their sleeves. Shipped carrying them. */
+    val showPlayHistorySongArtwork = MutableStateFlow(true)
+    /** The scrubber's right-hand time is the track's whole length rather than what is left of it. */
+    val showTrackDurationInsteadOfRemaining = MutableStateFlow(false)
+    /** A playlist row whose artist is unknown says nothing where the artist would stand. */
+    val hideUnknownPlaylistArtist = MutableStateFlow(false)
+    /** Local songs among the search results carry their sleeves. Shipped carrying them. */
+    val localSearchCollectionSongArtwork = MutableStateFlow(true)
+    /** A detail page's filled action buttons take the sleeve's accent rather than standing white. */
+    val matchButtonAccentToArtwork = MutableStateFlow(false)
+    /** How far a playlist page's palette is saturated past what its sleeve gave. */
+    val playlistArtworkVibrancy = MutableStateFlow(PlaylistArtworkVibrancy.NONE)
+    /** The orientation the app asks its window for. */
+    val screenOrientationMode = MutableStateFlow(ScreenOrientationMode.SYSTEM)
+    /** The order the three movable main tabs stand in. */
+    val mainNavigationTabOrder = MutableStateFlow(MainNavigationTabOrder.HOME_EXPLORE_LIBRARY)
+    /** Which of the main tabs a cold start opens on. */
+    val startupTab = MutableStateFlow(StartupTab.HOME)
+
     /**
      * App-only tag edits for local files whose bytes could not be rewritten
      * (unsupported format, or no write access), keyed by local URI, else the
@@ -2006,6 +2113,65 @@ object AppSettings {
         addToPlaylistMenuUsesArtworkColor.value = prefs.getBoolean(KEY_ADD_TO_PLAYLIST_MENU_ARTWORK_COLOR, false)
         showCollectionSongArtwork.value = prefs.getBoolean(KEY_SHOW_COLLECTION_SONG_ARTWORK, false)
         showPlaylistSongArtwork.value = prefs.getBoolean(KEY_SHOW_PLAYLIST_SONG_ARTWORK, true)
+        miniPlayerArtworkColor.value = prefs.getBoolean(KEY_MINI_PLAYER_ARTWORK_COLOR, false)
+        miniPlayerPlayerBackgroundColor.value = prefs.getBoolean(KEY_MINI_PLAYER_PLAYER_BACKGROUND_COLOR, false)
+        miniPlayerArtworkOutline.value = prefs.getBoolean(KEY_MINI_PLAYER_ARTWORK_OUTLINE, false)
+        miniPlayerPreviousButton.value = prefs.getBoolean(KEY_MINI_PLAYER_PREVIOUS_BUTTON, false)
+        miniPlayerUseDoubleArrowSkipButtons.value = prefs.getBoolean(KEY_MINI_PLAYER_DOUBLE_ARROW_SKIP, false)
+        miniPlayerSwipeUpExpands.value = prefs.getBoolean(KEY_MINI_PLAYER_SWIPE_UP_EXPANDS, true)
+        hideUnknownMiniPlayerArtist.value = prefs.getBoolean(KEY_HIDE_UNKNOWN_MINI_PLAYER_ARTIST, false)
+        navigationBarMatchesMiniPlayerColor.value = prefs.getBoolean(KEY_NAV_BAR_MATCHES_MINI_PLAYER_COLOR, false)
+        navigationBarPlayerBackgroundColor.value = prefs.getBoolean(KEY_NAV_BAR_PLAYER_BACKGROUND_COLOR, false)
+        showHomeTab.value = prefs.getBoolean(KEY_SHOW_HOME_TAB, true)
+        showExploreTab.value = prefs.getBoolean(KEY_SHOW_EXPLORE_TAB, true)
+        showLibraryTab.value = prefs.getBoolean(KEY_SHOW_LIBRARY_TAB, true)
+        classicNavBar.value = prefs.getBoolean(KEY_CLASSIC_NAV_BAR, false)
+        showNavigationBar.value = prefs.getBoolean(KEY_SHOW_NAVIGATION_BAR, true)
+        hideNavigationBarLabels.value = prefs.getBoolean(KEY_HIDE_NAVIGATION_BAR_LABELS, false)
+        forceWhiteNavigationBar.value = prefs.getBoolean(KEY_FORCE_WHITE_NAVIGATION_BAR, false)
+        lockBottomBarExpanded.value = prefs.getBoolean(KEY_LOCK_BOTTOM_BAR_EXPANDED, false)
+        keepScreenOnDuringLyrics.value = prefs.getBoolean(KEY_KEEP_SCREEN_ON_DURING_LYRICS, true)
+        lyricsFontScale.value = prefs.getFloat(KEY_LYRICS_FONT_SCALE, 1f).coerceIn(0.5f, 2f)
+        lyricsTextAlignment.value = runCatching {
+            com.music.bitchord.ui.player.LyricsTextAlignment.valueOf(
+                prefs.getString(KEY_LYRICS_TEXT_ALIGNMENT, null) ?: com.music.bitchord.ui.player.LyricsTextAlignment.LANE.name,
+            )
+        }.getOrDefault(com.music.bitchord.ui.player.LyricsTextAlignment.LANE)
+        hideLyricsSavedMessage.value = prefs.getBoolean(KEY_HIDE_LYRICS_SAVED_MESSAGE, false)
+        hideLyricsStatusText.value = prefs.getBoolean(KEY_HIDE_LYRICS_STATUS_TEXT, false)
+        hideLyricsTranslationProgress.value = prefs.getBoolean(KEY_HIDE_LYRICS_TRANSLATION_PROGRESS, false)
+        hideLyricsUnavailableLabel.value = prefs.getBoolean(KEY_HIDE_LYRICS_UNAVAILABLE_LABEL, false)
+        showLyricsCloseButton.value = prefs.getBoolean(KEY_SHOW_LYRICS_CLOSE_BUTTON, false)
+        liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, true)
+        hideQueueLabel.value = prefs.getBoolean(KEY_HIDE_QUEUE_LABEL, false)
+        queueHeadingMusicNoteIcon.value = prefs.getBoolean(KEY_QUEUE_HEADING_MUSIC_NOTE_ICON, false)
+        queueHeadingItalicPlayQueue.value = prefs.getBoolean(KEY_QUEUE_HEADING_ITALIC, false)
+        queueClearTrashIcon.value = prefs.getBoolean(KEY_QUEUE_CLEAR_TRASH_ICON, false)
+        hideAutoPlayQueueSection.value = prefs.getBoolean(KEY_HIDE_AUTOPLAY_QUEUE_SECTION, false)
+        hideAutoPlayQueueDescription.value = prefs.getBoolean(KEY_HIDE_AUTOPLAY_QUEUE_DESCRIPTION, false)
+        showPlayHistorySongArtwork.value = prefs.getBoolean(KEY_SHOW_PLAY_HISTORY_SONG_ARTWORK, true)
+        showTrackDurationInsteadOfRemaining.value = prefs.getBoolean(KEY_SHOW_TRACK_DURATION_INSTEAD_OF_REMAINING, false)
+        hideUnknownPlaylistArtist.value = prefs.getBoolean(KEY_HIDE_UNKNOWN_PLAYLIST_ARTIST, false)
+        localSearchCollectionSongArtwork.value = prefs.getBoolean(KEY_LOCAL_SEARCH_COLLECTION_SONG_ARTWORK, true)
+        matchButtonAccentToArtwork.value = prefs.getBoolean(KEY_MATCH_BUTTON_ACCENT_TO_ARTWORK, false)
+        playlistArtworkVibrancy.value = runCatching {
+            PlaylistArtworkVibrancy.valueOf(
+                prefs.getString(KEY_PLAYLIST_ARTWORK_VIBRANCY, null) ?: PlaylistArtworkVibrancy.NONE.name,
+            )
+        }.getOrDefault(PlaylistArtworkVibrancy.NONE)
+        screenOrientationMode.value = runCatching {
+            ScreenOrientationMode.valueOf(
+                prefs.getString(KEY_SCREEN_ORIENTATION_MODE, null) ?: ScreenOrientationMode.SYSTEM.name,
+            )
+        }.getOrDefault(ScreenOrientationMode.SYSTEM)
+        mainNavigationTabOrder.value = runCatching {
+            MainNavigationTabOrder.valueOf(
+                prefs.getString(KEY_MAIN_NAVIGATION_TAB_ORDER, null) ?: MainNavigationTabOrder.HOME_EXPLORE_LIBRARY.name,
+            )
+        }.getOrDefault(MainNavigationTabOrder.HOME_EXPLORE_LIBRARY)
+        startupTab.value = runCatching {
+            StartupTab.valueOf(prefs.getString(KEY_STARTUP_TAB, null) ?: StartupTab.HOME.name)
+        }.getOrDefault(StartupTab.HOME)
         localMusicTagOverrides.value = readLocalMusicTagOverrides()
         localMusicFolderUri.value = prefs.getString(KEY_LOCAL_MUSIC_FOLDER_URI, "").orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
@@ -3934,6 +4100,212 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_SHOW_PLAYLIST_SONG_ARTWORK, value).apply()
     }
 
+    fun setMiniPlayerArtworkColor(value: Boolean) {
+        miniPlayerArtworkColor.value = value
+        prefs.edit().putBoolean(KEY_MINI_PLAYER_ARTWORK_COLOR, value).apply()
+    }
+
+    fun setMiniPlayerPlayerBackgroundColor(value: Boolean) {
+        miniPlayerPlayerBackgroundColor.value = value
+        prefs.edit().putBoolean(KEY_MINI_PLAYER_PLAYER_BACKGROUND_COLOR, value).apply()
+    }
+
+    fun setMiniPlayerArtworkOutline(value: Boolean) {
+        miniPlayerArtworkOutline.value = value
+        prefs.edit().putBoolean(KEY_MINI_PLAYER_ARTWORK_OUTLINE, value).apply()
+    }
+
+    fun setMiniPlayerPreviousButton(value: Boolean) {
+        miniPlayerPreviousButton.value = value
+        prefs.edit().putBoolean(KEY_MINI_PLAYER_PREVIOUS_BUTTON, value).apply()
+    }
+
+    fun setMiniPlayerUseDoubleArrowSkipButtons(value: Boolean) {
+        miniPlayerUseDoubleArrowSkipButtons.value = value
+        prefs.edit().putBoolean(KEY_MINI_PLAYER_DOUBLE_ARROW_SKIP, value).apply()
+    }
+
+    fun setMiniPlayerSwipeUpExpands(value: Boolean) {
+        miniPlayerSwipeUpExpands.value = value
+        prefs.edit().putBoolean(KEY_MINI_PLAYER_SWIPE_UP_EXPANDS, value).apply()
+    }
+
+    fun setHideUnknownMiniPlayerArtist(value: Boolean) {
+        hideUnknownMiniPlayerArtist.value = value
+        prefs.edit().putBoolean(KEY_HIDE_UNKNOWN_MINI_PLAYER_ARTIST, value).apply()
+    }
+
+    fun setNavigationBarMatchesMiniPlayerColor(value: Boolean) {
+        navigationBarMatchesMiniPlayerColor.value = value
+        prefs.edit().putBoolean(KEY_NAV_BAR_MATCHES_MINI_PLAYER_COLOR, value).apply()
+    }
+
+    fun setNavigationBarPlayerBackgroundColor(value: Boolean) {
+        navigationBarPlayerBackgroundColor.value = value
+        prefs.edit().putBoolean(KEY_NAV_BAR_PLAYER_BACKGROUND_COLOR, value).apply()
+    }
+
+    fun setShowHomeTab(value: Boolean) {
+        showHomeTab.value = value
+        prefs.edit().putBoolean(KEY_SHOW_HOME_TAB, value).apply()
+    }
+
+    fun setShowExploreTab(value: Boolean) {
+        showExploreTab.value = value
+        prefs.edit().putBoolean(KEY_SHOW_EXPLORE_TAB, value).apply()
+    }
+
+    fun setShowLibraryTab(value: Boolean) {
+        showLibraryTab.value = value
+        prefs.edit().putBoolean(KEY_SHOW_LIBRARY_TAB, value).apply()
+    }
+
+    fun setClassicNavBar(value: Boolean) {
+        classicNavBar.value = value
+        prefs.edit().putBoolean(KEY_CLASSIC_NAV_BAR, value).apply()
+    }
+
+    fun setShowNavigationBar(value: Boolean) {
+        showNavigationBar.value = value
+        prefs.edit().putBoolean(KEY_SHOW_NAVIGATION_BAR, value).apply()
+    }
+
+    fun setHideNavigationBarLabels(value: Boolean) {
+        hideNavigationBarLabels.value = value
+        prefs.edit().putBoolean(KEY_HIDE_NAVIGATION_BAR_LABELS, value).apply()
+    }
+
+    fun setForceWhiteNavigationBar(value: Boolean) {
+        forceWhiteNavigationBar.value = value
+        prefs.edit().putBoolean(KEY_FORCE_WHITE_NAVIGATION_BAR, value).apply()
+    }
+
+    fun setLockBottomBarExpanded(value: Boolean) {
+        lockBottomBarExpanded.value = value
+        prefs.edit().putBoolean(KEY_LOCK_BOTTOM_BAR_EXPANDED, value).apply()
+    }
+
+    fun setKeepScreenOnDuringLyrics(value: Boolean) {
+        keepScreenOnDuringLyrics.value = value
+        prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON_DURING_LYRICS, value).apply()
+    }
+
+    fun setHideLyricsStatusText(value: Boolean) {
+        hideLyricsStatusText.value = value
+        prefs.edit().putBoolean(KEY_HIDE_LYRICS_STATUS_TEXT, value).apply()
+    }
+
+    fun setHideLyricsTranslationProgress(value: Boolean) {
+        hideLyricsTranslationProgress.value = value
+        prefs.edit().putBoolean(KEY_HIDE_LYRICS_TRANSLATION_PROGRESS, value).apply()
+    }
+
+    fun setHideLyricsUnavailableLabel(value: Boolean) {
+        hideLyricsUnavailableLabel.value = value
+        prefs.edit().putBoolean(KEY_HIDE_LYRICS_UNAVAILABLE_LABEL, value).apply()
+    }
+
+    fun setShowLyricsCloseButton(value: Boolean) {
+        showLyricsCloseButton.value = value
+        prefs.edit().putBoolean(KEY_SHOW_LYRICS_CLOSE_BUTTON, value).apply()
+    }
+
+    fun setLiquidGlass(value: Boolean) {
+        liquidGlass.value = value
+        prefs.edit().putBoolean(KEY_LIQUID_GLASS, value).apply()
+    }
+
+    fun setHideQueueLabel(value: Boolean) {
+        hideQueueLabel.value = value
+        prefs.edit().putBoolean(KEY_HIDE_QUEUE_LABEL, value).apply()
+    }
+
+    fun setQueueHeadingMusicNoteIcon(value: Boolean) {
+        queueHeadingMusicNoteIcon.value = value
+        prefs.edit().putBoolean(KEY_QUEUE_HEADING_MUSIC_NOTE_ICON, value).apply()
+    }
+
+    fun setQueueHeadingItalicPlayQueue(value: Boolean) {
+        queueHeadingItalicPlayQueue.value = value
+        prefs.edit().putBoolean(KEY_QUEUE_HEADING_ITALIC, value).apply()
+    }
+
+    fun setQueueClearTrashIcon(value: Boolean) {
+        queueClearTrashIcon.value = value
+        prefs.edit().putBoolean(KEY_QUEUE_CLEAR_TRASH_ICON, value).apply()
+    }
+
+    fun setHideAutoPlayQueueSection(value: Boolean) {
+        hideAutoPlayQueueSection.value = value
+        prefs.edit().putBoolean(KEY_HIDE_AUTOPLAY_QUEUE_SECTION, value).apply()
+    }
+
+    fun setHideAutoPlayQueueDescription(value: Boolean) {
+        hideAutoPlayQueueDescription.value = value
+        prefs.edit().putBoolean(KEY_HIDE_AUTOPLAY_QUEUE_DESCRIPTION, value).apply()
+    }
+
+    fun setShowPlayHistorySongArtwork(value: Boolean) {
+        showPlayHistorySongArtwork.value = value
+        prefs.edit().putBoolean(KEY_SHOW_PLAY_HISTORY_SONG_ARTWORK, value).apply()
+    }
+
+    fun setShowTrackDurationInsteadOfRemaining(value: Boolean) {
+        showTrackDurationInsteadOfRemaining.value = value
+        prefs.edit().putBoolean(KEY_SHOW_TRACK_DURATION_INSTEAD_OF_REMAINING, value).apply()
+    }
+
+    fun setHideUnknownPlaylistArtist(value: Boolean) {
+        hideUnknownPlaylistArtist.value = value
+        prefs.edit().putBoolean(KEY_HIDE_UNKNOWN_PLAYLIST_ARTIST, value).apply()
+    }
+
+    fun setLocalSearchCollectionSongArtwork(value: Boolean) {
+        localSearchCollectionSongArtwork.value = value
+        prefs.edit().putBoolean(KEY_LOCAL_SEARCH_COLLECTION_SONG_ARTWORK, value).apply()
+    }
+
+    fun setMatchButtonAccentToArtwork(value: Boolean) {
+        matchButtonAccentToArtwork.value = value
+        prefs.edit().putBoolean(KEY_MATCH_BUTTON_ACCENT_TO_ARTWORK, value).apply()
+    }
+
+    fun setLyricsFontScale(value: Float) {
+        val clamped = value.coerceIn(0.5f, 2f)
+        lyricsFontScale.value = clamped
+        prefs.edit().putFloat(KEY_LYRICS_FONT_SCALE, clamped).apply()
+    }
+
+    fun setLyricsTextAlignment(value: com.music.bitchord.ui.player.LyricsTextAlignment) {
+        lyricsTextAlignment.value = value
+        prefs.edit().putString(KEY_LYRICS_TEXT_ALIGNMENT, value.name).apply()
+    }
+
+    fun setPlaylistArtworkVibrancy(value: PlaylistArtworkVibrancy) {
+        playlistArtworkVibrancy.value = value
+        prefs.edit().putString(KEY_PLAYLIST_ARTWORK_VIBRANCY, value.name).apply()
+    }
+
+    fun setScreenOrientationMode(value: ScreenOrientationMode) {
+        screenOrientationMode.value = value
+        prefs.edit().putString(KEY_SCREEN_ORIENTATION_MODE, value.name).apply()
+    }
+
+    fun setMainNavigationTabOrder(value: MainNavigationTabOrder) {
+        mainNavigationTabOrder.value = value
+        prefs.edit().putString(KEY_MAIN_NAVIGATION_TAB_ORDER, value.name).apply()
+    }
+
+    fun setStartupTab(value: StartupTab) {
+        startupTab.value = value
+        prefs.edit().putString(KEY_STARTUP_TAB, value.name).apply()
+    }
+
+    fun setHideLyricsSavedMessage(value: Boolean) {
+        hideLyricsSavedMessage.value = value
+        prefs.edit().putBoolean(KEY_HIDE_LYRICS_SAVED_MESSAGE, value).apply()
+    }
+
     fun setLocalTagOverride(key: String, value: LocalTagOverride) {
         localMusicTagOverrides.value = localMusicTagOverrides.value + (key to value)
         writeLocalMusicTagOverrides()
@@ -4548,6 +4920,47 @@ object AppSettings {
     private const val KEY_ADD_TO_PLAYLIST_MENU_ARTWORK_COLOR = "add_to_playlist_menu_artwork_color"
     private const val KEY_SHOW_COLLECTION_SONG_ARTWORK = "show_collection_song_artwork"
     private const val KEY_SHOW_PLAYLIST_SONG_ARTWORK = "show_playlist_song_artwork"
+    private const val KEY_MINI_PLAYER_ARTWORK_COLOR = "mini_player_artwork_color"
+    private const val KEY_MINI_PLAYER_PLAYER_BACKGROUND_COLOR = "mini_player_player_background_color"
+    private const val KEY_MINI_PLAYER_ARTWORK_OUTLINE = "mini_player_artwork_outline"
+    private const val KEY_MINI_PLAYER_PREVIOUS_BUTTON = "mini_player_previous_button"
+    private const val KEY_MINI_PLAYER_DOUBLE_ARROW_SKIP = "mini_player_double_arrow_skip"
+    private const val KEY_MINI_PLAYER_SWIPE_UP_EXPANDS = "mini_player_swipe_up_expands"
+    private const val KEY_HIDE_UNKNOWN_MINI_PLAYER_ARTIST = "hide_unknown_mini_player_artist"
+    private const val KEY_NAV_BAR_MATCHES_MINI_PLAYER_COLOR = "nav_bar_matches_mini_player_color"
+    private const val KEY_NAV_BAR_PLAYER_BACKGROUND_COLOR = "nav_bar_player_background_color"
+    private const val KEY_SHOW_HOME_TAB = "show_home_tab"
+    private const val KEY_SHOW_EXPLORE_TAB = "show_explore_tab"
+    private const val KEY_SHOW_LIBRARY_TAB = "show_library_tab"
+    private const val KEY_MAIN_NAVIGATION_TAB_ORDER = "main_navigation_tab_order"
+    private const val KEY_STARTUP_TAB = "startup_tab"
+    private const val KEY_CLASSIC_NAV_BAR = "classic_nav_bar"
+    private const val KEY_SHOW_NAVIGATION_BAR = "show_navigation_bar"
+    private const val KEY_HIDE_NAVIGATION_BAR_LABELS = "hide_navigation_bar_labels"
+    private const val KEY_FORCE_WHITE_NAVIGATION_BAR = "force_white_navigation_bar"
+    private const val KEY_LOCK_BOTTOM_BAR_EXPANDED = "lock_bottom_bar_expanded"
+    private const val KEY_KEEP_SCREEN_ON_DURING_LYRICS = "keep_screen_on_during_lyrics"
+    private const val KEY_LYRICS_FONT_SCALE = "lyrics_font_scale"
+    private const val KEY_LYRICS_TEXT_ALIGNMENT = "lyrics_text_alignment"
+    private const val KEY_HIDE_LYRICS_SAVED_MESSAGE = "hide_lyrics_saved_message"
+    private const val KEY_HIDE_LYRICS_STATUS_TEXT = "hide_lyrics_status_text"
+    private const val KEY_HIDE_LYRICS_TRANSLATION_PROGRESS = "hide_lyrics_translation_progress"
+    private const val KEY_HIDE_LYRICS_UNAVAILABLE_LABEL = "hide_lyrics_unavailable_label"
+    private const val KEY_SHOW_LYRICS_CLOSE_BUTTON = "show_lyrics_close_button"
+    private const val KEY_LIQUID_GLASS = "liquid_glass"
+    private const val KEY_HIDE_QUEUE_LABEL = "hide_queue_label"
+    private const val KEY_QUEUE_HEADING_MUSIC_NOTE_ICON = "queue_heading_music_note_icon"
+    private const val KEY_QUEUE_HEADING_ITALIC = "queue_heading_italic"
+    private const val KEY_QUEUE_CLEAR_TRASH_ICON = "queue_clear_trash_icon"
+    private const val KEY_HIDE_AUTOPLAY_QUEUE_SECTION = "hide_autoplay_queue_section"
+    private const val KEY_HIDE_AUTOPLAY_QUEUE_DESCRIPTION = "hide_autoplay_queue_description"
+    private const val KEY_SHOW_PLAY_HISTORY_SONG_ARTWORK = "show_play_history_song_artwork"
+    private const val KEY_SHOW_TRACK_DURATION_INSTEAD_OF_REMAINING = "show_track_duration_instead_of_remaining"
+    private const val KEY_HIDE_UNKNOWN_PLAYLIST_ARTIST = "hide_unknown_playlist_artist"
+    private const val KEY_LOCAL_SEARCH_COLLECTION_SONG_ARTWORK = "local_search_collection_song_artwork"
+    private const val KEY_MATCH_BUTTON_ACCENT_TO_ARTWORK = "match_button_accent_to_artwork"
+    private const val KEY_PLAYLIST_ARTWORK_VIBRANCY = "playlist_artwork_vibrancy"
+    private const val KEY_SCREEN_ORIENTATION_MODE = "screen_orientation_mode"
     private const val KEY_LOCAL_MUSIC_TAG_OVERRIDES = "local_music_tag_overrides"
     private const val KEY_LOCAL_MUSIC_VIEW_TYPE = "local_music_view_type"
     private const val KEY_DOWNLOADED_MUSIC_VIEW_TYPE = "downloaded_music_view_type"
