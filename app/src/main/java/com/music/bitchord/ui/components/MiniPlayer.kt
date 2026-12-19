@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -46,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -404,6 +407,24 @@ fun MiniPlayer(
     modifier: Modifier = Modifier,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val artworkColor by AppSettings.miniPlayerArtworkColor.collectAsStateWithLifecycle()
+    val playerBackgroundColor by AppSettings.miniPlayerPlayerBackgroundColor.collectAsStateWithLifecycle()
+    val artworkOutline by AppSettings.miniPlayerArtworkOutline.collectAsStateWithLifecycle()
+    val previousButton by AppSettings.miniPlayerPreviousButton.collectAsStateWithLifecycle()
+    val doubleArrowSkip by AppSettings.miniPlayerUseDoubleArrowSkipButtons.collectAsStateWithLifecycle()
+    val swipeUpExpands by AppSettings.miniPlayerSwipeUpExpands.collectAsStateWithLifecycle()
+    val hideUnknownArtist by AppSettings.hideUnknownMiniPlayerArtist.collectAsStateWithLifecycle()
+    // The bar in the sleeve's own colours, when either colour setting asks:
+    // the artwork palette as the theme reads it, or as the player's backdrop
+    // reads it — a dark ground, whatever the theme.
+    val colourBar = artworkColor || playerBackgroundColor
+    val themeDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val palette = com.music.bitchord.ui.theme.rememberArtworkPalette(
+        imageUrl = rememberRemoteArtworkUrl(song),
+        dark = playerBackgroundColor || themeDark,
+    )
+    val barContent = if (colourBar) palette.onBackground else MaterialTheme.colorScheme.onBackground
+    val barSecondary = if (colourBar) palette.onBackgroundVariant else MaterialTheme.colorScheme.onSurfaceVariant
     val haptics = rememberHaptics()
     // percent rather than a dp figure, so the corner stays exactly half the
     // height if the row's contents ever change it — which is what keeps a pill
@@ -417,7 +438,7 @@ fun MiniPlayer(
             .glassPress(shape, grow = 1.06f)
             // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
-                pull = pull,
+                pull = if (swipeUpExpands) pull else null,
                 onNext = {
                     haptics.play(Haptic.SkipNext)
                     onNext()
@@ -431,7 +452,9 @@ fun MiniPlayer(
             )
             .clip(shape)
             .then(
-                if (reduceDynamicBlur) {
+                if (colourBar) {
+                    Modifier.background(palette.background)
+                } else if (reduceDynamicBlur) {
                     Modifier.background(MaterialTheme.colorScheme.surface)
                 } else {
                     Modifier.optimizedHazeEffect(
@@ -470,6 +493,13 @@ fun MiniPlayer(
                     .playerDockArt(dock, ART_CORNER)
                     .clip(RoundedCornerShape(ART_CORNER))
                     .thumbnailBorder(RoundedCornerShape(ART_CORNER))
+                    .then(
+                        if (artworkOutline) {
+                            Modifier.border(1.dp, barContent.copy(alpha = 0.35f), RoundedCornerShape(ART_CORNER))
+                        } else {
+                            Modifier
+                        },
+                    )
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 // The DJ's voice has a cover that moves: its mesh and its ring.
@@ -503,20 +533,48 @@ fun MiniPlayer(
                 ExplicitSongTitle(
                     song = song,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    badgeColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = barContent,
+                    badgeColor = barSecondary,
                     fadeOverflow = true,
                 )
-                FadingLine(
-                    text = song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (!hideUnknownArtist || !isUnknownArtist(song.artist)) {
+                    FadingLine(
+                        text = song.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = barSecondary,
+                    )
+                }
+            }
+            if (previousButton) {
+                IconButton(
+                    onClick = {
+                        haptics.play(Haptic.SkipPrevious)
+                        onPrevious()
+                    },
+                    enabled = !controlsLocked,
+                    modifier = Modifier.size(GLYPH_SLOT),
+                ) {
+                    val prevTint = barContent.copy(alpha = if (controlsLocked) 0.3f else 1f)
+                    if (doubleArrowSkip) {
+                        Icon(
+                            imageVector = Icons.Rounded.FastRewind,
+                            contentDescription = stringResource(R.string.widget_previous),
+                            tint = prevTint,
+                            modifier = Modifier.size(30.dp),
+                        )
+                    } else {
+                        MiniPlayerNextGlyph(
+                            tint = prevTint,
+                            modifier = Modifier.graphicsLayer { scaleX = -1f },
+                        )
+                    }
+                }
+                Spacer(Modifier.width(TRANSPORT_GAP))
             }
             if (isLoading) {
                 Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = barContent,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(SPINNER_SIZE),
                     )
@@ -532,7 +590,7 @@ fun MiniPlayer(
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = MaterialTheme.colorScheme.onBackground,
+                        tint = barContent,
                         modifier = Modifier.size(GLYPH_SIZE),
                     )
                 }
@@ -548,10 +606,19 @@ fun MiniPlayer(
                 enabled = !controlsLocked,
                 modifier = Modifier.size(GLYPH_SLOT),
             ) {
-                MiniPlayerNextGlyph(
-                    tint = MaterialTheme.colorScheme.onBackground
-                        .copy(alpha = if (controlsLocked) 0.3f else 1f),
-                )
+                if (doubleArrowSkip) {
+                    Icon(
+                        imageVector = Icons.Rounded.FastForward,
+                        contentDescription = stringResource(R.string.widget_next),
+                        tint = barContent.copy(alpha = if (controlsLocked) 0.3f else 1f),
+                        modifier = Modifier.size(30.dp),
+                    )
+                } else {
+                    MiniPlayerNextGlyph(
+                        tint = barContent
+                            .copy(alpha = if (controlsLocked) 0.3f else 1f),
+                    )
+                }
             }
         }
     }
@@ -566,15 +633,19 @@ fun MiniPlayer(
  * read as one glyph at two sizes. Shared with the glass bar's docked player.
  */
 @Composable
-internal fun MiniPlayerNextGlyph(tint: Color) {
+internal fun MiniPlayerNextGlyph(tint: Color, modifier: Modifier = Modifier) {
     Icon(
         painter = painterResource(SharedRes.drawable.ic_player_next),
         contentDescription = stringResource(R.string.widget_next),
         tint = tint,
-        modifier = Modifier
+        modifier = modifier
             .size(NEXT_GLYPH_SIZE)
             .graphicsLayer { scaleY = 0.85f },
     )
 }
+
+/** The player's own yardstick for an artist that is not known: blank, or the words the metadata fell back to. */
+internal fun isUnknownArtist(artist: String): Boolean =
+    artist.isBlank() || artist == "Unknown Artist"
 
 private val NEXT_GLYPH_SIZE = 25.dp

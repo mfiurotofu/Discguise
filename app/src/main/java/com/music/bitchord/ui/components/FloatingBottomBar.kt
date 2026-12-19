@@ -188,6 +188,10 @@ fun FloatingBottomBar(
     modifier: Modifier = Modifier,
     /** Called when the user taps the currently active tab (scroll-to-top). */
     onActiveTabTap: () -> Unit = {},
+    /** The playing sleeve's colour for the bar's ground, when a navigation-bar colour setting asks for it. */
+    artworkTint: Color? = null,
+    /** Whether the tabs carry their words under their glyphs. */
+    showLabels: Boolean = true,
 ) {
     val pillShape = SquirclePillShape()
     val container = MaterialTheme.colorScheme.surface
@@ -261,7 +265,9 @@ fun FloatingBottomBar(
             .fillMaxWidth()
             .clip(pillShape)
             .then(
-                if (reduceDynamicBlur) {
+                if (artworkTint != null) {
+                    Modifier.background(artworkTint)
+                } else if (reduceDynamicBlur) {
                     Modifier.background(container)
                 } else if (useGlass) {
                     Modifier.navGlass(pillShape)
@@ -360,6 +366,7 @@ fun FloatingBottomBar(
                     // The open tab wears the app's accent, as on the liquid glass bar.
                     selectedTint = navAccent,
                     unselectedTint = adaptiveTint?.copy(alpha = 0.65f),
+                    showLabel = showLabels,
                     onClick = { onTabSelected(index) },
                     onActiveTabTap = onActiveTabTap,
                     modifier = Modifier.weight(1f),
@@ -380,6 +387,8 @@ private fun BottomBarItem(
     /** Overrides the theme's primary/onSurfaceVariant tint — see the glass branch above. */
     selectedTint: Color? = null,
     unselectedTint: Color? = null,
+    /** Whether the tab's word stands under its glyph. */
+    showLabel: Boolean = true,
 ) {
     // The same spring the indicator rides, so the glyph arriving and the glass
     // arriving are one movement rather than two that nearly agree.
@@ -427,13 +436,15 @@ private fun BottomBarItem(
                     scaleY = scale
                 },
         )
-        Spacer(Modifier.height(TAB_ICON_LABEL_GAP))
-        Text(
-            text = tab.label,
-            style = tabLabelStyle(),
-            color = tint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (showLabel) {
+            Spacer(Modifier.height(TAB_ICON_LABEL_GAP))
+            Text(
+                text = tab.label,
+                style = tabLabelStyle(),
+                color = tint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }

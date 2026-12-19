@@ -55,6 +55,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.luminance
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.data.settings.AppSettings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -71,6 +74,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -174,11 +180,36 @@ fun GlassNavBar(
     // Music's iOS 26 bar). It is the last tab in BitChord's order, which is where the shape wants it anyway.
     val standaloneIndex = tabs.lastIndex
 
+    val navMatchesMiniPlayerColor by AppSettings.navigationBarMatchesMiniPlayerColor.collectAsStateWithLifecycle()
+    val navPlayerBackgroundColor by AppSettings.navigationBarPlayerBackgroundColor.collectAsStateWithLifecycle()
+    val miniArtworkColor by AppSettings.miniPlayerArtworkColor.collectAsStateWithLifecycle()
+    val miniPlayerBackgroundColor by AppSettings.miniPlayerPlayerBackgroundColor.collectAsStateWithLifecycle()
+    val hideNavLabels by AppSettings.hideNavigationBarLabels.collectAsStateWithLifecycle()
+    // The bar in the playing sleeve's colours, when asked: the player's own
+    // backdrop palette for the one, and for the other whatever ground the mini
+    // player itself is standing on — which is nothing at all while neither of
+    // the mini player's colour settings is on.
+    val navArtPalette = com.music.bitchord.ui.theme.rememberArtworkPalette(
+        imageUrl = song?.thumbnailUrl,
+        dark = true,
+    )
+    val navThemeDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val navMiniPalette = com.music.bitchord.ui.theme.rememberArtworkPalette(
+        imageUrl = song?.thumbnailUrl,
+        dark = miniPlayerBackgroundColor || navThemeDark,
+    )
+    val navTint: Color? = when {
+        song == null -> null
+        navPlayerBackgroundColor -> navArtPalette.background.copy(alpha = 0.92f)
+        navMatchesMiniPlayerColor && miniPlayerBackgroundColor -> navMiniPalette.background.copy(alpha = 0.92f)
+        navMatchesMiniPlayerColor && miniArtworkColor -> navMiniPalette.background.copy(alpha = 0.92f)
+        else -> null
+    }
     // A factory, not a value — see the note in FloatingTabBar's header. Each of
     // the three surfaces gets its own glass modifier and so its own shape cache.
     // The theme's own glass tint, as the liquid top bar has it — no white wash.
     val glassIn: @Composable (CornerBasedShape) -> Modifier = { shape ->
-        Modifier.navGlass(shape)
+        Modifier.navGlass(shape, navTint)
     }
     val glassSurface: @Composable () -> Modifier = { glassIn(pillShape) }
 
@@ -337,7 +368,7 @@ fun GlassNavBar(
                     tabBarContentPadding = PaddingValues(horizontal = NAV_END_PADDING, vertical = NAV_PILL_INSET),
                     tabExpandedContentPadding = PaddingValues(vertical = TAB_VERTICAL_PADDING + (PILL_INSET - NAV_PILL_INSET)),
                 ),
-                contentKey = remember(selectedIndex, tabs, contentColor, navAccent) { listOf(selectedIndex, tabs, contentColor, navAccent) },
+                contentKey = remember(selectedIndex, tabs, contentColor, navAccent, hideNavLabels) { listOf(selectedIndex, tabs, contentColor, navAccent, hideNavLabels) },
                 standaloneInExpandedBar = true,
             ) {
         tabs.forEachIndexed { index, tab ->
@@ -369,14 +400,16 @@ fun GlassNavBar(
                     onClick = onClick,
                     indication = null,
                     title = {
-                        Text(
-                            text = tab.label,
-                            style = tabLabelStyle(),
-                            color = tint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = TAB_ICON_LABEL_GAP).then(accent),
-                        )
+                        if (!hideNavLabels) {
+                            Text(
+                                text = tab.label,
+                                style = tabLabelStyle(),
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = TAB_ICON_LABEL_GAP).then(accent),
+                            )
+                        }
                     },
                 )
             } else {
@@ -391,17 +424,19 @@ fun GlassNavBar(
                         )
                     },
                     title = {
-                        Text(
-                            text = tab.label,
-                            style = tabLabelStyle(),
-                            color = tint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            // The library's Tab stacks the glyph and the label
-                            // with nothing between them; the plain bar spaces
-                            // them, and this is where that gap goes.
-                            modifier = Modifier.padding(top = TAB_ICON_LABEL_GAP).then(accent),
-                        )
+                        if (!hideNavLabels) {
+                            Text(
+                                text = tab.label,
+                                style = tabLabelStyle(),
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                // The library's Tab stacks the glyph and the label
+                                // with nothing between them; the plain bar spaces
+                                // them, and this is where that gap goes.
+                                modifier = Modifier.padding(top = TAB_ICON_LABEL_GAP).then(accent),
+                            )
+                        }
                     },
                     onClick = onClick,
                     action = tab.action,
@@ -544,6 +579,21 @@ private fun GlassNowPlaying(
     val haptics = rememberHaptics()
     val pressSource = remember { MutableInteractionSource() }
     var barBounds by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    val miniArtworkColor by AppSettings.miniPlayerArtworkColor.collectAsStateWithLifecycle()
+    val miniPlayerBackgroundColor by AppSettings.miniPlayerPlayerBackgroundColor.collectAsStateWithLifecycle()
+    val miniArtworkOutline by AppSettings.miniPlayerArtworkOutline.collectAsStateWithLifecycle()
+    val miniPreviousButton by AppSettings.miniPlayerPreviousButton.collectAsStateWithLifecycle()
+    val miniDoubleArrowSkip by AppSettings.miniPlayerUseDoubleArrowSkipButtons.collectAsStateWithLifecycle()
+    val miniHideUnknownArtist by AppSettings.hideUnknownMiniPlayerArtist.collectAsStateWithLifecycle()
+    // The same colouring as the floating mini player's: the sleeve's palette
+    // standing in for the glass, and its own colours for the words and glyphs.
+    val colourBar = miniArtworkColor || miniPlayerBackgroundColor
+    val themeDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val palette = com.music.bitchord.ui.theme.rememberArtworkPalette(
+        imageUrl = rememberRemoteArtworkUrl(song),
+        dark = miniPlayerBackgroundColor || themeDark,
+    )
+    val effectiveContent = if (colourBar) palette.onBackground else contentColor
 
     val titleStyle = MaterialTheme.typography.titleMedium.copy(
         fontSize = ACCESSORY_TITLE_SIZE,
@@ -638,7 +688,13 @@ private fun GlassNowPlaying(
                         1f
                     }
                 }
-                .then(glass(morphShape)),
+                .then(
+                    if (colourBar) {
+                        Modifier.background(palette.background, morphShape)
+                    } else {
+                        glass(morphShape)
+                    },
+                ),
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -676,6 +732,13 @@ private fun GlassNowPlaying(
                     // the player flies to: only one is composed at rest.
                     .playerDockArt(dock, ACCESSORY_ART_CORNER)
                     .clip(RoundedCornerShape(ACCESSORY_ART_CORNER))
+                    .then(
+                        if (miniArtworkOutline) {
+                            Modifier.border(1.dp, effectiveContent.copy(alpha = 0.35f), RoundedCornerShape(ACCESSORY_ART_CORNER))
+                        } else {
+                            Modifier
+                        },
+                    )
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 // The DJ's voice has a cover that moves: its mesh and its ring.
@@ -717,24 +780,68 @@ private fun GlassNowPlaying(
                         }
                     },
             ) {
-                val secondary = contentColor.copy(alpha = 0.7f)
+                val secondary = if (colourBar) palette.onBackgroundVariant else contentColor.copy(alpha = 0.7f)
                 ExplicitSongTitle(
                     song = song,
                     style = titleStyle,
-                    color = contentColor,
+                    color = effectiveContent,
                     badgeColor = secondary,
                     fadeOverflow = true,
                 )
-                FadingLine(
-                    text = song.artist,
-                    style = artistStyle,
-                    color = secondary,
-                )
+                if (!miniHideUnknownArtist || !isUnknownArtist(song.artist)) {
+                    FadingLine(
+                        text = song.artist,
+                        style = artistStyle,
+                        color = secondary,
+                    )
+                }
+            }
+            if (miniPreviousButton) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = !isInline,
+                    enter = androidx.compose.animation.expandHorizontally(
+                        animationSpec = spring(dampingRatio = NAV_SPRING_DAMPING, stiffness = WIDEN_STIFFNESS),
+                        expandFrom = Alignment.End,
+                        clip = false,
+                    ) + androidx.compose.animation.fadeIn(tween(160, delayMillis = 40)),
+                    exit = androidx.compose.animation.shrinkHorizontally(
+                        animationSpec = spring(stiffness = NARROW_IN_STIFFNESS),
+                        shrinkTowards = Alignment.End,
+                        clip = false,
+                    ) + androidx.compose.animation.fadeOut(tween(90)),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = {
+                                haptics.play(Haptic.SkipPrevious)
+                                onPrevious()
+                            },
+                            enabled = !controlsLocked,
+                            modifier = Modifier.size(glyphSlot).then(transport),
+                        ) {
+                            val prevTint = effectiveContent.copy(alpha = if (controlsLocked) 0.3f else 1f)
+                            if (miniDoubleArrowSkip) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FastRewind,
+                                    contentDescription = stringResource(R.string.widget_previous),
+                                    tint = prevTint,
+                                    modifier = Modifier.size(30.dp),
+                                )
+                            } else {
+                                MiniPlayerNextGlyph(
+                                    tint = prevTint,
+                                    modifier = Modifier.graphicsLayer { scaleX = -1f },
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(4.dp))
+                    }
+                }
             }
             if (isLoading) {
                 Box(Modifier.size(glyphSlot).then(transport), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
-                        color = contentColor,
+                        color = effectiveContent,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(if (isInline) 18.dp else 20.dp),
                     )
@@ -750,7 +857,7 @@ private fun GlassNowPlaying(
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = contentColor,
+                        tint = effectiveContent,
                         modifier = Modifier.size(glyphSize),
                     )
                 }
@@ -787,9 +894,18 @@ private fun GlassNowPlaying(
                     enabled = !controlsLocked,
                     modifier = Modifier.size(glyphSlot).then(transport),
                 ) {
-                    MiniPlayerNextGlyph(
-                        tint = contentColor.copy(alpha = if (controlsLocked) 0.3f else 1f),
-                    )
+                    if (miniDoubleArrowSkip) {
+                        Icon(
+                            imageVector = Icons.Rounded.FastForward,
+                            contentDescription = stringResource(R.string.widget_next),
+                            tint = effectiveContent.copy(alpha = if (controlsLocked) 0.3f else 1f),
+                            modifier = Modifier.size(30.dp),
+                        )
+                    } else {
+                        MiniPlayerNextGlyph(
+                            tint = effectiveContent.copy(alpha = if (controlsLocked) 0.3f else 1f),
+                        )
+                    }
                 }
               }
             }
