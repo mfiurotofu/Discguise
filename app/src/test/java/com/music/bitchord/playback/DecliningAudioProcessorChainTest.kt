@@ -91,9 +91,21 @@ class DecliningAudioProcessorChainTest {
 
     @Test
     fun theStockSilenceSkipperStillTakesPcm16ThroughTheChain() {
-        val processors = chainWith().audioProcessors
-        val silence = processors[processors.size - 2]
+        // Enabled, as the chain leaves it when the setting is on: a disabled
+        // skipper answers NOT_SET for any format at all, which is the stock
+        // way of staying out of the chain, not a decline.
+        val skipper = SilenceSkippingAudioProcessor()
+        skipper.setEnabled(true)
+        val chain = DecliningAudioProcessorChain(
+            DefaultAudioSink.DefaultAudioProcessorChain(
+                emptyArray<AudioProcessor>(),
+                skipper,
+                SonicAudioProcessor(),
+            ),
+        )
+        val wrapped = chain.audioProcessors[chain.audioProcessors.size - 2]
         val format = AudioProcessor.AudioFormat(44_100, 2, C.ENCODING_PCM_16BIT)
-        assertEquals(format, silence.configure(format))
+        assertEquals(format, wrapped.configure(format))
+        assertTrue(wrapped.isActive)
     }
 }
