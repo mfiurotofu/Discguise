@@ -859,12 +859,7 @@ private fun BitChordApp(
     // player's sheet has its own (dialog) window and answers to its own
     // switch plus this one — see NowPlayingScreen's HideStatusBar call.
     val showStatusBar by AppSettings.showStatusBar.collectAsStateWithLifecycle()
-    val hideStatusBarInLibraryPlaylists by AppSettings.hideStatusBarInLibraryPlaylists.collectAsStateWithLifecycle()
-    val statusBarDetailStack by viewModel.detailStack.collectAsStateWithLifecycle()
-    com.music.bitchord.ui.theme.HideStatusBar(
-        hidden = !showStatusBar ||
-            (hideStatusBarInLibraryPlaylists && statusBarDetailStack.lastOrNull()?.type == BrowseType.PLAYLIST),
-    )
+    com.music.bitchord.ui.theme.HideStatusBar(hidden = statusBarHidden(showStatusBar, viewModel))
     // The sheet motion's closing edge, relayed to the player so its status
     // bar can come back at the start of a close when the setting asks for it.
     LaunchedEffect(playerSheetMotion) {
@@ -5083,10 +5078,8 @@ private fun BitChordApp(
                 }
                 com.music.bitchord.ui.components.PageTitlesInBar(route.isSettingsRoute() || route is AppRoute.SettingsChoice)
                 val homeFeedback = com.music.bitchord.ui.feedback.isBetaBuild && com.music.bitchord.data.feedback.FeedbackClient.configured &&
-                val hideCollectionTopBar by AppSettings.hideCollectionTopBar.collectAsStateWithLifecycle()
-                val collectionBarHidden = hideCollectionTopBar &&
-                    (detail?.type == BrowseType.ALBUM || detail?.type == BrowseType.PLAYLIST)
-                if (startStage >= com.music.bitchord.ui.START_STAGE_TOP_BAR && !collectionBarHidden) FrostedTopBar(
+                    route == null && detail == null && selectedTab == TAB_HOME && !stackedOnSheet && !wasStacked
+                if (startStage >= com.music.bitchord.ui.START_STAGE_TOP_BAR && !collectionTopBarHidden(detail?.type)) FrostedTopBar(
                     title = when (route) {
                         AppRoute.Downloads -> stringResource(R.string.downloads)
                         AppRoute.Discord -> "Discord"
@@ -6706,14 +6699,7 @@ private fun BitChordApp(
         Isolated {
             // Drawn over everything, tab bar and mini player included, and kept
             // composed through its own exit — so it is not gated on songActions.
-            val playlistMenuArtwork by AppSettings.playlistTrackMenuUsesArtworkColor.collectAsStateWithLifecycle()
-            // A playlist page's own colour for its tracks' menu, when the
-            // listener asked the menu to wear it.
-            val songMenuFill = if (playlistMenuArtwork && !menuFromPlayer && detail?.type == BrowseType.PLAYLIST) {
-                detailPalette.background.copy(alpha = 0.88f)
-            } else {
-                null
-            }
+            val songMenuFill = rememberPlaylistTrackMenuFill(menuFromPlayer, detail?.type, detailPalette.background)
             HeldContextMenu(
                 item = songActions,
                 held = songMenuOrigin,
@@ -7011,11 +6997,9 @@ private fun BitChordApp(
                     if (targets.isNotEmpty()) viewModel.loadMembership(targets, pickerRows)
                 }
                 DisposableEffect(Unit) { onDispose { viewModel.clearMembership() } }
-                val addToPlaylistArtwork by AppSettings.addToPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
-                val pickerPalette = rememberArtworkPalette(imageUrl = target?.thumbnailUrl)
                 PlaylistPickerSheet(
                     playlists = pickerRows,
-                    containerColor = if (addToPlaylistArtwork) pickerPalette.background else null,
+                    containerColor = rememberPickerContainerColor(target),
                     signedIn = signedIn,
                     loading = playlistsLoading,
                     song = target,
@@ -7128,11 +7112,9 @@ private fun BitChordApp(
                         )
                     }
                 }
-                val addToPlaylistArtworkOffline by AppSettings.addToPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
-                val pickerPaletteOffline = rememberArtworkPalette(imageUrl = target?.thumbnailUrl)
                 PlaylistPickerSheet(
                     playlists = choices,
-                    containerColor = if (addToPlaylistArtworkOffline) pickerPaletteOffline.background else null,
+                    containerColor = rememberPickerContainerColor(target),
                     loading = false,
                     song = target,
                     songs = targets,
@@ -7709,14 +7691,7 @@ private fun BitChordApp(
                     onCancel = { editingList = null },
                 )
             }
-            val gridMenuArtwork by AppSettings.libraryGridPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
-            val browsePalette = rememberArtworkPalette(imageUrl = browseActions?.thumbnailUrl)
-            // A playlist card's own colour for its menu, when asked.
-            val browseMenuFill = if (gridMenuArtwork && browseActions?.type == BrowseType.PLAYLIST) {
-                browsePalette.background.copy(alpha = 0.88f)
-            } else {
-                null
-            }
+            val browseMenuFill = rememberLibraryGridMenuFill(browseActions)
             HeldContextMenu(
                 item = browseActions,
                 held = browseMenuOrigin,
@@ -8888,6 +8863,48 @@ private fun SharedAlerts(hazeState: HazeState, addonLeftOut: Pair<String, Source
             onDismiss = onAddonSeen,
         )
     }
+}
+
+/** Whether the status bar stays down: the standing choice, or a playlist page's own ask. */
+@Composable
+private fun statusBarHidden(showStatusBar: Boolean, viewModel: MainViewModel): Boolean {
+    val hideOnPlaylists by AppSettings.hideStatusBarInLibraryPlaylists.collectAsStateWithLifecycle()
+    val detailStack by viewModel.detailStack.collectAsStateWithLifecycle()
+    return !showStatusBar || (hideOnPlaylists && detailStack.lastOrNull()?.type == BrowseType.PLAYLIST)
+}
+
+/** A collection page's top bar, stood down at the listener's ask. */
+@Composable
+private fun collectionTopBarHidden(detailType: BrowseType?): Boolean {
+    val hide by AppSettings.hideCollectionTopBar.collectAsStateWithLifecycle()
+    return hide && (detailType == BrowseType.ALBUM || detailType == BrowseType.PLAYLIST)
+}
+
+/** A playlist page's own colour for its tracks' menu, when the listener asked the menu to wear it. */
+@Composable
+private fun rememberPlaylistTrackMenuFill(menuFromPlayer: Boolean, detailType: BrowseType?, paletteBackground: Color): Color? {
+    val artwork by AppSettings.playlistTrackMenuUsesArtworkColor.collectAsStateWithLifecycle()
+    return if (artwork && !menuFromPlayer && detailType == BrowseType.PLAYLIST) {
+        paletteBackground.copy(alpha = 0.88f)
+    } else {
+        null
+    }
+}
+
+/** A playlist card's own colour for its menu, when asked. */
+@Composable
+private fun rememberLibraryGridMenuFill(item: ShelfItem?): Color? {
+    val artwork by AppSettings.libraryGridPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
+    val palette = rememberArtworkPalette(imageUrl = item?.thumbnailUrl)
+    return if (artwork && item?.type == BrowseType.PLAYLIST) palette.background.copy(alpha = 0.88f) else null
+}
+
+/** The add-to-playlist sheet's ground: the track's artwork colour, when asked. */
+@Composable
+private fun rememberPickerContainerColor(target: Song?): Color? {
+    val artwork by AppSettings.addToPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
+    val palette = rememberArtworkPalette(imageUrl = target?.thumbnailUrl)
+    return if (artwork) palette.background else null
 }
 
 @Composable
