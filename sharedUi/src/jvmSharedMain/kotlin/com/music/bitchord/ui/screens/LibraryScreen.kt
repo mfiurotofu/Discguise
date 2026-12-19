@@ -183,6 +183,29 @@ fun LibraryScreen(
     showTitle: Boolean = true,
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
+    val pinTitle by AppUi.host.pinMusicLibraryTopBar.collectAsStateWithLifecycle()
+    val keepTitleHiddenUntilTop by AppUi.host.keepMusicLibraryTopBarHiddenUntilTop.collectAsStateWithLifecycle()
+    val stopAtBounds by AppUi.host.stopLibraryAtScrollBounds.collectAsStateWithLifecycle()
+    // The title unpinned: hidden from the first scroll, and — unless the
+    // listener asked it back on the way up — not shown again until the list
+    // is at its very top. Pinned, it simply stays, as it always has.
+    var titleHidden by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(listState, pinTitle, keepTitleHiddenUntilTop) {
+        var lastPosition = 0
+        androidx.compose.runtime.snapshotFlow {
+            listState.firstVisibleItemIndex * 100_000 + listState.firstVisibleItemScrollOffset
+        }.collect { position ->
+            titleHidden = when {
+                pinTitle -> false
+                position == 0 -> false
+                keepTitleHiddenUntilTop -> true
+                position > lastPosition -> true
+                position < lastPosition -> false
+                else -> titleHidden
+            }
+            lastPosition = position
+        }
+    }
     val editing = LibraryEditing.mode
     // Editing the sections holds the page still (a drag moves a section, not the page): it is brought to its top first,
     // or whoever opened it from further down would be left stuck there.
@@ -196,6 +219,7 @@ fun LibraryScreen(
     CompositionLocalProvider(
         LocalMarkNowPlaying provides true,
         com.music.bitchord.ui.components.LocalRoundArtists provides true,
+        *(if (stopAtBounds) arrayOf(androidx.compose.foundation.LocalOverscrollFactory provides null) else emptyArray()),
     ) {
     PullToRefresh(
         refreshing = refreshing,
@@ -310,7 +334,7 @@ fun LibraryScreen(
                 }
             }
         }
-        if (showTitle) {
+        if (showTitle && !titleHidden) {
             com.music.bitchord.ui.components.PinnedTabTitle(contentPadding.calculateTopPadding()) {
                 Box(
                     modifier = Modifier
@@ -503,6 +527,20 @@ internal fun LibraryGridShelf(
  * same [libraryGrid] width, run down the screen instead of stopping at one row.
  */
 @Composable
+/**
+ * [content] with the lists' bounce past their ends stood down, for the
+ * listener who asked the Library to stop at its edges: the app-wide iOS
+ * overscroll factory is replaced with none for what's inside.
+ */
+@Composable
+private fun LibraryScrollBounds(stop: Boolean, content: @Composable () -> Unit) {
+    if (stop) {
+        CompositionLocalProvider(androidx.compose.foundation.LocalOverscrollFactory provides null) { content() }
+    } else {
+        content()
+    }
+}
+
 fun LibraryGridPage(
     shelf: HomeShelf,
     gridState: LazyGridState,
@@ -517,29 +555,33 @@ fun LibraryGridPage(
     // immediately rather than waiting for the row underneath to be revisited.
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val librarySort by AppUi.host.librarySort.collectAsStateWithLifecycle()
+    val gridColumnOverrides by AppUi.host.gridColumns.collectAsStateWithLifecycle()
+    val stopAtBounds by AppUi.host.stopLibraryAtScrollBounds.collectAsStateWithLifecycle()
     // Pinning wins over the default order, but an explicit sort is a stronger,
     // more deliberate signal than a pin and is left to reorder the whole grid,
     // pinned cards included.
     val sortedShelf = shelf.pinnedFirst(pinnedPlaylists).sortedForLibrary(librarySort)
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(grid.columns),
-            state = gridState,
-            contentPadding = contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.padding(horizontal = PAGE_GUTTER),
-        ) {
-            items(sortedShelf.items, key = { it.browseId ?: it.title }) { item ->
-                ShelfCard(
-                    coverSection = "grid",
-                    item = item,
-                    onClick = { onItemClick(item) },
-                    onLongPress = { onItemLongPress(item) },
-                    modifier = Modifier.fillMaxWidth(),
-                    isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
-                )
+        val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2, gridColumnOverrides["library"])
+        LibraryScrollBounds(stopAtBounds) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(grid.columns),
+                state = gridState,
+                contentPadding = contentPadding,
+                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER),
+            ) {
+                items(sortedShelf.items, key = { it.browseId ?: it.title }) { item ->
+                    ShelfCard(
+                        coverSection = "grid",
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onLongPress = { onItemLongPress(item) },
+                        modifier = Modifier.fillMaxWidth(),
+                        isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                    )
+                }
             }
         }
     }
@@ -564,6 +606,8 @@ fun LibraryListPage(
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val librarySort by AppUi.host.librarySort.collectAsStateWithLifecycle()
+    val gridColumnOverrides by AppUi.host.gridColumns.collectAsStateWithLifecycle()
+    val stopAtBounds by AppUi.host.stopLibraryAtScrollBounds.collectAsStateWithLifecycle()
     var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
     val sorted = shelf.pinnedFirst(pinnedPlaylists).sortedForLibrary(librarySort)
     val shown = sorted.items.filter { query.isBlank() || it.title.contains(query.trim(), ignoreCase = true) }
@@ -605,10 +649,11 @@ fun LibraryListPage(
     CompositionLocalProvider(
         LocalMarkNowPlaying provides true,
         com.music.bitchord.ui.components.LocalRoundArtists provides true,
+        *(if (stopAtBounds) arrayOf(androidx.compose.foundation.LocalOverscrollFactory provides null) else emptyArray()),
     ) {
         if (viewType == LibraryViewType.GRID) {
             BoxWithConstraints(modifier.fillMaxSize()) {
-                val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
+                val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2, gridColumnOverrides["library"])
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(grid.columns),
                     contentPadding = contentPadding,
