@@ -9,6 +9,7 @@
  */
 package com.music.bitchord.playback
 
+import android.util.Log
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
@@ -37,6 +38,18 @@ import java.nio.ByteBuffer
  * alone. A processor that can take the format behaves exactly as it did
  * unwrapped, and the speed and silence switches keep landing on the real
  * processors underneath, through [inner].
+ *
+ * The flush delegation below is shaped by a second trap in the same
+ * interface: Media3 1.11 split `flush` in two, the no-arg overload's
+ * default now throws IllegalStateException by design, and the stock
+ * Sonic processor implements only the metadata-carrying overload. A
+ * wrapper delegating no-arg to no-arg therefore hands Sonic's flush to
+ * that throw — which is what the first version of this class did, and
+ * every track then died at the sink's first flush, after configure had
+ * already succeeded, as an unexpected runtime error at position zero.
+ * Both overloads are delegated here, the no-arg one through
+ * [AudioProcessor.StreamMetadata.DEFAULT], which is what
+ * BaseAudioProcessor's own no-arg flush does.
  */
 @UnstableApi
 internal class DecliningAudioProcessorChain(
@@ -74,6 +87,7 @@ private class DecliningAudioProcessor(
             inner.configure(inputAudioFormat)
         } catch (error: AudioProcessor.UnhandledAudioFormatException) {
             active = false
+            Log.i(TAG, "${inner.javaClass.simpleName} declined $inputAudioFormat; taking no part in this stream")
             return AudioProcessor.AudioFormat.NOT_SET
         }
         active = inner.isActive
@@ -90,10 +104,19 @@ private class DecliningAudioProcessor(
 
     override fun isEnded(): Boolean = inner.isEnded
 
-    override fun flush() = inner.flush()
+    override fun flush() = inner.flush(AudioProcessor.StreamMetadata.DEFAULT)
+
+    override fun flush(streamMetadata: AudioProcessor.StreamMetadata) = inner.flush(streamMetadata)
+
+    override fun getDurationAfterProcessorApplied(durationUs: Long): Long =
+        inner.getDurationAfterProcessorApplied(durationUs)
 
     override fun reset() {
         active = false
         inner.reset()
+    }
+
+    private companion object {
+        const val TAG = "DecliningProcessor"
     }
 }
