@@ -5,6 +5,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import com.music.bitchord.playback.audio.PrecisionAudioSinkTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -311,5 +312,46 @@ class BitPerfectRoutingSinkTest {
         assertFalse("the direct route is gone", rig.routing.isBitPerfect)
         assertEquals("the block starts over at its first frame", 8, buffer.position())
         assertTrue("the remainder is still to be written", buffer.hasRemaining())
+    }
+
+    /** A normal sink whose configure always refuses, as a broken chain does. */
+    private class RefusingSink(delegate: AudioSink) : ForwardingAudioSink(delegate) {
+        override fun configure(audioSinkConfig: AudioSink.AudioSinkConfig) {
+            throw AudioSink.ConfigurationException("refused", audioSinkConfig.format)
+        }
+    }
+
+    /**
+     * A primary sink that refuses the format at configure time must not take
+     * the track with it: the stream is configured on the reserve sink and
+     * the buffers land there.
+     */
+    @Test
+    fun `a refused format plays on the reserve sink`() {
+        val normal = RefusingSink(PrecisionAudioSinkTest.FakeAudioSink())
+        val emergency = PrecisionAudioSinkTest.FakeAudioSink()
+        val outputs = BitPerfectAudioSinkTest.FakeOutputs()
+        outputs.available = false
+        val routing = BitPerfectRoutingSink(normal, BitPerfectAudioSink(outputs), emergency)
+
+        routing.configure(config())
+
+        assertEquals(format(), emergency.configuredConfig?.format)
+        assertTrue(routing.handleBuffer(pcm16(frames = 64), 0L, 1))
+        assertEquals(1, emergency.handleBufferCallCount)
+    }
+
+    /** While the primary sink takes formats, the reserve stays untouched. */
+    @Test
+    fun `a healthy primary leaves the reserve sink untouched`() {
+        val emergency = PrecisionAudioSinkTest.FakeAudioSink()
+        val rig = Rig()
+        val routing = BitPerfectRoutingSink(rig.normal, rig.bitPerfect, emergency)
+        rig.outputs.available = false
+
+        routing.configure(config())
+
+        assertEquals(null, emergency.configuredConfig)
+        assertEquals(0, emergency.handleBufferCallCount)
     }
 }

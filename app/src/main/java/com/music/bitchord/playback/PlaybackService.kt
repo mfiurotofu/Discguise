@@ -8279,9 +8279,23 @@ class PlaybackService : MediaLibraryService() {
                 // cannot publish "not exact" over the playing track's verdict.
                 isAudible = { transition === activeFilter },
             )
+            // The reserve behind the routing sink: a plain stock sink with
+            // no chain of ours in it. If the chained sink ever refuses a
+            // format at configure time, the stream plays here instead of
+            // dying with the refusal — see BitPerfectRoutingSink.
+            val plainSink = DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioTrackPlaybackParams(
+                    enableAudioTrackPlaybackParams || enableFloatOutput,
+                )
+                .build()
             // In front of everything above: a track the bit-perfect output can
             // carry skips the DSP chain and Media3's sink altogether.
-            return BitPerfectRoutingSink(precision, BitPerfectAudioSink(BitPerfectOutput.forContext(context), idleScheduler = AndroidIdleReleaseScheduler()))
+            return BitPerfectRoutingSink(
+                precision,
+                BitPerfectAudioSink(BitPerfectOutput.forContext(context), idleScheduler = AndroidIdleReleaseScheduler()),
+                plainSink,
+            )
         }
     }
 
