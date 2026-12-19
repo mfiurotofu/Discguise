@@ -252,15 +252,20 @@ fun Modifier.liquidGlass(
     /** The blur against the material's own, 1 as it is. */
     blur: Float = 1f,
     role: GlassRole = GlassRole.BAR,
+    /** The film of its own a surface may ask for — a page's artwork colour, say; the prism wears it. */
+    fill: Color? = null,
 ): Modifier {
     if (!isGlassSupported()) return this
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    if (reduceDynamicBlur) {
+    val liquidGlassOn by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+    // The plain standing the reduced-blur path takes, for the listener who
+    // turned the glass itself off: same surface, same rim, no film.
+    if (reduceDynamicBlur || !liquidGlassOn) {
         return background(MaterialTheme.colorScheme.surface.tinted(), shape)
             .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
     }
     val glassOpacity by AppSettings.glassOpacity.collectAsStateWithLifecycle()
-    return glassSurface(LocalAppBackdrop.current, shape, dark, glassOpacity, blur, exported = LocalGlassExport.current, role = role)
+    return glassSurface(LocalAppBackdrop.current, shape, dark, glassOpacity, blur, exported = LocalGlassExport.current, role = role, fill = fill)
 }
 
 /** A fill as the solid material wears it: with the accent in it, where that is asked for. */
@@ -311,7 +316,8 @@ else if (GlassChoice.isPrism) prismSurface(backdrop, shape, dark, opacity, role,
  * bar, the player's card — is drawn with this.
  */
 @Composable
-fun Modifier.navGlass(shape: CornerBasedShape): Modifier = liquidGlass(shape)
+fun Modifier.navGlass(shape: CornerBasedShape, surfaceTint: Color? = null): Modifier =
+    liquidGlass(shape, fill = surfaceTint)
 
 /** The film of an alert or a menu: the nav bar's tint, denser. */
 @Composable
