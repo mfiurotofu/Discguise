@@ -72,6 +72,7 @@ import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.ui.player.PlayerDetailsActionVis
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.webdav.WebDavUploads
 import com.music.bitchord.download.DownloadState
@@ -238,6 +239,11 @@ fun SongActionsMenu(
     // or the player, and an accent pitched against the artwork's tint is not
     // guaranteed to read against the panel.
     val palette = neutralMenuPalette()
+    // The rows the listener has chosen to hide (Settings -> Appearance ->
+    // Player). Read here, where the menu is drawn, like the download state
+    // below: it can change while the menu exists only by the menu closing.
+    val hiddenActions by com.music.bitchord.data.settings.AppSettings.hiddenPlayerDetailsActions
+        .collectAsStateWithLifecycle()
     // The menu of the player bar leaves out what is about queueing, selecting and where the song belongs.
     val onBar = LocalPlayerBarMenu.current
     val liked = likeStatus == LikeStatus.LIKE
@@ -262,10 +268,12 @@ fun SongActionsMenu(
 
         // Leads with the actions it is opened for most, as tiles: the rating
         // — kept up after a tap, so the new state shows in place — and Share.
-        if (canRate || shareAction != null) {
+        val showRate = canRate && PlayerDetailsActionVis.RATE !in hiddenActions
+        val showShare = shareAction != null && PlayerDetailsActionVis.SHARE !in hiddenActions
+        if (showRate || showShare) {
             if (startsGroup()) IosMenuSeparator()
             IosMenuQuickActions {
-                if (canRate) {
+                if (showRate) {
                     IosMenuQuickAction(
                         icon = if (liked) SfIcons.StarFill else SfIcons.Star,
                         label = stringResource(R.string.like),
@@ -273,7 +281,7 @@ fun SongActionsMenu(
                         onClick = onToggleLike,
                     )
                 }
-                shareAction?.let {
+                if (showShare) shareAction?.let {
                     IosMenuQuickAction(icon = SfIcons.Share, label = stringResource(R.string.share), onClick = it)
                 }
             }
@@ -334,7 +342,7 @@ fun SongActionsMenu(
         // account.
         run {
             if (startsGroup()) IosMenuSeparator()
-            ActionRow(
+            if (PlayerDetailsActionVis.ADD_TO_PLAYLIST !in hiddenActions) ActionRow(
                 icon = SfIcons.AddToPlaylist,
                 label = stringResource(R.string.add_to_playlist),
                 accent = palette.accent,
@@ -350,7 +358,7 @@ fun SongActionsMenu(
             }
             // With the playlist rows: filing several songs at once is what a
             // selection is started for more often than anything else.
-            onSelect?.takeIf { !onBar }?.let {
+            onSelect?.takeIf { !onBar && PlayerDetailsActionVis.SELECT_SONG !in hiddenActions }?.let {
                 ActionRow(
                     icon = Icons.Rounded.Checklist,
                     label = stringResource(R.string.select_songs),
@@ -364,26 +372,26 @@ fun SongActionsMenu(
         // ride in this group rather than one of their own because for a
         // device file they can all be absent, and a group may not be empty.
         if (startsGroup()) IosMenuSeparator()
-        ActionRow(
+        if (PlayerDetailsActionVis.START_RADIO !in hiddenActions) ActionRow(
             icon = SfIcons.Radio,
             label = stringResource(R.string.start_radio),
             accent = palette.accent,
             onClick = onStartRadio,
         )
-        if (!onBar) ActionRow(
+        if (!onBar && PlayerDetailsActionVis.PLAY_NEXT !in hiddenActions) ActionRow(
             icon = SfIcons.PlayNext,
             label = stringResource(R.string.play_next),
             accent = palette.accent,
             onClick = onPlayNext,
         )
-        if (!onBar) ActionRow(
+        if (!onBar && PlayerDetailsActionVis.ADD_TO_QUEUE !in hiddenActions) ActionRow(
             icon = SfIcons.PlayLast,
             label = stringResource(R.string.add_to_queue),
             accent = palette.accent,
             onClick = onAddToQueue,
         )
         DownloadRow(song, palette, isOffline, onDownload, playingUri) { managing = true }
-        onRepairMetadata?.let {
+        onRepairMetadata?.takeIf { PlayerDetailsActionVis.REPAIR_METADATA !in hiddenActions }?.let {
             ActionRow(
                 icon = SfIcons.Upgrade,
                 label = stringResource(R.string.metadata_repair),
@@ -413,7 +421,7 @@ fun SongActionsMenu(
         // information last.
         run {
             if (startsGroup()) IosMenuSeparator()
-            song.artistId?.takeIf { !onBar }?.let { id ->
+            song.artistId?.takeIf { !onBar && PlayerDetailsActionVis.OPEN_ARTIST !in hiddenActions }?.let { id ->
                 ActionRow(
                     icon = SfIcons.Artist,
                     label = stringResource(R.string.open_artist),
@@ -427,7 +435,9 @@ fun SongActionsMenu(
             // source, and the caller resolves those the way the player's
             // title tap does. A song with neither an id nor an album name
             // has no album to open, and gets no row.
-            if (!onBar && (song.albumId != null || !song.albumName.isNullOrBlank())) {
+            if (!onBar && PlayerDetailsActionVis.OPEN_ALBUM !in hiddenActions &&
+                (song.albumId != null || !song.albumName.isNullOrBlank())
+            ) {
                 ActionRow(
                     icon = SfIcons.Album,
                     label = stringResource(R.string.open_album),
@@ -435,7 +445,7 @@ fun SongActionsMenu(
                     onClick = onOpenAlbum,
                 )
             }
-            ActionRow(
+            if (PlayerDetailsActionVis.SONG_INFO !in hiddenActions) ActionRow(
                 icon = SfIcons.Info,
                 label = stringResource(R.string.song_info),
                 accent = palette.accent,
@@ -613,6 +623,8 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val active by Downloads.active.collectAsStateWithLifecycle()
+    val hiddenDownloadActions by com.music.bitchord.data.settings.AppSettings.hiddenPlayerDetailsActions
+        .collectAsStateWithLifecycle()
     val saved by Downloads.saved.collectAsStateWithLifecycle()
 
     // The record is a claim about a folder the user manages themselves, so it
@@ -669,7 +681,7 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
         null -> if (copies.isNotEmpty() || file != null) {
             // The app's own download, and any other file that is this same song.
             // What is done with the files is an alert of its own, not a drawer in the menu: one row leads to it.
-            ActionRow(
+            if (PlayerDetailsActionVis.MANAGE_DOWNLOAD !in hiddenDownloadActions) ActionRow(
                 icon = Icons.Rounded.DownloadDone,
                 label = stringResource(R.string.manage_download),
                 value = if (copies.size > 1) stringResource(R.string.download_copies_count, copies.size) else null,

@@ -555,6 +555,10 @@ fun DetailScreen(
     val canvasEnabled by AppSettings.anyCanvas.collectAsStateWithLifecycle()
     val fullBleedArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
     val artworkZoomScale by AppSettings.artworkZoomScale.collectAsStateWithLifecycle()
+    val albumDetailPlayButtonScale by AppSettings.albumDetailPlayButtonScale.collectAsStateWithLifecycle()
+    val playlistDetailPlayButtonScale by AppSettings.playlistDetailPlayButtonScale.collectAsStateWithLifecycle()
+    val fullBleedBottomBlurStrength by AppSettings.fullBleedArtworkBottomBlurStrengthDp.collectAsStateWithLifecycle()
+    val largerFullBleedArtwork by AppSettings.largerFullBleedArtwork.collectAsStateWithLifecycle()
     val prioritizeSpotifyCanvas by AppSettings.prioritizeSpotifyCanvas.collectAsStateWithLifecycle()
     // The credit line the header shows is the artist as far as the catalogue
     // services are concerned. A browse card's subtitle sometimes omits it, in
@@ -686,6 +690,10 @@ fun DetailScreen(
                         sleeveSize = sleeveSize,
                         fullBleed = fullBleedSleeve,
                         artworkZoom = artworkZoomScale,
+                        albumPlayScale = albumDetailPlayButtonScale,
+                        playlistPlayScale = playlistDetailPlayButtonScale,
+                        bottomBlurStrengthDp = fullBleedBottomBlurStrength,
+                        largerFullBleed = largerFullBleedArtwork,
                         canvas = canvas,
                         songs = songs,
                         onPlay = { onPlayAll?.invoke(songs) ?: onSongClick(songs, 0) },
@@ -1041,6 +1049,14 @@ private fun ReleaseHeader(
     fullBleed: Boolean,
     /** How far the full-bleed sleeve's artwork is zoomed (see AppSettings.artworkZoomScale); the framed sleeve ignores it. */
     artworkZoom: Float = 1f,
+    /** Scale of this page's play row, album pages. 1 is the shipped size. */
+    albumPlayScale: Float = 1f,
+    /** Scale of this page's play row, playlist pages. 1 is the shipped size. */
+    playlistPlayScale: Float = 1f,
+    /** Extra blur over the foot of the full-bleed sleeve, in dp; 0 is off. */
+    bottomBlurStrengthDp: Int = 0,
+    /** Draws the full-bleed sleeve taller than square. */
+    largerFullBleed: Boolean = false,
     canvas: CanvasArtwork?,
     songs: List<Song>,
     onPlay: () -> Unit,
@@ -1064,6 +1080,7 @@ private fun ReleaseHeader(
     // the first one speaks for the whole page, the same source the rows'
     // own long-press "Open artist" already reads from.
     val artist = songs.firstOrNull()
+    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
@@ -1096,7 +1113,7 @@ private fun ReleaseHeader(
                         val height = (placeable.height - FULL_BLEED_TITLE_OVERLAP.roundToPx()).coerceAtLeast(0)
                         layout(placeable.width, height) { placeable.place(0, 0) }
                     }
-                    .aspectRatio(1f),
+                    .aspectRatio(if (largerFullBleed) 1f / 1.18f else 1f),
             ) {
                 val dissolve = Modifier
                     .matchParentSize()
@@ -1136,6 +1153,47 @@ private fun ReleaseHeader(
                             .background(palette.elevated)
                             .graphicsLayer { scaleX = artworkZoom; scaleY = artworkZoom },
                     )
+                    // The bottom-blur setting: the same sleeve again over
+                    // its own foot, blurred as hard as it asks, fading in
+                    // over the dissolve's span and dissolving with it — so
+                    // the picture loses its detail before it loses its
+                    // colour, the artist page's softened foot the same way.
+                    // Not under a clip, which dissolves itself.
+                    if (bottomBlurStrengthDp > 0 && canvas == null && !reduceDynamicBlur &&
+                        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+                    ) {
+                        AsyncImage(
+                            model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
+                            contentDescription = null,
+                            contentScale = if (artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                            modifier = Modifier
+                                .matchParentSize()
+                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                .drawWithContent {
+                                    drawContent()
+                                    drawRect(
+                                        brush = Brush.verticalGradient(
+                                            0.5f to Color.Transparent,
+                                            0.9f to Color.Black,
+                                        ),
+                                        blendMode = BlendMode.DstIn,
+                                    )
+                                    drawRect(
+                                        brush = Brush.verticalGradient(
+                                            colorStops = Array(FADE_CURVE_STOPS + 1) { i ->
+                                                val t = i / FADE_CURVE_STOPS.toFloat()
+                                                t to Color.Black.copy(alpha = 1f - smootherStep(t))
+                                            },
+                                            startY = size.height * (1f - FULL_BLEED_FADE_FRACTION),
+                                            endY = size.height,
+                                        ),
+                                        blendMode = BlendMode.DstIn,
+                                    )
+                                }
+                                .blur(bottomBlurStrengthDp.dp, BlurredEdgeTreatment.Rectangle)
+                                .graphicsLayer { scaleX = artworkZoom; scaleY = artworkZoom },
+                        )
+                    }
                 }
                 // Beside the still rather than inside its layer: a clip's
                 // TextureView takes no Compose mask, so it dissolves itself.
@@ -1301,7 +1359,7 @@ private fun ReleaseHeader(
             val library = page.library?.takeIf { onToggleLibrary != null }
             // A playlist's buttons are a compact group in the middle, not a bar across the page.
             val listPage = page.type == BrowseType.PLAYLIST || ownList || (onDownloadList != null && page.browseId.startsWith("local:"))
-            val side = if (listPage) PLAYLIST_SIDE_BUTTON else RELEASE_SIDE_BUTTON
+            val side = if (listPage) PLAYLIST_SIDE_BUTTON * playlistPlayScale else RELEASE_SIDE_BUTTON * albumPlayScale
             Spacer(Modifier.height(18.dp))
             // Two pills, each as wide as a playlist's Play pill.
             val twoButtons = page.browseId.startsWith("local:") && onDownloadList == null && onDownloadAll == null
