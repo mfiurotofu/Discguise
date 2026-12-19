@@ -882,6 +882,8 @@ private fun QueueModePills(
             reveal.snapTo(0f)
         }
     }
+    val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
+    val referenceRepeatIcon by PlayerSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -895,7 +897,7 @@ private fun QueueModePills(
             },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        QueueModePill(
+        if (PlayerControlVis.SHUFFLE in visibleControls) QueueModePill(
             icon = BitChordIcons.Shuffle,
             label = null,
             contentDescription = stringResource(if (shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off),
@@ -904,8 +906,8 @@ private fun QueueModePills(
             onClick = onToggleShuffle,
             modifier = Modifier.weight(1f),
         )
-        QueueModePill(
-            icon = if (repeatMode == RepeatModes.ONE) null else BitChordIcons.Repeat,
+        if (PlayerControlVis.REPEAT in visibleControls) QueueModePill(
+            icon = if (repeatMode == RepeatModes.ONE) null else if (referenceRepeatIcon) BitChordIcons.RepeatTinque else BitChordIcons.Repeat,
             label = if (repeatMode == RepeatModes.ONE) "1" else null,
             contentDescription = when (repeatMode) {
                 RepeatModes.ONE -> stringResource(Res.string.repeat_one)

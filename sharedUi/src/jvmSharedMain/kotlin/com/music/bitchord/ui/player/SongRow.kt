@@ -104,6 +104,9 @@ internal class SongRow(private val scope: CoroutineScope) {
     /** Set by the player: how a committed swipe changes the song. */
     var skip: (forward: Boolean) -> Unit = {}
 
+    /** Set by the player: whether a song change glides. Off lands the row on the new song at once. */
+    var animated: Boolean = true
+
     // ---- the queue ----
 
     private var playingId: String? = null
@@ -181,6 +184,13 @@ internal class SongRow(private val scope: CoroutineScope) {
     // one critically damped spring, stepped per frame with long frames capped, so the row never jumps
     private fun glideTo(target: Int) {
         val to = target.toFloat()
+        if (!animated) {
+            job?.cancel()
+            headingTo = to
+            velocity = 0f
+            position = to
+            return
+        }
         // already on its way there: a restart would only be the same motion again
         if (headingTo == to && job?.isActive == true) return
         job?.cancel()

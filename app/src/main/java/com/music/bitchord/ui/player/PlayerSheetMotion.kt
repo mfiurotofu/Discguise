@@ -193,7 +193,9 @@ class PlayerSheetMotion(
      * pressed twice, say — restarted the slide from a standstill where it
      * stood, a visible stall halfway home.
      */
-    private var closing by mutableStateOf(false)
+    /** True from the start of a close until the sheet has gone; the host reads it for the status bar's instant restore. */
+    var closing by mutableStateOf(false)
+        private set
 
     /** On its way down, about to be, or pulled off its place by a finger: see [PlayerDock.leaving]. */
     val leaving: Boolean by derivedStateOf {
