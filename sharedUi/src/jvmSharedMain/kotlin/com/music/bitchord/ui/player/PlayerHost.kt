@@ -290,6 +290,15 @@ object PlayerPlatform {
     }
 }
 
+/** The main player's controls the listener can choose to show or hide. */
+enum class PlayerControlVis { LYRICS, QUEUE, OUTPUT, LIKE, SHUFFLE, REPEAT }
+
+/** The song menu's principal rows the listener can choose to hide. */
+enum class PlayerDetailsActionVis {
+    RATE, SHARE, ADD_TO_PLAYLIST, SELECT_SONG, START_RADIO, PLAY_NEXT,
+    ADD_TO_QUEUE, MANAGE_DOWNLOAD, REPAIR_METADATA, SONG_INFO, OPEN_ALBUM, OPEN_ARTIST,
+}
+
 /** The settings the player reads, named and typed as the phone's AppSettings has them. */
 interface PlayerSettingsSource {
     val animatedCanvas: StateFlow<Boolean>
@@ -367,6 +376,48 @@ interface PlayerSettingsSource {
     val syncedLyrics: StateFlow<Boolean>
     val translationLanguage: StateFlow<String>
     val versionAlignmentInProgress: StateFlow<Boolean>
+
+    // ---- The player's fine measurements and switches ----
+    // One value per row of the screen-settings port: the screens read the
+    // number or the switch from here rather than holding it as a constant.
+    // Every default is the player's shipped behaviour, so a fresh install
+    // with none of these touched looks and acts exactly as before.
+    val playerTitleFontSizeSp: StateFlow<Float>
+    val playerArtistFontSizeSp: StateFlow<Float>
+    val playerPlayPauseIconSizeDp: StateFlow<Float>
+    val playerSeekBarThicknessDp: StateFlow<Int>
+    val playerVolumeBarThicknessDp: StateFlow<Int>
+    val playerActionButtonSpacingDp: StateFlow<Float>
+    val playerTransportButtonSpacingDp: StateFlow<Float>
+    val playerBottomActionsVerticalOffsetDp: StateFlow<Int>
+    val playerTransportVerticalOffsetDp: StateFlow<Int>
+    val playerSeekBarVerticalOffsetDp: StateFlow<Int>
+    val playerVolumeBarVerticalOffsetDp: StateFlow<Int>
+    val playerLyricsStripVerticalOffsetDp: StateFlow<Int>
+    val playerOuterActionControlScale: StateFlow<Float>
+    val hidePlayerArtist: StateFlow<Boolean>
+    val hidePlayerHeaderDuringLyrics: StateFlow<Boolean>
+    val hideUnknownPlayerArtist: StateFlow<Boolean>
+    val hideLosslessLabel: StateFlow<Boolean>
+    /** The status bar's master switch: false hides it across the whole app. */
+    val showStatusBar: StateFlow<Boolean>
+    /** Restore the status bar the moment the player starts closing, not when it has gone. */
+    val instantStatusBarOnPlayerClose: StateFlow<Boolean>
+    /** True while the player's sheet is on its way down; driven by the host's sheet motion. */
+    val playerClosing: StateFlow<Boolean>
+    val centerPlayerTrackInfo: StateFlow<Boolean>
+    val keepArtworkFullSizeWhenPaused: StateFlow<Boolean>
+    val expandFullScreenArtworkWhenVolumeBarHidden: StateFlow<Boolean>
+    val artworkTapOpensLyrics: StateFlow<Boolean>
+    val autoShowLyricsOnPlayback: StateFlow<Boolean>
+    val playerGesturesEnabled: StateFlow<Boolean>
+    val playerPlayPauseAnimation: StateFlow<Boolean>
+    val playerSkipAnimations: StateFlow<Boolean>
+    val playerArtworkTransition: StateFlow<Boolean>
+    val repeatButtonUsesReferenceIcon: StateFlow<Boolean>
+    val visiblePlayerControls: StateFlow<Set<PlayerControlVis>>
+    /** How hard the player's full-cover backdrop is blurred, in dp. */
+    val artworkBackdropBlurDp: StateFlow<Float>
 
     fun setLastPlayerScreen(value: LastPlayerScreen)
     fun setLyricsOffsetMs(value: Int)
