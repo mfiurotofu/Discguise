@@ -603,19 +603,25 @@ internal fun CurrentLyricStrip(
                         .align(align),
                 )
             } else if (lyricsUnavailable) {
-                LyricsUnavailableLine(
-                    trackKey = trackKey,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(align),
-                )
+                val hideUnavailable by PlayerSettings.hideLyricsUnavailableLabel.collectAsStateWithLifecycle()
+                if (!hideUnavailable) {
+                    LyricsUnavailableLine(
+                        trackKey = trackKey,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(align),
+                    )
+                }
             } else {
-                LyricsLoadingLine(
-                    text = loadingText,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(align),
-                )
+                val hideStatus by PlayerSettings.hideLyricsStatusText.collectAsStateWithLifecycle()
+                if (!hideStatus) {
+                    LyricsLoadingLine(
+                        text = loadingText,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(align),
+                    )
+                }
             }
         }
     }
@@ -1490,11 +1496,12 @@ internal fun TranslationToggleButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val loading = state is LyricsTranslationUiState.Loading
+    val hideProgress by PlayerSettings.hideLyricsTranslationProgress.collectAsStateWithLifecycle()
+    val loading = state is LyricsTranslationUiState.Loading && !hideProgress
     LyricsDisc(
         icon = Icons.Rounded.Translate,
         contentDescription = stringResource(if (showingTranslation) Res.string.show_original_lyrics else Res.string.translate_lyrics),
-        active = showingTranslation || loading,
+        active = showingTranslation || state is LyricsTranslationUiState.Loading,
         dimmed = !enabled || state is LyricsTranslationUiState.SameLanguage,
         loading = loading,
         enabled = enabled,
@@ -1803,6 +1810,8 @@ internal fun LyricsPanel(
     }
 
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val lyricsFontScale by PlayerSettings.lyricsFontScale.collectAsStateWithLifecycle()
+    val lyricsTextAlignment by PlayerSettings.lyricsTextAlignment.collectAsStateWithLifecycle()
     val lyricsBlur by PlayerSettings.lyricsBlur.collectAsStateWithLifecycle()
     val lyricsBlurAmount by PlayerSettings.lyricsBlurAmount.collectAsStateWithLifecycle()
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -2168,19 +2177,28 @@ internal fun LyricsPanel(
                 }
             } else {
                 val alignEnd = duet && line.alignment == LyricAlignment.End
+                // The alignment the setting names, or — on LANE, the shipped
+                // behaviour — the line's own: a duet's second voice to the
+                // end of its lane, everything else to the start of its.
+                val lineAlign = when (lyricsTextAlignment) {
+                    LyricsTextAlignment.LEFT -> TextAlign.Left
+                    LyricsTextAlignment.CENTER -> TextAlign.Center
+                    LyricsTextAlignment.RIGHT -> TextAlign.Right
+                    LyricsTextAlignment.LANE -> if (alignEnd) TextAlign.End else TextAlign.Start
+                }
                 val style = if (isSynced) {
                     MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 34.sp,
-                        lineHeight = 41.sp,
+                        fontSize = (34f * lyricsFontScale).sp,
+                        lineHeight = (41f * lyricsFontScale).sp,
                         fontWeight = FontWeight.ExtraBold,
-                        textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
+                        textAlign = lineAlign,
                     )
                 } else {
                     MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 30.sp,
-                        lineHeight = 38.sp,
+                        fontSize = (30f * lyricsFontScale).sp,
+                        lineHeight = (38f * lyricsFontScale).sp,
                         fontWeight = FontWeight.ExtraBold,
-                        textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
+                        textAlign = lineAlign,
                     )
                 }
                 // The stack sits fractionally back and the playing line comes

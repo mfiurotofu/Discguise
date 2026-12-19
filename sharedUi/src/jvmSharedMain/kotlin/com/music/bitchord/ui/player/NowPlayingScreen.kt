@@ -66,6 +66,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
@@ -1573,8 +1574,9 @@ fun NowPlayingScreen(
     // recomposition: this is a piece of state on the window, not a per-frame
     // value, and the panel now outlives a track change (see above), so there is
     // no longer a whole-player recomposition standing behind it as a backstop.
+    val keepScreenOnDuringLyrics by PlayerSettings.keepScreenOnDuringLyrics.collectAsStateWithLifecycle()
     if (!previewMode) {
-        KeepScreenOn(enabled = lyricsOpen)
+        KeepScreenOn(enabled = lyricsOpen && keepScreenOnDuringLyrics)
 
         // Back out of full screen to the player, as its corner button does, rather
         // than past it to the mini player: with the phone lying flat no sensor
@@ -4990,6 +4992,25 @@ fun NowPlayingScreen(
                                 .offset(y = 6.dp)
                                 .padding(vertical = 4.dp),
                         )
+                    }
+                    if (lyricsOpen) {
+                        val showLyricsCloseButton by PlayerSettings.showLyricsCloseButton.collectAsStateWithLifecycle()
+                        if (showLyricsCloseButton) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Spacer(Modifier.weight(1f))
+                                IconButton(onClick = closeLyrics) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = stringResource(Res.string.close_lyrics),
+                                        tint = chromeWhite(0.75f),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                        }
                     }
                     }
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
