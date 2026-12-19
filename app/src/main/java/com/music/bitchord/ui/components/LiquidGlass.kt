@@ -338,7 +338,10 @@ fun Modifier.liquidGlass(
 ): Modifier {
     if (!isGlassSupported()) return this
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    if (reduceDynamicBlur) {
+    val liquidGlassOn by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+    // The plain standing the reduced-blur path takes, for the listener who
+    // turned the glass itself off: same surface, same rim, no film.
+    if (reduceDynamicBlur || !liquidGlassOn) {
         return background(MaterialTheme.colorScheme.surface, shape)
             .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
     }
@@ -408,9 +411,9 @@ fun Modifier.liquidGlass(
  * bar, the player's card — is drawn with this.
  */
 @Composable
-fun Modifier.navGlass(shape: CornerBasedShape): Modifier = liquidGlass(
+fun Modifier.navGlass(shape: CornerBasedShape, surfaceTint: Color? = null): Modifier = liquidGlass(
     shape = shape,
-    surfaceTint = navGlassTint(),
+    surfaceTint = surfaceTint ?: navGlassTint(),
     rim = NAV_GLASS_RIM,
     depth = NAV_GLASS_DEPTH,
     blur = NAV_GLASS_BLUR,
