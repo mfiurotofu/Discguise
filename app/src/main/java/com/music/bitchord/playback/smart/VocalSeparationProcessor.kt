@@ -51,7 +51,10 @@ internal object VocalSeparationProcessor {
             "ボーカルモデルがありません。Automix エンジンがこの端末に入っていません。"
         }
         check(modelFile.length() in 1..MAX_MODEL_BYTES) { "モデルファイルのサイズが上限を超えています。" }
-        val source: MediaDataSource = LocalAudioSource.open(context.contentResolver, sourceUri)
+        // One open per extractor pass (see LocalAudioSource.open): the
+        // duration probe below and each region decode in the loop take a
+        // fresh source rather than sharing one across extractors.
+        val probe: MediaDataSource = LocalAudioSource.open(context.contentResolver, sourceUri)
             ?: throw IOException("音源ファイルを開けません。")
         val coroutineJob = currentCoroutineContext()[Job]
         val tracker = VocalTracker(
@@ -61,7 +64,7 @@ internal object VocalSeparationProcessor {
         val writers = mutableListOf<StemWavWriter>()
         var succeeded = false
         try {
-            val duration = AudioDecoder.containerDurationSeconds(source)
+            val duration = probe.use { AudioDecoder.containerDurationSeconds(it) }
                 ?: throw IOException("音源の長さを取得できません。")
             require(duration.isFinite() && duration > 0.0 && duration <= MAX_DURATION_SECONDS) {
                 "2時間を超える音源は一度に分離できません。"
@@ -92,12 +95,14 @@ internal object VocalSeparationProcessor {
                 val coreEnd = minOf(duration, coreStart + CORE_SECONDS)
                 val decodeStart = maxOf(0.0, coreStart - CONTEXT_SECONDS)
                 val decodeEnd = minOf(duration, coreEnd + CONTEXT_SECONDS)
-                val decoded = AudioDecoder.decodeRegionStereo(
-                    source = source,
-                    startSeconds = decodeStart,
-                    endSeconds = decodeEnd,
-                    abort = { coroutineJob?.isActive == false },
-                ) ?: run {
+                val decoded = LocalAudioSource.open(context.contentResolver, sourceUri)?.use { regionSource ->
+                    AudioDecoder.decodeRegionStereo(
+                        source = regionSource,
+                        startSeconds = decodeStart,
+                        endSeconds = decodeEnd,
+                        abort = { coroutineJob?.isActive == false },
+                    )
+                } ?: run {
                     currentCoroutineContext().ensureActive()
                     throw IOException("音源の一部をデコードできませんでした。")
                 }
@@ -144,7 +149,6 @@ internal object VocalSeparationProcessor {
             writers.map(StemWavWriter::uri)
         } finally {
             tracker.release()
-            source.close()
             if (!succeeded) writers.forEach(StemWavWriter::discard)
         }
     }

@@ -483,21 +483,29 @@ object LocalHomeAi {
         val start = 0.0
         val cueEnd: Double? = null
         val metadataDuration = song.durationMillis().takeIf { it > 0L }?.div(1000.0)
-        val source = LocalAudioSource.open(context.contentResolver, audioUri)
-        val audioSegments = if (source != null) {
-            source.use { dataSource ->
-                val containerDuration = AudioDecoder.containerDurationSeconds(dataSource)
-                val end = listOfNotNull(containerDuration, cueEnd, metadataDuration?.let { start + it })
-                    .minOrNull() ?: (start + ANALYSIS_WINDOW_SECONDS)
-                analysisWindows(start, end).mapNotNull { (regionStart, regionEnd) ->
-                    operationContext.ensureActive()
-                    // Upstream falls back to an FFmpegKit decoder here; this fork
-                    // carries no FFmpegKit, so an undecodable region simply
-                    // leaves the track unclassified (and marked failed).
-                    val decoded = AudioDecoder.decodeRegion(dataSource, regionStart, regionEnd) { !operationContext.isActive }
-                        ?: return@mapNotNull null
-                    resample(decoded.first.samples, decoded.first.sampleRate)
-                }
+        // One open per extractor pass, never one source shared across
+        // passes (see LocalAudioSource.open): the duration probe and each
+        // decode below take a fresh source, because a source reused after
+        // an extractor has had it can be found already closed — and every
+        // read then fails EBADF until the track is given up on.
+        val probe = LocalAudioSource.open(context.contentResolver, audioUri)
+        val audioSegments = if (probe != null) {
+            val containerDuration = probe.use { dataSource ->
+                AudioDecoder.containerDurationSeconds(dataSource)
+            }
+            val end = listOfNotNull(containerDuration, cueEnd, metadataDuration?.let { start + it })
+                .minOrNull() ?: (start + ANALYSIS_WINDOW_SECONDS)
+            analysisWindows(start, end).mapNotNull { (regionStart, regionEnd) ->
+                operationContext.ensureActive()
+                // Upstream falls back to an FFmpegKit decoder here; this fork
+                // carries no FFmpegKit, so an undecodable region simply
+                // leaves the track unclassified (and marked failed).
+                val decoded = LocalAudioSource.open(context.contentResolver, audioUri)
+                    ?.use { dataSource ->
+                        AudioDecoder.decodeRegion(dataSource, regionStart, regionEnd) { !operationContext.isActive }
+                    }
+                    ?: return@mapNotNull null
+                resample(decoded.first.samples, decoded.first.sampleRate)
             }
         } else {
             val end = min(
