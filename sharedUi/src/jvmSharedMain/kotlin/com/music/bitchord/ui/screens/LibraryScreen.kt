@@ -526,7 +526,6 @@ internal fun LibraryGridShelf(
  * Everything a Library shelf's "Show all" opens onto — the same cards, at the
  * same [libraryGrid] width, run down the screen instead of stopping at one row.
  */
-@Composable
 /**
  * [content] with the lists' bounce past their ends stood down, for the
  * listener who asked the Library to stop at its edges: the app-wide iOS
@@ -541,6 +540,7 @@ private fun LibraryScrollBounds(stop: Boolean, content: @Composable () -> Unit) 
     }
 }
 
+@Composable
 fun LibraryGridPage(
     shelf: HomeShelf,
     gridState: LazyGridState,
