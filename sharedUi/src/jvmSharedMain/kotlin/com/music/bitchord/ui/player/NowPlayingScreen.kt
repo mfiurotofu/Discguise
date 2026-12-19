@@ -64,6 +64,7 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
@@ -1515,8 +1516,9 @@ fun NowPlayingScreen(
     // recomposition: this is a piece of state on the window, not a per-frame
     // value, and the panel now outlives a track change (see above), so there is
     // no longer a whole-player recomposition standing behind it as a backstop.
+    val keepScreenOnDuringLyrics by PlayerSettings.keepScreenOnDuringLyrics.collectAsStateWithLifecycle()
     if (!previewMode) {
-        KeepScreenOn(enabled = lyricsOpen)
+        KeepScreenOn(enabled = lyricsOpen && keepScreenOnDuringLyrics)
 
         // Back out of full screen to the player, as its corner button does, rather
         // than past it to the mini player: with the phone lying flat no sensor
@@ -4660,18 +4662,33 @@ fun NowPlayingScreen(
                         )
                     }
                     if (lyricsOpen) {
+                        val showLyricsCloseButton by PlayerSettings.showLyricsCloseButton.collectAsStateWithLifecycle()
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                         LyricsStatusWithChange(
                             status = lyricsTranslation.status,
                             onStatusClick = { showLyricsProviders = true },
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .weight(1f)
                                 // Where the slot is gone the label is taller than it and rises over the title's gap, so the
                                 // controls keep their height.
                                 .then(if (hideMiniLyrics) Modifier.wrapContentHeight(align = Alignment.Bottom, unbounded = true) else Modifier)
                                 .offset(y = 6.dp)
                                 .padding(vertical = 4.dp),
                         )
-                    }
+                        if (showLyricsCloseButton) {
+                            IconButton(onClick = closeLyrics) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = stringResource(Res.string.close_lyrics),
+                                    tint = chromeWhite(0.75f),
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                        }
                     }
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
                     Box(Modifier.offset(y = seekBarOffsetDp.dp)) {
