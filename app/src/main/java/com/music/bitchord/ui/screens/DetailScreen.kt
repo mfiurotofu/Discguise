@@ -415,6 +415,7 @@ fun DetailScreen(
      */
     reorder: (@Composable (ArtworkPalette) -> Unit)? = null,
 ) {
+    val favoriteSongSort by AppSettings.libraryFavoriteSongSort.collectAsStateWithLifecycle()
     val rawSongs = (page.songs as? UiState.Success)?.data.orEmpty()
     // A folder keeps its own sort — the one its top bar menu sets — rather
     // than the per-page one a release takes.
@@ -459,7 +460,6 @@ fun DetailScreen(
     // Secondary provider: handwritten signature from the user's own
     // artist-signature API. Drawn only when Apple has no title logo.
     val signatureEnabled by AppSettings.signatureApiEnabled.collectAsStateWithLifecycle()
-    val favoriteSongSort by AppSettings.libraryFavoriteSongSort.collectAsStateWithLifecycle()
     val gridColumnOverrides by AppSettings.gridColumns.collectAsStateWithLifecycle()
     val showCollectionArtwork by AppSettings.showCollectionSongArtwork.collectAsStateWithLifecycle()
     val showPlaylistArtwork by AppSettings.showPlaylistSongArtwork.collectAsStateWithLifecycle()
