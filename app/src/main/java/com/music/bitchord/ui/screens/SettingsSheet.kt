@@ -9,6 +9,8 @@ import com.halilibo.richtext.ui.material3.RichText
 import com.music.bitchord.data.ReleaseNotes
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.icons.SfIcons
+import com.music.bitchord.ui.player.PlayerControlVis
+import com.music.bitchord.ui.player.PlayerDetailsActionVis
 import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
 import androidx.annotation.StringRes
@@ -337,6 +339,44 @@ fun SettingsScreen(
     val sponsorBlockEnabled by AppSettings.sponsorBlockEnabled.collectAsStateWithLifecycle()
     val sponsorBlockCategories by AppSettings.sponsorBlockCategories.collectAsStateWithLifecycle()
     val showEmbeddedComment by AppSettings.showEmbeddedComment.collectAsStateWithLifecycle()
+    val playerTitleFontSizeSp by AppSettings.playerTitleFontSizeSp.collectAsStateWithLifecycle()
+    val playerArtistFontSizeSp by AppSettings.playerArtistFontSizeSp.collectAsStateWithLifecycle()
+    val playerPlayPauseIconSizeDp by AppSettings.playerPlayPauseIconSizeDp.collectAsStateWithLifecycle()
+    val playerSeekBarThicknessDp by AppSettings.playerSeekBarThicknessDp.collectAsStateWithLifecycle()
+    val playerVolumeBarThicknessDp by AppSettings.playerVolumeBarThicknessDp.collectAsStateWithLifecycle()
+    val playerActionButtonSpacingDp by AppSettings.playerActionButtonSpacingDp.collectAsStateWithLifecycle()
+    val playerTransportButtonSpacingDp by AppSettings.playerTransportButtonSpacingDp.collectAsStateWithLifecycle()
+    val playerBottomActionsVerticalOffsetDp by AppSettings.playerBottomActionsVerticalOffsetDp.collectAsStateWithLifecycle()
+    val playerTransportVerticalOffsetDp by AppSettings.playerTransportVerticalOffsetDp.collectAsStateWithLifecycle()
+    val playerSeekBarVerticalOffsetDp by AppSettings.playerSeekBarVerticalOffsetDp.collectAsStateWithLifecycle()
+    val playerVolumeBarVerticalOffsetDp by AppSettings.playerVolumeBarVerticalOffsetDp.collectAsStateWithLifecycle()
+    val playerLyricsStripVerticalOffsetDp by AppSettings.playerLyricsStripVerticalOffsetDp.collectAsStateWithLifecycle()
+    val playerOuterActionControlScale by AppSettings.playerOuterActionControlScale.collectAsStateWithLifecycle()
+    val albumDetailPlayButtonScale by AppSettings.albumDetailPlayButtonScale.collectAsStateWithLifecycle()
+    val playlistDetailPlayButtonScale by AppSettings.playlistDetailPlayButtonScale.collectAsStateWithLifecycle()
+    val artworkBackdropBlurDp by AppSettings.artworkBackdropBlurDp.collectAsStateWithLifecycle()
+    val fullBleedArtworkBottomBlurStrengthDp by AppSettings.fullBleedArtworkBottomBlurStrengthDp.collectAsStateWithLifecycle()
+    val hidePlayerArtist by AppSettings.hidePlayerArtist.collectAsStateWithLifecycle()
+    val hidePlayerHeaderDuringLyrics by AppSettings.hidePlayerHeaderDuringLyrics.collectAsStateWithLifecycle()
+    val hideUnknownPlayerArtist by AppSettings.hideUnknownPlayerArtist.collectAsStateWithLifecycle()
+    val hideLosslessLabel by AppSettings.hideLosslessLabel.collectAsStateWithLifecycle()
+    val showStatusBar by AppSettings.showStatusBar.collectAsStateWithLifecycle()
+    val instantStatusBarOnPlayerClose by AppSettings.instantStatusBarOnPlayerClose.collectAsStateWithLifecycle()
+    val centerPlayerTrackInfo by AppSettings.centerPlayerTrackInfo.collectAsStateWithLifecycle()
+    val keepArtworkFullSizeWhenPaused by AppSettings.keepArtworkFullSizeWhenPaused.collectAsStateWithLifecycle()
+    val expandFullScreenArtworkWhenVolumeBarHidden by AppSettings.expandFullScreenArtworkWhenVolumeBarHidden.collectAsStateWithLifecycle()
+    val artworkTapOpensLyrics by AppSettings.artworkTapOpensLyrics.collectAsStateWithLifecycle()
+    val autoShowLyricsOnPlayback by AppSettings.autoShowLyricsOnPlayback.collectAsStateWithLifecycle()
+    val playerGesturesEnabled by AppSettings.playerGesturesEnabled.collectAsStateWithLifecycle()
+    val playerPlayPauseAnimation by AppSettings.playerPlayPauseAnimation.collectAsStateWithLifecycle()
+    val playerSkipAnimations by AppSettings.playerSkipAnimations.collectAsStateWithLifecycle()
+    val playerArtworkTransition by AppSettings.playerArtworkTransition.collectAsStateWithLifecycle()
+    val repeatButtonUsesReferenceIcon by AppSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
+    val frostedPlayerDetails by AppSettings.frostedPlayerDetails.collectAsStateWithLifecycle()
+    val largerFullBleedArtwork by AppSettings.largerFullBleedArtwork.collectAsStateWithLifecycle()
+    val detailsSheetArtworkBackdrop by AppSettings.detailsSheetArtworkBackdrop.collectAsStateWithLifecycle()
+    val visiblePlayerControls by AppSettings.visiblePlayerControls.collectAsStateWithLifecycle()
+    val hiddenPlayerDetailsActions by AppSettings.hiddenPlayerDetailsActions.collectAsStateWithLifecycle()
     val homeAnalysisEnabled by AppSettings.homeAnalysisEnabled.collectAsStateWithLifecycle()
     val replayGainAlbumMode by AppSettings.replayGainAlbumMode.collectAsStateWithLifecycle()
     val replayGainLevelingMode by AppSettings.replayGainLevelingMode.collectAsStateWithLifecycle()
@@ -2270,6 +2310,531 @@ fun SettingsScreen(
                         onSliderValue = { AppSettings.setGlassOpacity((it * 20).roundToInt() / 20f * 1.5f) },
                         valueRange = 0f..1f,
                         steps = 19,
+                    )
+                }
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_player_sizes),
+            dividerStart = ROW_INSET,
+        ) {
+            val titleFontSizeTitle = stringResource(R.string.ps_title_font_size)
+            row(titleFontSizeTitle, "player", "title", "font", "size", "text") {
+                SliderRow(
+                    title = titleFontSizeTitle,
+                    value = "${playerTitleFontSizeSp.roundToInt()} sp",
+                    sliderValue = playerTitleFontSizeSp,
+                    onSliderValue = { AppSettings.setPlayerTitleFontSizeSp(it) },
+                    valueRange = 12f..36f,
+                    steps = 0,
+                )
+            }
+            val artistFontSizeTitle = stringResource(R.string.ps_artist_font_size)
+            row(artistFontSizeTitle, "player", "artist", "font", "size", "text") {
+                SliderRow(
+                    title = artistFontSizeTitle,
+                    value = "${playerArtistFontSizeSp.roundToInt()} sp",
+                    sliderValue = playerArtistFontSizeSp,
+                    onSliderValue = { AppSettings.setPlayerArtistFontSizeSp(it) },
+                    valueRange = 12f..36f,
+                    steps = 0,
+                )
+            }
+            val playPauseIconSizeTitle = stringResource(R.string.ps_play_pause_icon_size)
+            row(playPauseIconSizeTitle, "player", "play", "pause", "button", "size") {
+                SliderRow(
+                    title = playPauseIconSizeTitle,
+                    value = "${playerPlayPauseIconSizeDp.roundToInt()} dp",
+                    sliderValue = playerPlayPauseIconSizeDp,
+                    onSliderValue = { AppSettings.setPlayerPlayPauseIconSizeDp(it) },
+                    valueRange = 40f..78f,
+                    steps = 0,
+                )
+            }
+            val seekBarThicknessTitle = stringResource(R.string.ps_seek_bar_thickness)
+            row(seekBarThicknessTitle, "player", "seek", "scrubber", "thickness", "bar") {
+                SliderRow(
+                    title = seekBarThicknessTitle,
+                    value = "${playerSeekBarThicknessDp} dp",
+                    sliderValue = playerSeekBarThicknessDp.toFloat(),
+                    onSliderValue = { AppSettings.setPlayerSeekBarThicknessDp(it.roundToInt()) },
+                    valueRange = 2f..14f,
+                    steps = 11,
+                )
+            }
+            val volumeBarThicknessTitle = stringResource(R.string.ps_volume_bar_thickness)
+            row(volumeBarThicknessTitle, "player", "volume", "thickness", "bar") {
+                SliderRow(
+                    title = volumeBarThicknessTitle,
+                    value = "${playerVolumeBarThicknessDp} dp",
+                    sliderValue = playerVolumeBarThicknessDp.toFloat(),
+                    onSliderValue = { AppSettings.setPlayerVolumeBarThicknessDp(it.roundToInt()) },
+                    valueRange = 2f..14f,
+                    steps = 11,
+                )
+            }
+            val actionButtonSpacingTitle = stringResource(R.string.ps_action_button_spacing)
+            row(actionButtonSpacingTitle, "player", "action", "buttons", "spacing", "bottom") {
+                SliderRow(
+                    title = actionButtonSpacingTitle,
+                    value = "${playerActionButtonSpacingDp.roundToInt()} dp",
+                    sliderValue = playerActionButtonSpacingDp,
+                    onSliderValue = { AppSettings.setPlayerActionButtonSpacingDp(it) },
+                    valueRange = 0f..160f,
+                    steps = 0,
+                )
+            }
+            val transportButtonSpacingTitle = stringResource(R.string.ps_transport_button_spacing)
+            row(transportButtonSpacingTitle, "player", "transport", "buttons", "spacing") {
+                SliderRow(
+                    title = transportButtonSpacingTitle,
+                    value = "${playerTransportButtonSpacingDp.roundToInt()} dp",
+                    sliderValue = playerTransportButtonSpacingDp,
+                    onSliderValue = { AppSettings.setPlayerTransportButtonSpacingDp(it) },
+                    valueRange = 0f..160f,
+                    steps = 0,
+                )
+            }
+            val bottomActionsOffsetTitle = stringResource(R.string.ps_bottom_actions_offset)
+            row(bottomActionsOffsetTitle, "player", "bottom", "offset", "vertical") {
+                SliderRow(
+                    title = bottomActionsOffsetTitle,
+                    value = "${playerBottomActionsVerticalOffsetDp} dp",
+                    sliderValue = playerBottomActionsVerticalOffsetDp.toFloat(),
+                    onSliderValue = { AppSettings.setPlayerBottomActionsVerticalOffsetDp(it.roundToInt()) },
+                    valueRange = -160f..160f,
+                    steps = 0,
+                )
+            }
+            val transportOffsetTitle = stringResource(R.string.ps_transport_offset)
+            row(transportOffsetTitle, "player", "transport", "offset", "vertical") {
+                SliderRow(
+                    title = transportOffsetTitle,
+                    value = "${playerTransportVerticalOffsetDp} dp",
+                    sliderValue = playerTransportVerticalOffsetDp.toFloat(),
+                    onSliderValue = { AppSettings.setPlayerTransportVerticalOffsetDp(it.roundToInt()) },
+                    valueRange = -160f..160f,
+                    steps = 0,
+                )
+            }
+            val seekBarOffsetTitle = stringResource(R.string.ps_seek_bar_offset)
+            row(seekBarOffsetTitle, "player", "seek", "scrubber", "offset", "vertical") {
+                SliderRow(
+                    title = seekBarOffsetTitle,
+                    value = "${playerSeekBarVerticalOffsetDp} dp",
+                    sliderValue = playerSeekBarVerticalOffsetDp.toFloat(),
+                    onSliderValue = { AppSettings.setPlayerSeekBarVerticalOffsetDp(it.roundToInt()) },
+                    valueRange = -160f..160f,
+                    steps = 0,
+                )
+            }
+            val volumeBarOffsetTitle = stringResource(R.string.ps_volume_bar_offset)
+            row(volumeBarOffsetTitle, "player", "volume", "offset", "vertical") {
+                SliderRow(
+                    title = volumeBarOffsetTitle,
+                    value = "${playerVolumeBarVerticalOffsetDp} dp",
+                    sliderValue = playerVolumeBarVerticalOffsetDp.toFloat(),
+                    onSliderValue = { AppSettings.setPlayerVolumeBarVerticalOffsetDp(it.roundToInt()) },
+                    valueRange = -96f..16f,
+                    steps = 0,
+                )
+            }
+            val lyricsStripOffsetTitle = stringResource(R.string.ps_lyrics_strip_offset)
+            row(lyricsStripOffsetTitle, "player", "lyrics", "strip", "offset", "vertical") {
+                SliderRow(
+                    title = lyricsStripOffsetTitle,
+                    value = "${playerLyricsStripVerticalOffsetDp} dp",
+                    sliderValue = playerLyricsStripVerticalOffsetDp.toFloat(),
+                    onSliderValue = { AppSettings.setPlayerLyricsStripVerticalOffsetDp(it.roundToInt()) },
+                    valueRange = -80f..80f,
+                    steps = 0,
+                )
+            }
+            val outerActionScaleTitle = stringResource(R.string.ps_outer_action_scale)
+            row(outerActionScaleTitle, "player", "outer", "buttons", "scale", "size") {
+                SliderRow(
+                    title = outerActionScaleTitle,
+                    value = "%.2f".format(playerOuterActionControlScale),
+                    sliderValue = playerOuterActionControlScale,
+                    onSliderValue = { AppSettings.setPlayerOuterActionControlScale(it) },
+                    valueRange = 0.5f..1.6f,
+                    steps = 0,
+                )
+            }
+            val backdropBlurTitle = stringResource(R.string.ps_backdrop_blur)
+            row(backdropBlurTitle, "player", "backdrop", "blur", "background", "artwork") {
+                SliderRow(
+                    title = backdropBlurTitle,
+                    value = "${artworkBackdropBlurDp.roundToInt()} dp",
+                    sliderValue = artworkBackdropBlurDp,
+                    onSliderValue = { AppSettings.setArtworkBackdropBlurDp(it) },
+                    valueRange = 0f..128f,
+                    steps = 0,
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_player_display),
+            dividerStart = ROW_INSET,
+        ) {
+            val hidePlayerArtistTitle = stringResource(R.string.ps_hide_player_artist)
+            row(hidePlayerArtistTitle, "player", "artist", "hide") {
+                SettingsRow(
+                    title = hidePlayerArtistTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hidePlayerArtist,
+                            onCheckedChange = AppSettings::setHidePlayerArtist,
+                        )
+                    },
+                    onClick = { AppSettings.setHidePlayerArtist(!hidePlayerArtist) },
+                )
+            }
+            val hidePlayerHeaderTitle = stringResource(R.string.ps_hide_player_header_during_lyrics)
+            row(hidePlayerHeaderTitle, "player", "header", "lyrics", "hide") {
+                SettingsRow(
+                    title = hidePlayerHeaderTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hidePlayerHeaderDuringLyrics,
+                            onCheckedChange = AppSettings::setHidePlayerHeaderDuringLyrics,
+                        )
+                    },
+                    onClick = { AppSettings.setHidePlayerHeaderDuringLyrics(!hidePlayerHeaderDuringLyrics) },
+                )
+            }
+            val hideUnknownArtistTitle = stringResource(R.string.ps_hide_unknown_player_artist)
+            row(hideUnknownArtistTitle, "player", "artist", "unknown", "hide") {
+                SettingsRow(
+                    title = hideUnknownArtistTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hideUnknownPlayerArtist,
+                            onCheckedChange = AppSettings::setHideUnknownPlayerArtist,
+                        )
+                    },
+                    onClick = { AppSettings.setHideUnknownPlayerArtist(!hideUnknownPlayerArtist) },
+                )
+            }
+            val hideLosslessTitle = stringResource(R.string.ps_hide_lossless_label)
+            row(hideLosslessTitle, "player", "lossless", "badge", "hide", "quality") {
+                SettingsRow(
+                    title = hideLosslessTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = hideLosslessLabel,
+                            onCheckedChange = AppSettings::setHideLosslessLabel,
+                        )
+                    },
+                    onClick = { AppSettings.setHideLosslessLabel(!hideLosslessLabel) },
+                )
+            }
+            val showStatusBarRowTitle = stringResource(R.string.ps_show_status_bar)
+            row(showStatusBarRowTitle, "status bar", "system", "show") {
+                SettingsRow(
+                    title = showStatusBarRowTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = showStatusBar,
+                            onCheckedChange = AppSettings::setShowStatusBar,
+                        )
+                    },
+                    onClick = { AppSettings.setShowStatusBar(!showStatusBar) },
+                )
+            }
+            val instantStatusBarTitle = stringResource(R.string.ps_instant_status_bar)
+            row(instantStatusBarTitle, "status bar", "player", "close", "restore") {
+                SettingsRow(
+                    title = instantStatusBarTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = instantStatusBarOnPlayerClose,
+                            onCheckedChange = AppSettings::setInstantStatusBarOnPlayerClose,
+                        )
+                    },
+                    onClick = { AppSettings.setInstantStatusBarOnPlayerClose(!instantStatusBarOnPlayerClose) },
+                )
+            }
+            val centerTrackInfoTitle = stringResource(R.string.ps_center_track_info)
+            row(centerTrackInfoTitle, "player", "title", "artist", "centre", "center") {
+                SettingsRow(
+                    title = centerTrackInfoTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = centerPlayerTrackInfo,
+                            onCheckedChange = AppSettings::setCenterPlayerTrackInfo,
+                        )
+                    },
+                    onClick = { AppSettings.setCenterPlayerTrackInfo(!centerPlayerTrackInfo) },
+                )
+            }
+            val keepArtworkFullSizeTitle = stringResource(R.string.ps_keep_artwork_full_size)
+            row(keepArtworkFullSizeTitle, "player", "artwork", "paused", "size") {
+                SettingsRow(
+                    title = keepArtworkFullSizeTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = keepArtworkFullSizeWhenPaused,
+                            onCheckedChange = AppSettings::setKeepArtworkFullSizeWhenPaused,
+                        )
+                    },
+                    onClick = { AppSettings.setKeepArtworkFullSizeWhenPaused(!keepArtworkFullSizeWhenPaused) },
+                )
+            }
+            val expandArtworkVolumeTitle = stringResource(R.string.ps_expand_artwork_volume_hidden)
+            row(expandArtworkVolumeTitle, "player", "artwork", "volume", "full screen", "fullscreen") {
+                SettingsRow(
+                    title = expandArtworkVolumeTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = expandFullScreenArtworkWhenVolumeBarHidden,
+                            onCheckedChange = AppSettings::setExpandFullScreenArtworkWhenVolumeBarHidden,
+                        )
+                    },
+                    onClick = { AppSettings.setExpandFullScreenArtworkWhenVolumeBarHidden(!expandFullScreenArtworkWhenVolumeBarHidden) },
+                )
+            }
+            val artworkTapLyricsTitle = stringResource(R.string.ps_artwork_tap_opens_lyrics)
+            row(artworkTapLyricsTitle, "player", "artwork", "tap", "lyrics") {
+                SettingsRow(
+                    title = artworkTapLyricsTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = artworkTapOpensLyrics,
+                            onCheckedChange = AppSettings::setArtworkTapOpensLyrics,
+                        )
+                    },
+                    onClick = { AppSettings.setArtworkTapOpensLyrics(!artworkTapOpensLyrics) },
+                )
+            }
+            val autoShowLyricsTitle = stringResource(R.string.ps_auto_show_lyrics)
+            row(autoShowLyricsTitle, "player", "lyrics", "auto", "show") {
+                SettingsRow(
+                    title = autoShowLyricsTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = autoShowLyricsOnPlayback,
+                            onCheckedChange = AppSettings::setAutoShowLyricsOnPlayback,
+                        )
+                    },
+                    onClick = { AppSettings.setAutoShowLyricsOnPlayback(!autoShowLyricsOnPlayback) },
+                )
+            }
+            val playerGesturesTitle = stringResource(R.string.ps_player_gestures)
+            row(playerGesturesTitle, "player", "gestures", "swipe") {
+                SettingsRow(
+                    title = playerGesturesTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = playerGesturesEnabled,
+                            onCheckedChange = AppSettings::setPlayerGesturesEnabled,
+                        )
+                    },
+                    onClick = { AppSettings.setPlayerGesturesEnabled(!playerGesturesEnabled) },
+                )
+            }
+            val playPauseAnimationTitle = stringResource(R.string.ps_play_pause_animation)
+            row(playPauseAnimationTitle, "player", "play", "pause", "animation") {
+                SettingsRow(
+                    title = playPauseAnimationTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = playerPlayPauseAnimation,
+                            onCheckedChange = AppSettings::setPlayerPlayPauseAnimation,
+                        )
+                    },
+                    onClick = { AppSettings.setPlayerPlayPauseAnimation(!playerPlayPauseAnimation) },
+                )
+            }
+            val skipAnimationsTitle = stringResource(R.string.ps_skip_animations)
+            row(skipAnimationsTitle, "player", "skip", "animation") {
+                SettingsRow(
+                    title = skipAnimationsTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = playerSkipAnimations,
+                            onCheckedChange = AppSettings::setPlayerSkipAnimations,
+                        )
+                    },
+                    onClick = { AppSettings.setPlayerSkipAnimations(!playerSkipAnimations) },
+                )
+            }
+            val artworkTransitionTitle = stringResource(R.string.ps_artwork_transition)
+            row(artworkTransitionTitle, "player", "artwork", "transition", "animation") {
+                SettingsRow(
+                    title = artworkTransitionTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = playerArtworkTransition,
+                            onCheckedChange = AppSettings::setPlayerArtworkTransition,
+                        )
+                    },
+                    onClick = { AppSettings.setPlayerArtworkTransition(!playerArtworkTransition) },
+                )
+            }
+            val repeatReferenceIconTitle = stringResource(R.string.ps_repeat_reference_icon)
+            row(repeatReferenceIconTitle, "player", "repeat", "icon", "reference") {
+                SettingsRow(
+                    title = repeatReferenceIconTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = repeatButtonUsesReferenceIcon,
+                            onCheckedChange = AppSettings::setRepeatButtonUsesReferenceIcon,
+                        )
+                    },
+                    onClick = { AppSettings.setRepeatButtonUsesReferenceIcon(!repeatButtonUsesReferenceIcon) },
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_detail_pages),
+            dividerStart = ROW_INSET,
+        ) {
+            val albumPlayScaleTitle = stringResource(R.string.ps_album_play_scale)
+            row(albumPlayScaleTitle, "album", "detail", "play", "button", "scale", "size") {
+                SliderRow(
+                    title = albumPlayScaleTitle,
+                    value = "%.1f".format(albumDetailPlayButtonScale),
+                    sliderValue = albumDetailPlayButtonScale,
+                    onSliderValue = { AppSettings.setAlbumDetailPlayButtonScale(it) },
+                    valueRange = 0.9f..1.7f,
+                    steps = 7,
+                )
+            }
+            val playlistPlayScaleTitle = stringResource(R.string.ps_playlist_play_scale)
+            row(playlistPlayScaleTitle, "playlist", "detail", "play", "button", "scale", "size") {
+                SliderRow(
+                    title = playlistPlayScaleTitle,
+                    value = "%.1f".format(playlistDetailPlayButtonScale),
+                    sliderValue = playlistDetailPlayButtonScale,
+                    onSliderValue = { AppSettings.setPlaylistDetailPlayButtonScale(it) },
+                    valueRange = 0.9f..1.7f,
+                    steps = 7,
+                )
+            }
+            val bottomBlurTitle = stringResource(R.string.ps_bottom_blur)
+            row(bottomBlurTitle, "detail", "artwork", "blur", "sleeve", "full screen") {
+                SliderRow(
+                    title = bottomBlurTitle,
+                    value = "${fullBleedArtworkBottomBlurStrengthDp} dp",
+                    sliderValue = fullBleedArtworkBottomBlurStrengthDp.toFloat(),
+                    onSliderValue = { AppSettings.setFullBleedArtworkBottomBlurStrengthDp(it.roundToInt()) },
+                    valueRange = 0f..200f,
+                    steps = 0,
+                )
+            }
+            val largerFullBleedTitle = stringResource(R.string.ps_larger_full_bleed)
+            row(largerFullBleedTitle, "detail", "artwork", "larger", "full screen", "sleeve") {
+                SettingsRow(
+                    title = largerFullBleedTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = largerFullBleedArtwork,
+                            onCheckedChange = AppSettings::setLargerFullBleedArtwork,
+                        )
+                    },
+                    onClick = { AppSettings.setLargerFullBleedArtwork(!largerFullBleedArtwork) },
+                )
+            }
+            val frostedDetailsTitle = stringResource(R.string.ps_frosted_details)
+            row(frostedDetailsTitle, "song", "details", "info", "frosted", "glass") {
+                SettingsRow(
+                    title = frostedDetailsTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = frostedPlayerDetails,
+                            onCheckedChange = AppSettings::setFrostedPlayerDetails,
+                        )
+                    },
+                    onClick = { AppSettings.setFrostedPlayerDetails(!frostedPlayerDetails) },
+                )
+            }
+            val detailsBackdropTitle = stringResource(R.string.ps_details_backdrop)
+            row(detailsBackdropTitle, "song", "details", "info", "artwork", "backdrop", "background") {
+                SettingsRow(
+                    title = detailsBackdropTitle,
+                    trailing = {
+                        IosSwitch(
+                            checked = detailsSheetArtworkBackdrop,
+                            onCheckedChange = AppSettings::setDetailsSheetArtworkBackdrop,
+                        )
+                    },
+                    onClick = { AppSettings.setDetailsSheetArtworkBackdrop(!detailsSheetArtworkBackdrop) },
+                )
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_player_controls),
+            dividerStart = ROW_INSET,
+        ) {
+            PlayerControlVis.entries.forEach { control ->
+                val controlTitle = stringResource(
+                    when (control) {
+                        PlayerControlVis.LYRICS -> R.string.ps_control_lyrics
+                        PlayerControlVis.QUEUE -> R.string.ps_control_queue
+                        PlayerControlVis.OUTPUT -> R.string.ps_control_output
+                        PlayerControlVis.LIKE -> R.string.ps_control_like
+                        PlayerControlVis.SHUFFLE -> R.string.ps_control_shuffle
+                        PlayerControlVis.REPEAT -> R.string.ps_control_repeat
+                    },
+                )
+                val controlOn = control in visiblePlayerControls
+                row(controlTitle, "player", "controls", "show", "hide", "visible") {
+                    SettingsRow(
+                        title = controlTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = controlOn,
+                                onCheckedChange = { AppSettings.setPlayerControlVisible(control, it) },
+                            )
+                        },
+                        onClick = { AppSettings.setPlayerControlVisible(control, !controlOn) },
+                    )
+                }
+            }
+        }
+
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(
+            search,
+            header = stringResource(R.string.ps_group_song_menu),
+            dividerStart = ROW_INSET,
+        ) {
+            PlayerDetailsActionVis.entries.forEach { action ->
+                val actionTitle = stringResource(
+                    when (action) {
+                        PlayerDetailsActionVis.RATE -> R.string.ps_action_rate
+                        PlayerDetailsActionVis.SHARE -> R.string.ps_action_share
+                        PlayerDetailsActionVis.ADD_TO_PLAYLIST -> R.string.ps_action_add_to_playlist
+                        PlayerDetailsActionVis.SELECT_SONG -> R.string.ps_action_select_song
+                        PlayerDetailsActionVis.START_RADIO -> R.string.ps_action_start_radio
+                        PlayerDetailsActionVis.PLAY_NEXT -> R.string.ps_action_play_next
+                        PlayerDetailsActionVis.ADD_TO_QUEUE -> R.string.ps_action_add_to_queue
+                        PlayerDetailsActionVis.MANAGE_DOWNLOAD -> R.string.ps_action_manage_download
+                        PlayerDetailsActionVis.REPAIR_METADATA -> R.string.ps_action_repair_metadata
+                        PlayerDetailsActionVis.SONG_INFO -> R.string.ps_action_song_info
+                        PlayerDetailsActionVis.OPEN_ALBUM -> R.string.ps_action_open_album
+                        PlayerDetailsActionVis.OPEN_ARTIST -> R.string.ps_action_open_artist
+                    },
+                )
+                val actionOn = action !in hiddenPlayerDetailsActions
+                row(actionTitle, "song", "menu", "details", "show", "hide", "visible") {
+                    SettingsRow(
+                        title = actionTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = actionOn,
+                                onCheckedChange = { AppSettings.setPlayerDetailsActionVisible(action, it) },
+                            )
+                        },
+                        onClick = { AppSettings.setPlayerDetailsActionVisible(action, !actionOn) },
                     )
                 }
             }
