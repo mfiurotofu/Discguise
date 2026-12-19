@@ -1094,7 +1094,15 @@ fun NowPlayingScreen(
     // Composed only while the player is, so closing it brings the bar back.
     // The layout below reads [stableStatusBarInsets] and keeps its place.
     val hideStatusBar by PlayerSettings.hideStatusBar.collectAsStateWithLifecycle()
-    if (!previewMode) HideStatusBar(hideStatusBar)
+    val showStatusBar by PlayerSettings.showStatusBar.collectAsStateWithLifecycle()
+    val instantStatusBarOnPlayerClose by PlayerSettings.instantStatusBarOnPlayerClose.collectAsStateWithLifecycle()
+    val playerClosing by PlayerSettings.playerClosing.collectAsStateWithLifecycle()
+    // The master switch hides the bar here too; the instant-restore switch
+    // brings it back at the start of a close rather than when the sheet has
+    // gone (the dispose above is what brings it back otherwise).
+    if (!previewMode) HideStatusBar(
+        (hideStatusBar || !showStatusBar) && !(instantStatusBarOnPlayerClose && playerClosing),
+    )
 
     // Kept local to the player: a modal player is not in the page's Haze
     // source tree, so it needs its own source for the same frosted material as
@@ -1147,6 +1155,26 @@ fun NowPlayingScreen(
         onSeek(adjustedLyricsSeekTarget(lineTimeMs, lyricsOffsetMs))
     }
     val hideVolumeBar by PlayerSettings.hideVolumeBar.collectAsStateWithLifecycle()
+    // The ported fine settings: sizes, offsets and switches the parts below
+    // read instead of holding as constants. Every default is the shipped
+    // behaviour, so an untouched install draws this screen exactly as before.
+    val titleFontSizeSp by PlayerSettings.playerTitleFontSizeSp.collectAsStateWithLifecycle()
+    val artistFontSizeSp by PlayerSettings.playerArtistFontSizeSp.collectAsStateWithLifecycle()
+    val hidePlayerArtist by PlayerSettings.hidePlayerArtist.collectAsStateWithLifecycle()
+    val hidePlayerHeaderDuringLyrics by PlayerSettings.hidePlayerHeaderDuringLyrics.collectAsStateWithLifecycle()
+    val hideUnknownPlayerArtist by PlayerSettings.hideUnknownPlayerArtist.collectAsStateWithLifecycle()
+    val centerPlayerTrackInfo by PlayerSettings.centerPlayerTrackInfo.collectAsStateWithLifecycle()
+    val keepArtworkFullSizeWhenPaused by PlayerSettings.keepArtworkFullSizeWhenPaused.collectAsStateWithLifecycle()
+    val expandArtworkWhenVolumeHidden by PlayerSettings.expandFullScreenArtworkWhenVolumeBarHidden.collectAsStateWithLifecycle()
+    val artworkTapOpensLyrics by PlayerSettings.artworkTapOpensLyrics.collectAsStateWithLifecycle()
+    val playerGesturesEnabled by PlayerSettings.playerGesturesEnabled.collectAsStateWithLifecycle()
+    val playerArtworkTransition by PlayerSettings.playerArtworkTransition.collectAsStateWithLifecycle()
+    val visiblePlayerControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
+    val artworkBackdropBlurDp by PlayerSettings.artworkBackdropBlurDp.collectAsStateWithLifecycle()
+    val lyricsStripOffsetDp by PlayerSettings.playerLyricsStripVerticalOffsetDp.collectAsStateWithLifecycle()
+    val seekBarOffsetDp by PlayerSettings.playerSeekBarVerticalOffsetDp.collectAsStateWithLifecycle()
+    val transportOffsetDp by PlayerSettings.playerTransportVerticalOffsetDp.collectAsStateWithLifecycle()
+    val volumeBarOffsetDp by PlayerSettings.playerVolumeBarVerticalOffsetDp.collectAsStateWithLifecycle()
     val hidePlayerHandle by PlayerSettings.hidePlayerHandle.collectAsStateWithLifecycle()
     val hideMiniLyrics by PlayerSettings.hideMiniLyrics.collectAsStateWithLifecycle()
     val disableBlendEffects by PlayerSettings.disableBlendEffects.collectAsStateWithLifecycle()
@@ -1365,6 +1393,15 @@ fun NowPlayingScreen(
     }
     val toggleLyrics: () -> Unit = {
         if (lyricsOpen) closeLyrics() else openLyrics()
+    }
+    // The auto-lyrics switch: a track arriving while the player is on its
+    // sleeve, already playing, opens the words by itself. Never over the
+    // queue, and never in the settings editor's preview.
+    val autoShowLyricsOnPlayback by PlayerSettings.autoShowLyricsOnPlayback.collectAsStateWithLifecycle()
+    LaunchedEffect(song.videoId, isPlaying) {
+        if (!previewMode && autoShowLyricsOnPlayback && isPlaying && !queueOpen && !lyricsOpen) {
+            openLyrics()
+        }
     }
     val toggleQueue: () -> Unit = toggle@{
         if (djMode) return@toggle
@@ -1589,6 +1626,7 @@ fun NowPlayingScreen(
         label = "pauseSaturation",
     )
     SideEffect { songRow.saturation = { pauseSaturation } }
+    SideEffect { songRow.animated = playerArtworkTransition }
     // 0 playing, 1 paused: what a full-bleed cover's zoom follows. The setting's
     // zoom is the playing size itself: at 100% the cover sits at its frame while
     // it plays, and pausing lets it back 5% from there - Mochy Music's
@@ -1605,7 +1643,11 @@ fun NowPlayingScreen(
     }
     val pauseLook = Modifier
         .graphicsLayer {
-            val zoom = artworkZoom * (1f - 0.05f * pauseT())
+            val zoom = if (keepArtworkFullSizeWhenPaused) {
+                artworkZoom
+            } else {
+                artworkZoom * (1f - 0.05f * pauseT())
+            }
             scaleX = zoom
             scaleY = zoom
         }
@@ -1722,7 +1764,8 @@ fun NowPlayingScreen(
     // A music video sits in the card's place at its own 16:9, never full bleed.
     val heroMode = !videoMode && (
         spotifyCanvasOnPhone ||
-            (fullBleedArt && playerFillsWindow(windowWidth))
+            (fullBleedArt && playerFillsWindow(windowWidth)) ||
+            (expandArtworkWhenVolumeHidden && hideVolumeBar && playerFillsWindow(windowWidth))
         )
 
     // Whether there's a still image to blow out — a placeholder tile is a card
@@ -1930,7 +1973,7 @@ fun NowPlayingScreen(
     val canGoPrevious by rememberUpdatedState(hasPrevious && !controlsLocked)
     val canGoNext by rememberUpdatedState(hasNext && !controlsLocked)
     val swipeCoverToSkip by PlayerSettings.swipeCoverToSkip.collectAsStateWithLifecycle()
-    val skipSwipeGesture = if (previewMode || !swipeCoverToSkip) Modifier else Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked) {
+    val skipSwipeGesture = if (previewMode || !swipeCoverToSkip || !playerGesturesEnabled) Modifier else Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked) {
         if (showAudioPipeline || showCast || panelScrolling) return@pointerInput
         var total = 0f
         val velocity = VelocityTracker()
@@ -1989,6 +2032,9 @@ fun NowPlayingScreen(
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
     val playerActions: @Composable () -> Unit = {
+        val bottomActionsOffsetDp by PlayerSettings.playerBottomActionsVerticalOffsetDp.collectAsStateWithLifecycle()
+        Box(Modifier.offset(y = bottomActionsOffsetDp.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
         PlayerActionRow(
             lyricsOpen = lyricsOpen,
             queueOpen = queueOpen,
@@ -2009,6 +2055,8 @@ fun NowPlayingScreen(
             ) {
                 OutputCaption(onOpenMembers = openListenTogetherMembers)
             }
+        }
+        }
         }
     }
 
@@ -2103,6 +2151,7 @@ fun NowPlayingScreen(
     val fullArtworkBlurImage = rememberFullArtworkBlurImage(
         imageUrl = remoteArt,
         artPx = ART_PX,
+        blurScale = artworkBackdropBlurDp / 32f,
         // Straight away when it is the main player's backdrop too: the decode
         // and blur run off the main thread, and the last cover's blur is held
         // on screen until this one is ready.
@@ -3060,6 +3109,11 @@ fun NowPlayingScreen(
                     // both, and the handle, the caption and the scrim all belong on
                     // top of the artwork. The scrim reaches up past the strip's own
                     // top to the screen's, the band it always covered.
+                    // The header switch: while the lyrics own the player the
+                    // strip's furniture (handle and caption) stands down, but
+                    // the strip itself — and its scrim — stays, since the
+                    // sheet still closes from it.
+                    val headerHiddenForLyrics = hidePlayerHeaderDuringLyrics && lyricsOpen
                     Box(
                         modifier = Modifier
                             .zIndex(1f)
@@ -3084,7 +3138,7 @@ fun NowPlayingScreen(
                         // album-cover player, it glides into the now-empty strip's
                         // vertical centre alongside the caption's fade. Hidden by
                         // its setting, the strip stays and still closes the sheet.
-                        if (!hidePlayerHandle) Box(
+                        if (!hidePlayerHandle && !headerHiddenForLyrics) Box(
                             Modifier
                                 .align(Alignment.TopCenter)
                                 .offset {
@@ -3109,7 +3163,7 @@ fun NowPlayingScreen(
                         // composition until its final frame gives the caption a real
                         // fade on both entry and exit, but removes its click target
                         // entirely once lyrics or the queue owns the player.
-                        if (!hideSongStatus) {
+                        if (!hideSongStatus && !headerHiddenForLyrics) {
                             WhileShown({ !collapseAlmostDone }) {
                                 PlaybackOriginCaption(
                                     text = playbackOriginText(song, playedBy),
@@ -3180,7 +3234,7 @@ fun NowPlayingScreen(
                                         bandBottom = dismissBandBottom
                                     }
                                     if (y >= bandTop && y <= bandBottom) {
-                                        if (!panelUp && !djMode) {
+                                        if (!panelUp && !djMode && playerGesturesEnabled) {
                                             dragQueueIn(
                                                 down = down,
                                                 travel = bandBottom - bandTop -
@@ -3783,7 +3837,16 @@ fun NowPlayingScreen(
                             // Each song's cover is a page of the row, side by side and
                             // clipped to the sleeve: the next one comes in as this one goes,
                             // each drifting a little slower than its page. Mochy Music's carousel.
-                            SideEffect { songRow.zoom = { artworkZoom * (1f - 0.05f * pauseT()) * bannerShare() } }
+                            SideEffect {
+                                songRow.zoom = {
+                                    val pauseZoom = if (keepArtworkFullSizeWhenPaused) {
+                                        artworkZoom
+                                    } else {
+                                        artworkZoom * (1f - 0.05f * pauseT())
+                                    }
+                                    pauseZoom * bannerShare()
+                                }
+                            }
                             for (slot in songRow.slots) key(slot.step) {
                             RowPage(songRow, slot) { pictureModifier ->
                             if (slot.step != songRow.step) {
@@ -3947,6 +4010,14 @@ fun NowPlayingScreen(
                                             queueOpen = false
                                             closeLyrics()
                                         }
+                                    } else if (artworkTapOpensLyrics && playerGesturesEnabled && !previewMode) {
+                                        // The tap sits outside the swipe: a
+                                        // drag's consumed moves cancel the
+                                        // click, so only a true tap opens
+                                        // the lyrics.
+                                        Modifier
+                                            .clickable { openLyrics() }
+                                            .then(skipSwipeGesture)
                                     } else {
                                         skipSwipeGesture
                                     },
@@ -4144,11 +4215,18 @@ fun NowPlayingScreen(
                                         val live = slot.step == songRow.step
                                         val scrolling = scrolls()
                                         val artistColor = chromeWhite(0.55f)
-                                        Column(Modifier.fillMaxWidth().rowText(songRow, slot)) {
+                                        Column(
+                                            Modifier.fillMaxWidth().rowText(songRow, slot),
+                                            horizontalAlignment = if (centerPlayerTrackInfo) {
+                                                Alignment.CenterHorizontally
+                                            } else {
+                                                Alignment.Start
+                                            },
+                                        ) {
                                         MarqueeText(
                                             text = rowSong.title,
                                             style = MaterialTheme.typography.titleLarge.copy(
-                                                fontSize = 20.sp,
+                                                fontSize = titleFontSizeSp.sp,
                                             ),
                                             color = Color.White,
                                             enabled = scrolling && live,
@@ -4167,6 +4245,14 @@ fun NowPlayingScreen(
                                             // where it does not.
                                             modifier = Modifier.opensSongPage(rowSong, onOpenAlbum),
                                         )
+                                        // The artist line's two hide switches:
+                                        // the line itself, and the line when
+                                        // it only says the artist is unknown
+                                        // (a blank name, or the device
+                                        // library's own placeholder for one).
+                                        val artistIsUnknown = rowSong.artist.isBlank() ||
+                                            rowSong.artist == "Unknown Artist"
+                                        if (!hidePlayerArtist && !(hideUnknownPlayerArtist && artistIsUnknown)) {
                                         ArtistCreditsMarquee(
                                             text = rowSong.artist,
                                             credits = remember(rowSong.artist, rowSong.artists, rowSong.artistId) {
@@ -4174,7 +4260,7 @@ fun NowPlayingScreen(
                                             },
                                             style = MaterialTheme.typography.titleLarge.copy(
                                                 fontWeight = FontWeight.W500,
-                                                fontSize = 20.sp,
+                                                fontSize = artistFontSizeSp.sp,
                                             ),
                                             color = artistColor,
                                             enabled = scrolling && live,
@@ -4184,6 +4270,7 @@ fun NowPlayingScreen(
                                             startDelayMillis = if (titleOverflowing) MARQUEE_ARTIST_STAGGER_MS else 0L,
                                             onOpenArtist = onOpenArtist,
                                         )
+                                        }
                                         }
                                     }
                                 }
@@ -4195,7 +4282,7 @@ fun NowPlayingScreen(
                             // there's no account to record it against — except on a
                             // local file or a finished download, whose star is the
                             // device's own Liked playlist and needs no account.
-                            if (true) {
+                            if (PlayerControlVis.LIKE in visiblePlayerControls) {
                                 val liked = likeStatus == LikeStatus.LIKE
                                 CircleGlyph(
                                     icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
@@ -4526,6 +4613,7 @@ fun NowPlayingScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(lyricSlotHeight * (1f - lyricSlotGone) + lyricSlotShare)
+                            .offset(y = lyricsStripOffsetDp.dp)
                             .then(
                                 zones.zone(PlayerZone.MINI_LYRICS) { r ->
                                     when {
@@ -4585,6 +4673,7 @@ fun NowPlayingScreen(
                     }
                     }
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
+                    Box(Modifier.offset(y = seekBarOffsetDp.dp)) {
                     PlayerScrubber(
                         shown = shown,
                         durationMs = durationMs,
@@ -4609,8 +4698,10 @@ fun NowPlayingScreen(
                                 .padding(horizontal = 8.dp),
                         )
                     }
+                    }
 
                     val transport: @Composable () -> Unit = {
+                        Box(Modifier.offset(y = transportOffsetDp.dp)) {
                         TransportRow(
                             isPlaying = isPlaying,
                             isLoading = isLoading || audioVersionSwitching,
@@ -4621,6 +4712,7 @@ fun NowPlayingScreen(
                             onPlayPause = onPlayPause,
                             onNext = onNext,
                         )
+                        }
                     }
                     if (!hideVolumeBar) {
                         // The transport rides midway between the two blocks it
@@ -4632,7 +4724,7 @@ fun NowPlayingScreen(
                         Spacer(Modifier.height(TRANSPORT_GAP_ABOVE + controlSpread / 2 + gapShare))
                         transport()
                         Spacer(Modifier.height(TRANSPORT_GAP_BELOW + controlSpread / 2 + gapShare))
-                        Box(Modifier.fillMaxWidth().then(zones.zone(PlayerZone.VOLUME))) {
+                        Box(Modifier.fillMaxWidth().offset(y = volumeBarOffsetDp.dp).then(zones.zone(PlayerZone.VOLUME))) {
                             VolumeRow(
                                 value = { volume.level.value },
                                 onValueChange = onVolumeChange,
