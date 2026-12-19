@@ -438,6 +438,10 @@ fun <T : Any> IosMenuPopover(
     menuWidth: Dp = IosMenuWidth,
     /** False draws the rows plainly rather than added onto the glass; see [LocalMenuAdditive]. */
     additive: Boolean = true,
+    /** False draws the panel on the plain slab instead of frosting what is under it. */
+    translucent: Boolean = true,
+    /** Paints the panel in this instead of the glass's own tint — a page's artwork colour, say. */
+    fillOverride: Color? = null,
     content: @Composable (T) -> Unit,
 ) = MorphMenu(
     item = item,
@@ -447,6 +451,8 @@ fun <T : Any> IosMenuPopover(
     backdrop = backdrop,
     menuWidth = { menuWidth },
     additive = additive,
+    translucent = translucent,
+    fillOverride = fillOverride,
     place = { screen, button, size, top, bottom, margin ->
         val x = if (centered) {
             ((screen.width - size.width) / 2).coerceAtLeast(margin)
@@ -474,6 +480,10 @@ internal fun <T : Any> MorphMenu(
     backdrop: Backdrop,
     menuWidth: Density.(screen: IntSize) -> Dp,
     additive: Boolean,
+    /** False draws the panel on the plain slab instead of frosting what is under it. */
+    translucent: Boolean = true,
+    /** Paints the panel in this instead of the glass's own tint — a page's artwork colour, say. */
+    fillOverride: Color? = null,
     place: Density.(screen: IntSize, button: Rect?, size: IntSize, top: Int, bottom: Int, margin: Int) -> MorphPlace,
     header: (@Composable (T) -> Unit)? = null,
     content: @Composable (T) -> Unit,
@@ -555,8 +565,8 @@ internal fun <T : Any> MorphMenu(
         open = open,
         origin = menuAnchor?.let { MorphOrigin(it, source) },
         onDismiss = onDismiss,
-        backdrop = backdrop.takeIf { glass },
-        fill = colors.fill,
+        backdrop = backdrop.takeIf { glass && translucent },
+        fill = fillOverride ?: colors.fill,
         rim = colors.rim,
         scrim = Color.Black.copy(alpha = if (dark) 0.30f else 0.14f),
         corner = MENU_CORNER,

@@ -36,6 +36,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.music.bitchord.R
 import com.music.bitchord.data.model.PlaylistPrivacy
+import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.UserPlaylist
 import com.music.bitchord.data.model.artworkAt
@@ -114,7 +117,8 @@ fun NewPlaylistFlow(
         }
     }
 
-    AlertScaffold(hazeState = hazeState, onDismiss = onDismiss, width = 320.dp) {
+    val frostedMenu by AppSettings.frostedLibraryNewPlaylistMenu.collectAsStateWithLifecycle()
+    AlertScaffold(hazeState = hazeState, onDismiss = onDismiss, width = 320.dp, frosted = frostedMenu) {
         AnimatedContent(
             targetState = step,
             transitionSpec = { fadeIn() togetherWith fadeOut() },

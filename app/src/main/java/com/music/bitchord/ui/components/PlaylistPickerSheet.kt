@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -126,6 +127,8 @@ fun PlaylistPickerSheet(
      * [PlaylistPrivacy.DEVICE], or only the YouTube Music ones. Null offers every option the account allows.
      */
     privacyOptions: List<PlaylistPrivacy>? = null,
+    /** The sheet's ground, where a caller paints it in the track's artwork colour; null is the plain background. */
+    containerColor: Color? = null,
 ) {
     var creating by remember { mutableStateOf(startCreating) }
     // By id rather than by value: the list is re-fetched under an open sheet,
@@ -185,6 +188,7 @@ fun PlaylistPickerSheet(
             }
         },
         unsaved = toAdd.isNotEmpty() || toRemove.isNotEmpty() || (creating && name.isNotBlank()),
+        containerColor = containerColor,
     ) {
         if (creating) {
             BackHandler(enabled = !startCreating) { creating = false }

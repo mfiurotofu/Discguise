@@ -205,6 +205,8 @@ internal fun FullSheetSurface(
     modifier: Modifier = Modifier,
     mayLeave: () -> Boolean = { true },
     maxWidth: Dp = Dp.Unspecified,
+    /** The sheet's ground, where a caller paints it in an artwork colour; null is the plain sheet colour. */
+    ground: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -261,7 +263,7 @@ internal fun FullSheetSurface(
                 .onSizeChanged { drag.height = it.height.toFloat() }
                 .offset(drag.offset(progress))
                 .clip(RoundedCornerShape(topStart = FULL_CORNER, topEnd = FULL_CORNER))
-                .background(sheetColor(dark))
+                .background(ground ?: sheetColor(dark))
                 .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }, onClick = {})
                 .nestedScroll(pulled),
         ) {
@@ -295,6 +297,8 @@ fun FullSheet(
     unsaved: Boolean = false,
     /** Holds a browser: made only once the sheet is up, or it lays out at no height, and never recorded, or it is blank. */
     web: Boolean = false,
+    /** The sheet's ground, where a caller paints it in an artwork colour; null is the plain sheet colour. */
+    containerColor: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val still by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -327,14 +331,15 @@ fun FullSheet(
                 onGone = onDismiss,
                 mayLeave = leaving::mayLeave,
                 maxWidth = 720.dp,
+                ground = containerColor,
                 modifier = Modifier.recorded(recording),
                 header = {
-                    SheetTheme(sheetColor(dark), sheetBlockColor(dark)) {
+                    SheetTheme(containerColor ?: sheetColor(dark), sheetBlockColor(dark)) {
                         SheetBar(title, subtitle, onBack, leaving::close, done?.through(leaving::exit), glass = true)
                     }
                 },
             ) {
-                SheetTheme(sheetColor(dark), sheetBlockColor(dark)) {
+                SheetTheme(containerColor ?: sheetColor(dark), sheetBlockColor(dark)) {
                     Column(
                         Modifier
                             .fillMaxWidth()

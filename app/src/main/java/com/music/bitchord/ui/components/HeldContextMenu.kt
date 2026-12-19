@@ -60,6 +60,8 @@ fun <T : Any> HeldContextMenu(
     held: HeldItem?,
     backdrop: Backdrop,
     onDismiss: () -> Unit,
+    /** Paints the menu's panel in this instead of the neutral glass — the page's artwork colour, say. */
+    artworkFill: Color? = null,
     /** What is at the top of the panel: the item again, small, or as a card where it was the player's bar that was held. */
     header: @Composable (T) -> Unit,
     actions: @Composable (T) -> Unit,
@@ -75,6 +77,7 @@ fun <T : Any> HeldContextMenu(
         held = held,
         onDismiss = onDismiss,
         backdrop = backdrop,
+        fillOverride = artworkFill,
         // The bar's is about as wide as the bar is folded, and has room for its card.
         menuWidth = { if (onBar) compactMiniPlayerWidth(screenWidth) + 64.dp else HELD_MENU_WIDTH },
         additive = true,

@@ -859,7 +859,12 @@ private fun BitChordApp(
     // player's sheet has its own (dialog) window and answers to its own
     // switch plus this one — see NowPlayingScreen's HideStatusBar call.
     val showStatusBar by AppSettings.showStatusBar.collectAsStateWithLifecycle()
-    com.music.bitchord.ui.theme.HideStatusBar(hidden = !showStatusBar)
+    val hideStatusBarInLibraryPlaylists by AppSettings.hideStatusBarInLibraryPlaylists.collectAsStateWithLifecycle()
+    val statusBarDetailStack by viewModel.detailStack.collectAsStateWithLifecycle()
+    com.music.bitchord.ui.theme.HideStatusBar(
+        hidden = !showStatusBar ||
+            (hideStatusBarInLibraryPlaylists && statusBarDetailStack.lastOrNull()?.type == BrowseType.PLAYLIST),
+    )
     // The sheet motion's closing edge, relayed to the player so its status
     // bar can come back at the start of a close when the setting asks for it.
     LaunchedEffect(playerSheetMotion) {
@@ -5078,8 +5083,10 @@ private fun BitChordApp(
                 }
                 com.music.bitchord.ui.components.PageTitlesInBar(route.isSettingsRoute() || route is AppRoute.SettingsChoice)
                 val homeFeedback = com.music.bitchord.ui.feedback.isBetaBuild && com.music.bitchord.data.feedback.FeedbackClient.configured &&
-                    route == null && detail == null && selectedTab == TAB_HOME && !stackedOnSheet && !wasStacked
-                if (startStage >= com.music.bitchord.ui.START_STAGE_TOP_BAR) FrostedTopBar(
+                val hideCollectionTopBar by AppSettings.hideCollectionTopBar.collectAsStateWithLifecycle()
+                val collectionBarHidden = hideCollectionTopBar &&
+                    (detail?.type == BrowseType.ALBUM || detail?.type == BrowseType.PLAYLIST)
+                if (startStage >= com.music.bitchord.ui.START_STAGE_TOP_BAR && !collectionBarHidden) FrostedTopBar(
                     title = when (route) {
                         AppRoute.Downloads -> stringResource(R.string.downloads)
                         AppRoute.Discord -> "Discord"
@@ -6699,10 +6706,19 @@ private fun BitChordApp(
         Isolated {
             // Drawn over everything, tab bar and mini player included, and kept
             // composed through its own exit — so it is not gated on songActions.
+            val playlistMenuArtwork by AppSettings.playlistTrackMenuUsesArtworkColor.collectAsStateWithLifecycle()
+            // A playlist page's own colour for its tracks' menu, when the
+            // listener asked the menu to wear it.
+            val songMenuFill = if (playlistMenuArtwork && !menuFromPlayer && detail?.type == BrowseType.PLAYLIST) {
+                detailPalette.background.copy(alpha = 0.88f)
+            } else {
+                null
+            }
             HeldContextMenu(
                 item = songActions,
                 held = songMenuOrigin,
                 backdrop = pageBackdrop,
+                artworkFill = songMenuFill,
                 onDismiss = { songActions = null },
                 // Tapping the track at the top opens its album, as Apple Music's does.
                 header = { song ->
@@ -6733,6 +6749,7 @@ private fun BitChordApp(
                 anchor = songMenuAnchor,
                 onDismiss = { songActions = null },
                 backdrop = pageBackdrop,
+                fillOverride = songMenuFill,
             ) { song ->
                 songMenuBody(song)
             }
@@ -6994,8 +7011,11 @@ private fun BitChordApp(
                     if (targets.isNotEmpty()) viewModel.loadMembership(targets, pickerRows)
                 }
                 DisposableEffect(Unit) { onDispose { viewModel.clearMembership() } }
+                val addToPlaylistArtwork by AppSettings.addToPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
+                val pickerPalette = rememberArtworkPalette(imageUrl = target?.thumbnailUrl)
                 PlaylistPickerSheet(
                     playlists = pickerRows,
+                    containerColor = if (addToPlaylistArtwork) pickerPalette.background else null,
                     signedIn = signedIn,
                     loading = playlistsLoading,
                     song = target,
@@ -7108,8 +7128,11 @@ private fun BitChordApp(
                         )
                     }
                 }
+                val addToPlaylistArtworkOffline by AppSettings.addToPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
+                val pickerPaletteOffline = rememberArtworkPalette(imageUrl = target?.thumbnailUrl)
                 PlaylistPickerSheet(
                     playlists = choices,
+                    containerColor = if (addToPlaylistArtworkOffline) pickerPaletteOffline.background else null,
                     loading = false,
                     song = target,
                     songs = targets,
@@ -7686,10 +7709,19 @@ private fun BitChordApp(
                     onCancel = { editingList = null },
                 )
             }
+            val gridMenuArtwork by AppSettings.libraryGridPlaylistMenuUsesArtworkColor.collectAsStateWithLifecycle()
+            val browsePalette = rememberArtworkPalette(imageUrl = browseActions?.thumbnailUrl)
+            // A playlist card's own colour for its menu, when asked.
+            val browseMenuFill = if (gridMenuArtwork && browseActions?.type == BrowseType.PLAYLIST) {
+                browsePalette.background.copy(alpha = 0.88f)
+            } else {
+                null
+            }
             HeldContextMenu(
                 item = browseActions,
                 held = browseMenuOrigin,
                 backdrop = pageBackdrop,
+                artworkFill = browseMenuFill,
                 onDismiss = { browseActions = null },
                 // Tapping the card at the top opens it, as a tap on it in the list
                 // would have. Not for a Local Music grouping, which has no page.
@@ -7719,6 +7751,7 @@ private fun BitChordApp(
                 anchor = browseMenuAnchor,
                 onDismiss = { browseActions = null },
                 backdrop = pageBackdrop,
+                fillOverride = browseMenuFill,
             ) { target ->
                 browseMenuBody(target)
             }
@@ -7729,11 +7762,13 @@ private fun BitChordApp(
                 }
             }
             // The Library's ⋯, hung off it as the playlists' is.
+            val frostedOverflow by AppSettings.frostedLibraryOverflowMenu.collectAsStateWithLifecycle()
             IosMenuPopover(
                 item = if (LibraryEditing.optionsOpen) Unit else null,
                 anchor = LibraryEditing.anchor,
                 onDismiss = { LibraryEditing.optionsOpen = false },
                 backdrop = pageBackdrop,
+                translucent = frostedOverflow,
             ) {
                 com.music.bitchord.ui.components.LibraryOptionsMenu(
                     onEditPinned = {
