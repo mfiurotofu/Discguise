@@ -106,6 +106,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -174,6 +175,7 @@ import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.durationMillis
 import com.music.bitchord.data.model.playingRowMatcher
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.PlaylistArtworkVibrancy
 import com.music.bitchord.data.settings.FavoriteSongSort
 import com.music.bitchord.ui.components.DownloadedBadge
 import com.music.bitchord.ui.components.ExplicitSongTitle
@@ -506,10 +508,31 @@ fun DetailScreen(
     // never by one of the albums inside it: a small copy of that cover, read off the screen as it plays.
     var mixFrame by remember(page.browseId) { mutableStateOf<ImageBitmap?>(null) }
     val mixKeyColors = remember(mixFrame == null) { mixFrame?.let(::coverKeyColors) }
-    val palette = rememberArtworkPalette(
+    val basePalette = rememberArtworkPalette(
         imageUrl = if (isMix) null else appleArt?.heroUrl ?: page.thumbnailUrl,
         keyColors = appleArt?.keyColors() ?: mixKeyColors,
     )
+    val artworkVibrancy by AppSettings.playlistArtworkVibrancy.collectAsStateWithLifecycle()
+    // A playlist page's palette, pushed as far in saturation as the setting
+    // asks. Every other page — and a playlist page with the setting off —
+    // stands on the palette exactly as the sleeve gave it.
+    val palette = if (
+        page.type == BrowseType.PLAYLIST ||
+        page.browseId.startsWith("local:playlist:") ||
+        page.browseId.startsWith("local:offline:")
+    ) {
+        basePalette.withSaturationScale(
+            when (artworkVibrancy) {
+                PlaylistArtworkVibrancy.NONE -> 1f
+                PlaylistArtworkVibrancy.SUBTLE -> 1.08f
+                PlaylistArtworkVibrancy.MEDIUM -> 1.2f
+                PlaylistArtworkVibrancy.VIVID -> 1.45f
+                PlaylistArtworkVibrancy.MORE_VIVID -> 1.7f
+            },
+        )
+    } else {
+        basePalette
+    }
 
     // Narrowing the running order in place — the release equivalent of the
     // filter box on the Local Music tab, and the one thing a long track list
@@ -572,6 +595,8 @@ fun DetailScreen(
     val albumDetailPlayButtonScale by AppSettings.albumDetailPlayButtonScale.collectAsStateWithLifecycle()
     val playlistDetailPlayButtonScale by AppSettings.playlistDetailPlayButtonScale.collectAsStateWithLifecycle()
     val fullBleedBottomBlurStrength by AppSettings.fullBleedArtworkBottomBlurStrengthDp.collectAsStateWithLifecycle()
+    val hideUnknownPlaylistArtist by AppSettings.hideUnknownPlaylistArtist.collectAsStateWithLifecycle()
+    val matchButtonAccent by AppSettings.matchButtonAccentToArtwork.collectAsStateWithLifecycle()
     val largerFullBleedArtwork by AppSettings.largerFullBleedArtwork.collectAsStateWithLifecycle()
     val prioritizeSpotifyCanvas by AppSettings.prioritizeSpotifyCanvas.collectAsStateWithLifecycle()
     // The credit line the header shows is the artist as far as the catalogue
@@ -764,7 +789,7 @@ fun DetailScreen(
                         subscription = page.subscription?.takeIf { onToggleSubscription != null },
                         onToggleSubscription = onToggleSubscription,
                         bottomSpace = 22.dp,
-                        playColor = appleArt?.keyColor?.let { Color(it) },
+                        playColor = if (matchButtonAccent) palette.accent else appleArt?.keyColor?.let { Color(it) },
                     )
                 }
             }
@@ -945,6 +970,7 @@ fun DetailScreen(
                             )
                         }
                         SongRow(
+                            hideUnknownArtist = hideUnknownPlaylistArtist && page.type == BrowseType.PLAYLIST,
                             song = if (numbered) {
                                 song
                             } else {
@@ -1119,6 +1145,15 @@ private fun ReleaseHeader(
     val artist = songs.firstOrNull()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val liquidGlassButtons by AppSettings.playlistDetailLiquidGlassButtons.collectAsStateWithLifecycle()
+    val matchButtonAccent by AppSettings.matchButtonAccentToArtwork.collectAsStateWithLifecycle()
+    // The Play pill in the sleeve's accent rather than white, when asked —
+    // with whichever of black or white reads on that accent.
+    val playFill = if (matchButtonAccent) palette.accent else null
+    val playFillContent = if (matchButtonAccent) {
+        if (palette.accent.luminance() > 0.52f) Color.Black else Color.White
+    } else {
+        null
+    }
     val whiteButtons by AppSettings.whiteCollectionActionButtons.collectAsStateWithLifecycle()
     val keepArtworkShape by AppSettings.keepCollectionArtworkAspectRatio.collectAsStateWithLifecycle()
     val titleNoWrap by AppSettings.playlistDetailTitleNoWrap.collectAsStateWithLifecycle()
@@ -1442,6 +1477,8 @@ private fun ReleaseHeader(
                         label = stringResource(R.string.play),
                         onClick = onPlay,
                         filled = true,
+                        fillColor = playFill,
+                        fillContentColor = playFillContent,
                         size = side,
                         modifier = Modifier.weight(1f),
                     )
@@ -1467,6 +1504,8 @@ private fun ReleaseHeader(
                         label = stringResource(R.string.play),
                         onClick = onPlay,
                         filled = true,
+                        fillColor = playFill,
+                        fillContentColor = playFillContent,
                         size = side,
                         modifier = Modifier.weight(1f),
                     )
@@ -1511,6 +1550,8 @@ private fun ReleaseHeader(
                     label = stringResource(R.string.play),
                     onClick = onPlay,
                     filled = true,
+                        fillColor = playFill,
+                        fillContentColor = playFillContent,
                     size = side,
                     modifier = Modifier.weight(1f),
                 )
@@ -2212,6 +2253,28 @@ private val SOFT_FOOT_BLUR = 48.dp
  * (a guest) it stays, greyed out and untappable, so Play keeps the middle.
  */
 @Composable
+/** This palette with its colours pushed [scale] times as far from grey. 1 leaves it exactly as it stands. */
+private fun ArtworkPalette.withSaturationScale(scale: Float): ArtworkPalette {
+    if (scale == 1f) return this
+    fun boost(color: Color): Color {
+        val hsv = FloatArray(3)
+        android.graphics.Color.RGBToHSV(
+            (color.red * 255).toInt(),
+            (color.green * 255).toInt(),
+            (color.blue * 255).toInt(),
+            hsv,
+        )
+        hsv[1] = (hsv[1] * scale).coerceIn(0f, 1f)
+        return Color(android.graphics.Color.HSVToColor((color.alpha * 255).toInt(), hsv))
+    }
+    return copy(
+        background = boost(background),
+        wash = boost(wash),
+        elevated = boost(elevated),
+        accent = boost(accent),
+    )
+}
+
 private fun ActionRow(
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
@@ -2295,17 +2358,22 @@ private fun ActionPill(
     white: Boolean = false,
     /** False draws the glyph alone, with no word beside it. */
     showLabel: Boolean = true,
+    /** The filled pill's ground in place of white — the sleeve's accent, when the setting asks for it. */
+    fillColor: Color? = null,
+    /** The filled pill's content colour, paired with [fillColor]. */
+    fillContentColor: Color? = null,
 ) {
     // Resume rather than a flat tap: both start a queue, and the rising pair
     // says so.
     val haptics = rememberHaptics()
-    val content = if (filled || white) Color.Black else MaterialTheme.colorScheme.onSurface
+    val content = fillContentColor ?: if (filled || white) Color.Black else MaterialTheme.colorScheme.onSurface
     Row(
         modifier = modifier
             .height(size)
             .clip(SquirclePillShape())
             .then(
                 when {
+                    filled && fillColor != null -> Modifier.background(fillColor)
                     filled || white -> Modifier.background(Color.White)
                     glass -> Modifier
                         .background(Color.White.copy(alpha = LIGHT_FILL_ALPHA), SquirclePillShape())

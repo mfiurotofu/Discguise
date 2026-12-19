@@ -469,10 +469,15 @@ private fun LazyListScope.librarySearchResults(
         } else {
             val tracks = results.data
             val isCurrentRow = playingRowMatcher(tracks, currentSong)
+            val localArtwork by com.music.bitchord.ui.AppUi.host.localSearchCollectionSongArtwork
+                .collectAsStateWithLifecycle()
             itemsIndexed(tracks, key = { index, song -> "${if (addons) "addon" else "library"}_${song.videoId}_$index" }) { index, song ->
                 val blocked = isBlocked(song)
                 SongRow(
                     song = song,
+                    // The library's own rows can stand without their sleeves;
+                    // an addon's rows are not the library's to undress.
+                    showArtwork = addons || localArtwork,
                     // Dimmed rather than hidden, so the listener can see the
                     // addon has the song and tap to learn why it won't play.
                     modifier = if (blocked) Modifier.alpha(BLOCKED_ROW_ALPHA) else Modifier,
