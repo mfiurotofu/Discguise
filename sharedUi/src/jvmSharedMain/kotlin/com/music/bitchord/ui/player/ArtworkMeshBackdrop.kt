@@ -121,12 +121,16 @@ fun rememberFullArtworkBlurImage(
     imageUrl: String?,
     artPx: Int = CARD_ART_PX,
     prepare: Boolean = true,
+    /** The baked blur's strength against the shipped bake: 1 is the shipped strength. */
+    blurScale: Float = 1f,
 ): ImageBitmap? {
     val context = LocalPlatformContext.current
-    var image by remember { mutableStateOf(imageUrl?.let(fullBlurCache::get)) }
+    // The shipped strength caches under the plain URL, as it always has.
+    val cacheKey = if (blurScale == 1f) imageUrl else imageUrl?.let { "$it|blur=$blurScale" }
+    var image by remember { mutableStateOf(cacheKey?.let(fullBlurCache::get)) }
 
-    LaunchedEffect(imageUrl, artPx, prepare) {
-        imageUrl?.let(fullBlurCache::get)?.let {
+    LaunchedEffect(imageUrl, artPx, prepare, blurScale) {
+        cacheKey?.let(fullBlurCache::get)?.let {
             image = it
             return@LaunchedEffect
         }
@@ -140,9 +144,9 @@ fun rememberFullArtworkBlurImage(
             .build()
         val result = SingletonImageLoader.get(context).execute(request)
         val bitmap = (result as? SuccessResult)?.image?.toImageBitmap() ?: return@LaunchedEffect
-        val blurred = withContext(Dispatchers.Default) { bitmap.boxBlurred(FULL_BLUR_PASSES) }
+        val blurred = withContext(Dispatchers.Default) { bitmap.boxBlurred(FULL_BLUR_PASSES, blurScale) }
         val ready = blurred
-        fullBlurCache[imageUrl] = ready
+        if (cacheKey != null) fullBlurCache[cacheKey] = ready
         image = ready
     }
     return image
@@ -672,14 +676,19 @@ private val fullBlurCache = object : LinkedHashMap<String, ImageBitmap>(0, 0.75f
     override fun removeEldestEntry(eldest: Map.Entry<String, ImageBitmap>) = size > 8
 }
 
-/** Three small box passes approximate a broad Gaussian blur at thumbnail scale. */
-private fun ImageBitmap.boxBlurred(passes: Int): ImageBitmap {
+/**
+ * Three small box passes approximate a broad Gaussian blur at thumbnail
+ * scale. [radiusScale] widens or narrows the passes against the shipped
+ * radius; at 1 the bake is exactly the shipped one.
+ */
+private fun ImageBitmap.boxBlurred(passes: Int, radiusScale: Float = 1f): ImageBitmap {
     val width = width
     val height = height
     if (width < 2 || height < 2) return this
+    if (radiusScale <= 0f) return this
     var source = argbPixels()
     var target = IntArray(source.size)
-    val radius = (minOf(width, height) / 12).coerceAtLeast(2)
+    val radius = (minOf(width, height) / 12 * radiusScale).roundToInt().coerceAtLeast(2)
 
     repeat(passes) {
         boxBlurPass(source, target, width, height, radius, horizontal = true)

@@ -237,6 +237,7 @@ internal fun PlayerScrubber(
         // setting off, still measuring, a track that would not decode —
         // keeps the plain bar, exactly as it was.
         val waveformOn by PlayerSettings.waveformSeekBar.collectAsStateWithLifecycle()
+        val seekThickness by PlayerSettings.playerSeekBarThicknessDp.collectAsStateWithLifecycle()
         val activeWaveform by PlayerSettings.activeTrackWaveform.collectAsStateWithLifecycle()
         val bars = activeWaveform
             ?.takeIf { waveformOn && trackKey != null && it.trackId == trackKey && it.bars.isNotEmpty() }
@@ -254,6 +255,8 @@ internal fun PlayerScrubber(
             )
         } else {
             ThinSlider(
+                idleHeight = seekThickness.dp,
+                activeHeight = (seekThickness + 5).dp,
                 value = shown,
                 onValueChange = onScrub,
                 onValueChangeFinished = onScrubFinished,
@@ -511,24 +514,37 @@ internal fun TransportRow(
     /** False while the player is off screen: the glyphs' motion holds still. */
     animationsActive: Boolean = true,
 ) {
-    val playSize = if (compact) 58.dp else 74.dp
-    val playTouch = if (compact) 76.dp else 84.dp
+    val iconSizeDp by PlayerSettings.playerPlayPauseIconSizeDp.collectAsStateWithLifecycle()
+    val transportSpacingDp by PlayerSettings.playerTransportButtonSpacingDp.collectAsStateWithLifecycle()
+    val playPauseAnimation by PlayerSettings.playerPlayPauseAnimation.collectAsStateWithLifecycle()
+    val skipAnimations by PlayerSettings.playerSkipAnimations.collectAsStateWithLifecycle()
+    // The size setting names the full-size player's glyph (74dp as shipped);
+    // the compact row keeps its proportion to it, and each touch target
+    // keeps its margin over its glyph.
+    val playSize = if (compact) (iconSizeDp * 58f / 74f).dp else iconSizeDp.dp
+    val playTouch = if (compact) playSize * (76f / 58f) else playSize * (84f / 74f)
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val previousMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
-    val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
+    val previousMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation || !skipAnimations)
+    val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation || !skipAnimations)
     val playVector = vectorResource(Res.drawable.ic_player_play)
     val pauseVector = vectorResource(Res.drawable.ic_player_pause)
     val playPauseMotion = rememberExpandedPlayPauseMotion(
         isPlaying = isPlaying,
         active = animationsActive && !isLoading && playVector.root.size > 0 && pauseVector.root.size > 0,
-        reduceMotion = reduceAnimation,
+        reduceMotion = reduceAnimation || !playPauseAnimation,
     )
     Row(
         modifier = Modifier.fillMaxWidth(),
         // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
         // the three buttons spread a little further apart from each other.
-        horizontalArrangement = Arrangement.SpaceAround,
+        // A spacing setting, once it is above zero, replaces the spread with
+        // that fixed gap, centred.
+        horizontalArrangement = if (transportSpacingDp > 0f) {
+            Arrangement.spacedBy(transportSpacingDp.dp, Alignment.CenterHorizontally)
+        } else {
+            Arrangement.SpaceAround
+        },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TransportGlyph(
@@ -632,6 +648,7 @@ internal fun VolumeRow(
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
 ) {
+    val volumeThickness by PlayerSettings.playerVolumeBarThicknessDp.collectAsStateWithLifecycle()
     val chrome = LocalPlayerChrome.current
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -649,8 +666,8 @@ internal fun VolumeRow(
             value = value(),
             onValueChange = onValueChange,
             onValueChangeFinished = onValueChangeFinished,
-            idleHeight = 6.dp,
-            activeHeight = 10.dp,
+            idleHeight = volumeThickness.dp,
+            activeHeight = (volumeThickness + 4).dp,
             modifier = Modifier.weight(1f),
             vibrant = ink != null,
             activeColor = ink?.active ?: Color.White.copy(alpha = 0.92f),
@@ -690,14 +707,20 @@ internal fun PlayerActionRow(
 ) {
     // Just the output glyph in the middle.
     val compact = true
+    val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
+    val actionSpacingDp by PlayerSettings.playerActionButtonSpacingDp.collectAsStateWithLifecycle()
+    val outerScale by PlayerSettings.playerOuterActionControlScale.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Sized for the wider of the two capsules — the three-up one — whether
         // that or the output/party one is up, so the lyrics and queue glyphs
         // hold still as they swap. A lone output glyph is spaced as though the
         // two-up capsule held it — closer in, without crowding — and they part
         // again as the queue opens to make room.
-        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(3)) / 4).coerceAtLeast(0.dp)
-        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2)) / 4).coerceAtLeast(0.dp)
+        // The spacing setting is room between the row's pieces: the glyphs
+        // give it up out of their insets, so the capsule keeps the centre.
+        val spacingGive = (actionSpacingDp / 2f).dp
+        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(3)) / 4 - spacingGive).coerceAtLeast(0.dp)
+        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2)) / 4 - spacingGive).coerceAtLeast(0.dp)
         val closeIn = compactInset - edgeInset
         // Held as State and read only in the glyphs' placement, so the slide
         // re-places two glyphs a frame rather than recomposing and remeasuring
@@ -712,10 +735,11 @@ internal fun PlayerActionRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = edgeInset),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
+            if (PlayerControlVis.LYRICS in visibleControls) Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .offset { IntOffset((closeIn.toPx() * compactness.value).roundToInt(), 0) },
+                    .offset { IntOffset((closeIn.toPx() * compactness.value).roundToInt(), 0) }
+                    .graphicsLayer { scaleX = outerScale; scaleY = outerScale },
             ) {
                 BottomGlyph(
                     icon = BitChordIcons.LyricsQuote,
@@ -728,11 +752,12 @@ internal fun PlayerActionRow(
                     vibrant = true,
                 )
             }
-            OutputButton(onOutput = onOpenOutput)
+            if (PlayerControlVis.OUTPUT in visibleControls) OutputButton(onOutput = onOpenOutput)
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
-                    .offset { IntOffset(-(closeIn.toPx() * compactness.value).roundToInt(), 0) },
+                    .offset { IntOffset(-(closeIn.toPx() * compactness.value).roundToInt(), 0) }
+                    .graphicsLayer { scaleX = outerScale; scaleY = outerScale },
             ) {
                 if (onOpenDj != null) {
                     BottomGlyph(
@@ -745,7 +770,7 @@ internal fun PlayerActionRow(
                         vibrant = true,
                         modifier = Modifier.menuAnchor(),
                     )
-                } else {
+                } else if (PlayerControlVis.QUEUE in visibleControls) {
                     BottomGlyph(
                         icon = BitChordIcons.Queue,
                         contentDescription = stringResource(Res.string.up_next),
@@ -1750,6 +1775,7 @@ private fun LosslessOrStats(
     nerdStats: NerdStats.Snapshot?,
     modifier: Modifier = Modifier,
 ) {
+    val hideLossless by PlayerSettings.hideLosslessLabel.collectAsStateWithLifecycle()
     when {
         // Still resolving — either the player itself is buffering, or a
         // module is still racing YouTube for this track in the background
@@ -1772,8 +1798,8 @@ private fun LosslessOrStats(
         // [nerdStats] exists there is something measured to show instead, so
         // only a genuinely unmeasured track — or a real race via
         // [stillRacing] — earns this label.
-        (stillRacing && nerdStats?.isLossless != true) ||
-            (isLoading && losslessRequested && nerdStats == null) -> LosslessLabel(
+        !hideLossless && ((stillRacing && nerdStats?.isLossless != true) ||
+            (isLoading && losslessRequested && nerdStats == null)) -> LosslessLabel(
             text = stringResource(Res.string.upgrading_quality),
             iconPainter = painterResource(Res.drawable.ic_lossless),
             // Breathes for as long as the search runs: a wait, not a result,
@@ -1782,7 +1808,7 @@ private fun LosslessOrStats(
             animated = false,
             modifier = modifier,
         )
-        nerdStats?.isLossless == true -> LosslessLabel(
+        !hideLossless && nerdStats?.isLossless == true -> LosslessLabel(
             // Same line Tidal, Qobuz and Apple Music draw it at — see
             // [NerdStats.Snapshot.isHiRes].
             text = stringResource(if (nerdStats.isHiRes) Res.string.hi_res_lossless else Res.string.lossless),

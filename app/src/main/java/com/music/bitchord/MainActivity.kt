@@ -844,6 +844,17 @@ private fun BitChordApp(
         )
     }
     playerSheetMotion.windowInfo = LocalWindowInfo.current
+    // The status bar's master switch, applied at the app's own window; the
+    // player's sheet has its own (dialog) window and answers to its own
+    // switch plus this one — see NowPlayingScreen's HideStatusBar call.
+    val showStatusBar by AppSettings.showStatusBar.collectAsStateWithLifecycle()
+    com.music.bitchord.ui.theme.HideStatusBar(hidden = !showStatusBar)
+    // The sheet motion's closing edge, relayed to the player so its status
+    // bar can come back at the start of a close when the setting asks for it.
+    LaunchedEffect(playerSheetMotion) {
+        androidx.compose.runtime.snapshotFlow { playerSheetMotion.closing }
+            .collect { com.music.bitchord.ui.player.AndroidPlayerHost.playerClosingState.value = it }
+    }
     // Whether a portrait player fully up has the page covered. Derived, so the
     // page's draw below hears when that flips rather than on every frame of the
     // sheet's travel: read straight off the fraction, each of those frames
