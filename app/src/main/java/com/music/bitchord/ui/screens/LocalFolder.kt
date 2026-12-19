@@ -69,6 +69,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.CARD_ART_PX
 import com.music.bitchord.data.model.ROW_ART_PX
@@ -201,17 +202,28 @@ fun rememberLocalFolderGroups(
     tab: LocalFolderTab,
     songs: List<Song>,
     query: String,
-): List<LocalGroup> = remember(browseId, tab, songs, folder.collections, folder.playlists, query) {
-    fun LocalGroup.matches() = query.isBlank() ||
-        title.contains(query, ignoreCase = true) ||
-        subtitle.contains(query, ignoreCase = true)
-    when (tab) {
-        LocalFolderTab.SONGS -> emptyList()
-        LocalFolderTab.ARTISTS -> LocalGroups.artistsOf(browseId, songs).filter { it.matches() }
-        LocalFolderTab.ALBUMS -> LocalGroups.albumsOf(browseId, songs, folder.collections).filter { it.matches() }
-        LocalFolderTab.GENRES -> LocalGroups.genresOf(browseId, songs).filter { it.matches() }
-        LocalFolderTab.PLAYLISTS -> folder.playlists.filter { it.matches() }
-        LocalFolderTab.FOLDERS -> LocalGroups.foldersOf(browseId, songs).filter { it.matches() }
+): List<LocalGroup> {
+    // The groupings' orders are the listener's, kept apart for the Downloads
+    // folder and the library's own folders — see AppSettings' sorts.
+    val localAlbumSort by AppSettings.localAlbumSort.collectAsStateWithLifecycle()
+    val localArtistSort by AppSettings.localArtistSort.collectAsStateWithLifecycle()
+    val downloadedAlbumSort by AppSettings.downloadedAlbumSort.collectAsStateWithLifecycle()
+    val downloadedArtistSort by AppSettings.downloadedArtistSort.collectAsStateWithLifecycle()
+    val downloads = browseId == "local:downloads"
+    val albumSort = if (downloads) downloadedAlbumSort else localAlbumSort
+    val artistSort = if (downloads) downloadedArtistSort else localArtistSort
+    return remember(browseId, tab, songs, folder.collections, folder.playlists, query, albumSort, artistSort) {
+        fun LocalGroup.matches() = query.isBlank() ||
+            title.contains(query, ignoreCase = true) ||
+            subtitle.contains(query, ignoreCase = true)
+        when (tab) {
+            LocalFolderTab.SONGS -> emptyList()
+            LocalFolderTab.ARTISTS -> LocalGroups.artistsOf(browseId, songs, artistSort).filter { it.matches() }
+            LocalFolderTab.ALBUMS -> LocalGroups.albumsOf(browseId, songs, folder.collections, albumSort).filter { it.matches() }
+            LocalFolderTab.GENRES -> LocalGroups.genresOf(browseId, songs).filter { it.matches() }
+            LocalFolderTab.PLAYLISTS -> folder.playlists.filter { it.matches() }
+            LocalFolderTab.FOLDERS -> LocalGroups.foldersOf(browseId, songs).filter { it.matches() }
+        }
     }
 }
 
@@ -416,6 +428,7 @@ private fun LocalFolderTab.label(): String = stringResource(
 
 @Composable
 private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
+    val hideLabel by AppSettings.hideLibraryNewPlaylistTapLabel.collectAsStateWithLifecycle()
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
@@ -438,13 +451,15 @@ private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
                 modifier = Modifier.size(22.dp),
             )
         }
-        Spacer(Modifier.width(16.dp))
-        Text(
-            text = stringResource(R.string.new_playlist),
-            style = MaterialTheme.typography.titleMedium,
-            color = palette.onBackground,
-            modifier = Modifier.weight(1f),
-        )
+        if (!hideLabel) {
+            Spacer(Modifier.width(16.dp))
+            Text(
+                text = stringResource(R.string.new_playlist),
+                style = MaterialTheme.typography.titleMedium,
+                color = palette.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
