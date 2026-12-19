@@ -57,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -142,6 +143,8 @@ fun PlaylistPickerSheet(
      * [PlaylistPrivacy.DEVICE], or only the YouTube Music ones. Null offers every option the account allows.
      */
     privacyOptions: List<PlaylistPrivacy>? = null,
+    /** The sheet's ground, where a caller paints it in the track's artwork colour; null is the plain background. */
+    containerColor: Color? = null,
 ) {
     var creating by remember { mutableStateOf(startCreating) }
     // By id rather than by value: the list is re-fetched under an open sheet,
@@ -176,7 +179,7 @@ fun PlaylistPickerSheet(
         // It reaches the top of the screen, where corners would only cut two
         // notches out of the status bar's background.
         shape = RectangleShape,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = containerColor ?: MaterialTheme.colorScheme.background,
         dragHandle = null,
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         // Back is this sheet's to carry out, below: left to M3 it closes the whole
