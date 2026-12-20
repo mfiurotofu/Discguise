@@ -2420,6 +2420,8 @@ fun NowPlayingScreen(
                             onPrevious = onPrevious,
                             onPlayPause = onPlayPause,
                             onNext = onNext,
+                            repeatMode = repeatMode,
+                            onCycleRepeat = onCycleRepeat,
                             compact = true,
                         )
                     },
@@ -2643,6 +2645,8 @@ fun NowPlayingScreen(
                                     onPrevious = onPrevious,
                                     onPlayPause = onPlayPause,
                                     onNext = onNext,
+                                    repeatMode = repeatMode,
+                                    onCycleRepeat = onCycleRepeat,
                                     compact = compact,
                                 )
                             },
@@ -4730,6 +4734,8 @@ fun NowPlayingScreen(
                             onPrevious = onPrevious,
                             onPlayPause = onPlayPause,
                             onNext = onNext,
+                            repeatMode = repeatMode,
+                            onCycleRepeat = onCycleRepeat,
                         )
                         }
                     }

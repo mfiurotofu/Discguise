@@ -493,7 +493,9 @@ internal fun SleeveNerdStats(song: Song, modifier: Modifier = Modifier) {
 }
 
 /**
- * Previous, play/pause, next.
+ * Previous, play/pause, next — and, when [repeatMode] is given, the repeat
+ * button at the row's right hand: the seat MusicBeatSP's transport gives
+ * it, filled with the queue pill's own glyph and state.
  *
  * [compact] is the landscape player on a phone, where the portrait player's
  * 100dp play target is a third of the window's height on its own.
@@ -513,6 +515,15 @@ internal fun TransportRow(
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
+    /**
+     * The player's repeat mode, when this transport carries the repeat
+     * button too. Null — the DJ's transport — leaves the row at its three
+     * buttons. The button follows the player-controls visibility setting
+     * like the queue's pill does, and drives the one shared mode, so the
+     * two seats can never disagree.
+     */
+    repeatMode: Int? = null,
+    onCycleRepeat: (() -> Unit)? = null,
     compact: Boolean = false,
     /** The glyphs' colour: white on the player's art, something dark on a pale page like the DJ's. */
     tint: Color = Color.White,
@@ -599,6 +610,82 @@ internal fun TransportRow(
             haptic = Haptic.SkipNext,
             skipMotion = nextMotion,
         )
+        if (repeatMode != null && onCycleRepeat != null) {
+            val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
+            val referenceRepeatIcon by PlayerSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
+            if (PlayerControlVis.REPEAT in visibleControls) {
+                TransportRepeatGlyph(
+                    repeatMode = repeatMode,
+                    useReferenceIcon = referenceRepeatIcon,
+                    tint = tint,
+                    compact = compact,
+                    onClick = onCycleRepeat,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The transport's repeat button: the queue pill's own glyph, wording and
+ * haptics, seated in the transport. Repeat-one shows as the figure "1"
+ * rather than the loop, as it does on the pill; a mode on is lit at the
+ * row's full ink, off rests at a dimmer share of it — the transport's own
+ * way of marking a live control, where [TransportGlyph] fades what is
+ * inert. It reads and drives the player's one repeat mode, the pill's
+ * same state.
+ */
+@Composable
+private fun TransportRepeatGlyph(
+    repeatMode: Int,
+    useReferenceIcon: Boolean,
+    tint: Color,
+    compact: Boolean,
+    onClick: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    val ink = if (repeatMode != RepeatModes.OFF) tint else tint.copy(alpha = 0.55f)
+    val description = stringResource(
+        when (repeatMode) {
+            RepeatModes.ONE -> Res.string.repeat_one
+            RepeatModes.ALL -> Res.string.repeat_all
+            else -> Res.string.repeat_off
+        },
+    )
+    Box(
+        modifier = Modifier
+            .size(PLAYER_SKIP_TOUCH_SIZE)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) {
+                haptics.play(
+                    when (repeatMode) {
+                        RepeatModes.OFF -> Haptic.ToggleOn
+                        RepeatModes.ONE -> Haptic.ToggleOff
+                        else -> Haptic.Select
+                    },
+                )
+                onClick()
+            }
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (repeatMode == RepeatModes.ONE) {
+            Text(
+                text = "1",
+                color = ink,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        } else {
+            Icon(
+                imageVector = if (useReferenceIcon) BitChordIcons.RepeatTinque else BitChordIcons.Repeat,
+                contentDescription = null,
+                tint = ink,
+                modifier = Modifier.size(if (compact) 24.dp else 26.dp),
+            )
+        }
     }
 }
 
