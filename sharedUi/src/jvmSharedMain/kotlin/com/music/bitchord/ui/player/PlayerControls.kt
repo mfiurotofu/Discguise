@@ -494,8 +494,9 @@ internal fun SleeveNerdStats(song: Song, modifier: Modifier = Modifier) {
 
 /**
  * Previous, play/pause, next — and, when [repeatMode] is given, the repeat
- * button at the row's right hand: the seat MusicBeatSP's transport gives
- * it, filled with the queue pill's own glyph and state.
+ * button beside next, in the one cluster with the three of them: the queue
+ * pill's own glyph and state. At the row's far end, where a spread row
+ * would strand it, it read as a stray thing apart from the transport.
  *
  * [compact] is the landscape player on a phone, where the portrait player's
  * 100dp play target is a third of the window's height on its own.
@@ -550,16 +551,40 @@ internal fun TransportRow(
         active = animationsActive && !isLoading && playVector.root.size > 0 && pauseVector.root.size > 0,
         reduceMotion = reduceAnimation || !playPauseAnimation,
     )
+    // Whether the repeat button is on this row at all, and which glyph it
+    // shows. Settled here rather than in the row's own content, because the
+    // arrangement below is chosen before the row is laid out: a repeat that
+    // is present joins the transport's cluster (see the arrangement), and
+    // one that is absent leaves the three buttons exactly as they were.
+    // The DJ's transport passes no repeat mode and reads neither setting.
+    val repeatShown: Boolean
+    val repeatReferenceIcon: Boolean
+    if (repeatMode != null && onCycleRepeat != null) {
+        val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
+        val referenceIcon by PlayerSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
+        repeatShown = PlayerControlVis.REPEAT in visibleControls
+        repeatReferenceIcon = referenceIcon
+    } else {
+        repeatShown = false
+        repeatReferenceIcon = false
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
         // the three buttons spread a little further apart from each other.
         // A spacing setting, once it is above zero, replaces the spread with
         // that fixed gap, centred.
-        horizontalArrangement = if (transportSpacingDp > 0f) {
-            Arrangement.spacedBy(transportSpacingDp.dp, Alignment.CenterHorizontally)
-        } else {
-            Arrangement.SpaceAround
+        //
+        // With the repeat button on the row, though, the spread would strand
+        // it out at the far end, apart from the three it belongs with: the
+        // four sit as one centred cluster instead, on the spacing setting
+        // when there is one, and on the cluster's own gap when there is not.
+        horizontalArrangement = when {
+            transportSpacingDp > 0f ->
+                Arrangement.spacedBy(transportSpacingDp.dp, Alignment.CenterHorizontally)
+            repeatShown ->
+                Arrangement.spacedBy(TRANSPORT_CLUSTER_GAP, Alignment.CenterHorizontally)
+            else -> Arrangement.SpaceAround
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -610,18 +635,14 @@ internal fun TransportRow(
             haptic = Haptic.SkipNext,
             skipMotion = nextMotion,
         )
-        if (repeatMode != null && onCycleRepeat != null) {
-            val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
-            val referenceRepeatIcon by PlayerSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
-            if (PlayerControlVis.REPEAT in visibleControls) {
-                TransportRepeatGlyph(
-                    repeatMode = repeatMode,
-                    useReferenceIcon = referenceRepeatIcon,
-                    tint = tint,
-                    compact = compact,
-                    onClick = onCycleRepeat,
-                )
-            }
+        if (repeatShown && repeatMode != null && onCycleRepeat != null) {
+            TransportRepeatGlyph(
+                repeatMode = repeatMode,
+                useReferenceIcon = repeatReferenceIcon,
+                tint = tint,
+                compact = compact,
+                onClick = onCycleRepeat,
+            )
         }
     }
 }
@@ -1019,6 +1040,15 @@ private val PLAYER_PRESS_CIRCLE_DIAMETER = 60.dp
 /** The skip glyphs' width, and their touch box, beside the larger play button. */
 private val PLAYER_SKIP_ICON_SIZE = 53.dp
 private val PLAYER_SKIP_TOUCH_SIZE = 53.dp
+
+/**
+ * The one gap between the transport's buttons when they sit as a single
+ * cluster — the repeat button beside next included — and no spacing
+ * setting has been given. The spread row's gaps are wider, but they are
+ * what is left of the width after three buttons; four in the same width
+ * take a closer gap, evenly, which is what makes them one cluster.
+ */
+private val TRANSPORT_CLUSTER_GAP = 28.dp
 
 /**
  * The skip glyphs are drawn a little flatter than they are wide, so the pair

@@ -133,6 +133,15 @@ internal class PlayerArtwork(
         private set
 
     /**
+     * The cover's own shape, width over height, from the first bitmap Coil
+     * lands; a square until then. The sleeve's edge melt reads it to find
+     * where a fitted cover's edges actually fall inside its page — see
+     * `featheredShrunkCover` in SongRow.kt.
+     */
+    var aspect by mutableStateOf(1f)
+        private set
+
+    /**
      * Which go at this cover we are on, and the reason there is more than one.
      *
      * Coil does not retry: a request that fails is over, and the state it leaves
@@ -184,7 +193,13 @@ internal class PlayerArtwork(
     /** Fed from each painter drawing [request]. */
     fun onState(state: AsyncImagePainter.State) {
         loaded = state is AsyncImagePainter.State.Success
-        if (state is AsyncImagePainter.State.Success) shown = state.result.memoryCacheKey
+        if (state is AsyncImagePainter.State.Success) {
+            shown = state.result.memoryCacheKey
+            val image = state.result.image
+            if (image.width > 0 && image.height > 0) {
+                aspect = image.width.toFloat() / image.height.toFloat()
+            }
+        }
         // Only the failure is latched, and only upwards: the retry that clears
         // it is [failed]'s own effect, and clearing it from a Loading state here
         // would cancel that effect's wait every time the painter passed back
