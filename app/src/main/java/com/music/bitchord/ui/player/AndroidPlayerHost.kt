@@ -124,6 +124,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val canvasOverCellular get() = AppSettings.canvasOverCellular
         override val coverMode get() = AppSettings.coverMode
         override val artworkZoomScale get() = AppSettings.artworkZoomScale
+        override val artworkMeltWidth get() = AppSettings.artworkMeltWidth
+        override val artworkMeltBlurDp get() = AppSettings.artworkMeltBlurDp
         override val keepOriginalArtworkAspectRatio get() = AppSettings.keepOriginalArtworkAspectRatio
         override val hideSongStatus get() = AppSettings.hideSongStatus
         override val showQueueHistory get() = AppSettings.showQueueHistory
