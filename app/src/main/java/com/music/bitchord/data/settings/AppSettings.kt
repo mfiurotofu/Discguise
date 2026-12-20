@@ -716,6 +716,14 @@ object AppSettings {
     val waveformSeekBar = MutableStateFlow(true)
 
     /**
+     * Which of the settings pages' folded sections stand open, by fold key:
+     * the fine settings a page keeps shut until they are asked for (see the
+     * fold in SettingsSheet). Empty, every fold is shut — a fold costs one
+     * row until it is opened, and is left as it was between visits.
+     */
+    val settingsFoldOpenKeys = MutableStateFlow<Set<String>>(emptySet())
+
+    /**
      * Play Along's neural chord stage (from ChordPlay): the listener's opt-in
      * to the downloaded BTC chord model. Off, Play Along analyses nothing —
      * Discguise carries no built-in fallback analyzer.
@@ -2012,6 +2020,7 @@ object AppSettings {
             ?.mapNotNull { runCatching { PlayerDetailsActionVis.valueOf(it) }.getOrNull() }
             ?.toSet()
             ?: emptySet()
+        settingsFoldOpenKeys.value = prefs.getStringSet(KEY_SETTINGS_FOLD_OPEN_KEYS, null)?.toSet() ?: emptySet()
         // The old legacy mesh switch answers until a theme has been picked.
         playerTheme.value = runCatching {
             PlayerTheme.valueOf(prefs.getString(KEY_PLAYER_THEME, null).orEmpty())
@@ -3112,6 +3121,13 @@ object AppSettings {
     fun setWaveformSeekBar(value: Boolean) {
         waveformSeekBar.value = value
         prefs.edit().putBoolean(KEY_WAVEFORM_SEEK_BAR, value).apply()
+    }
+
+    fun setSettingsFoldOpen(key: String, open: Boolean) {
+        val next = if (open) settingsFoldOpenKeys.value + key else settingsFoldOpenKeys.value - key
+        if (next == settingsFoldOpenKeys.value) return
+        settingsFoldOpenKeys.value = next
+        prefs.edit().putStringSet(KEY_SETTINGS_FOLD_OPEN_KEYS, next).apply()
     }
 
     fun setPlayAlongNeuralModelEnabled(value: Boolean) {
@@ -5042,6 +5058,7 @@ object AppSettings {
     private const val KEY_DISCORD_BUTTON_2_VISIBLE = "discord_button_2_visible"
     private const val KEY_DISCORD_INFO_DISMISSED = "discord_info_dismissed"
     private const val KEY_LAST_VERSION_CODE = "last_version_code"
+    private const val KEY_SETTINGS_FOLD_OPEN_KEYS = "settings_fold_open_keys"
 }
 
 
