@@ -748,26 +748,41 @@ fun SettingsScreen(
                 value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { measureStorage(context) }
             }
             StorageOverview(storageUsage)
+            // The overview stays out where it can be seen; the three actions
+            // under it — one of them deletes every download — live folded
+            // away under the same toggle the settings groups use, remembered
+            // the same way, until they are wanted.
+            val storageActionsOpen = AppSettings.settingsFoldOpenKeys
+                .collectAsStateWithLifecycle().value.contains("downloads_storage_actions")
             SettingsGroup(topSpacing = 14.dp) {
-                DestructiveRow(
-                    label = stringResource(R.string.storage_remove_downloads),
-                    enabled = savedDownloads.isNotEmpty(),
-                    color = RemoveRed,
-                    onClick = { confirmRemoveDownloads = true },
+                FoldToggleRow(
+                    title = stringResource(R.string.fold_downloads_storage),
+                    count = 3,
+                    open = storageActionsOpen,
+                    onToggle = { AppSettings.setSettingsFoldOpen("downloads_storage_actions", !storageActionsOpen) },
                 )
-                RowDivider(start = ROW_INSET)
-                DestructiveRow(
-                    label = stringResource(R.string.storage_clear_caches),
-                    color = RemoveRed,
-                    onClick = { confirmClearSongCache = true },
-                )
-                RowDivider(start = ROW_INSET)
-                DestructiveRow(
-                    label = stringResource(R.string.manage_downloads),
-                    enabled = savedDownloads.isNotEmpty(),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    onClick = { managingDownloadsList = true },
-                )
+                if (storageActionsOpen) {
+                    RowDivider(start = ROW_INSET)
+                    DestructiveRow(
+                        label = stringResource(R.string.storage_remove_downloads),
+                        enabled = savedDownloads.isNotEmpty(),
+                        color = RemoveRed,
+                        onClick = { confirmRemoveDownloads = true },
+                    )
+                    RowDivider(start = ROW_INSET)
+                    DestructiveRow(
+                        label = stringResource(R.string.storage_clear_caches),
+                        color = RemoveRed,
+                        onClick = { confirmClearSongCache = true },
+                    )
+                    RowDivider(start = ROW_INSET)
+                    DestructiveRow(
+                        label = stringResource(R.string.manage_downloads),
+                        enabled = savedDownloads.isNotEmpty(),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        onClick = { managingDownloadsList = true },
+                    )
+                }
             }
         }
         if (section == null) {
@@ -1169,35 +1184,37 @@ fun SettingsScreen(
                     IllustrationCard(height = 56.dp) { skipSilencePreview(skipSilence, inkColor) }
                 }
             }
-            val milkDropTitle = stringResource(R.string.milkdrop_visualizer)
-            row(milkDropTitle, "milkdrop", "visualizer", "visualiser", "spectrum") {
-                SettingsRow(
-                    icon = SfIcons.GraphicEq,
-                    title = milkDropTitle,
-                    subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = milkDropVisualizerEnabled,
-                            onCheckedChange = AppSettings::setMilkDropVisualizerEnabled,
-                        )
-                    },
-                    onClick = { AppSettings.setMilkDropVisualizerEnabled(!milkDropVisualizerEnabled) },
-                )
-            }
-            val waveformTitle = stringResource(R.string.waveform_seek_bar)
-            row(waveformTitle, "waveform", "seek", "seekbar", "scrubber") {
-                SettingsRow(
-                    icon = SfIcons.Waves,
-                    title = waveformTitle,
-                    subtitle = stringResource(R.string.waveform_seek_bar_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = waveformSeekBar,
-                            onCheckedChange = AppSettings::setWaveformSeekBar,
-                        )
-                    },
-                    onClick = { AppSettings.setWaveformSeekBar(!waveformSeekBar) },
-                )
+            fold("fx_visual", stringResource(R.string.fold_fx_visual)) {
+                val milkDropTitle = stringResource(R.string.milkdrop_visualizer)
+                row(milkDropTitle, "milkdrop", "visualizer", "visualiser", "spectrum") {
+                    SettingsRow(
+                        icon = SfIcons.GraphicEq,
+                        title = milkDropTitle,
+                        subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = milkDropVisualizerEnabled,
+                                onCheckedChange = AppSettings::setMilkDropVisualizerEnabled,
+                            )
+                        },
+                        onClick = { AppSettings.setMilkDropVisualizerEnabled(!milkDropVisualizerEnabled) },
+                    )
+                }
+                val waveformTitle = stringResource(R.string.waveform_seek_bar)
+                row(waveformTitle, "waveform", "seek", "seekbar", "scrubber") {
+                    SettingsRow(
+                        icon = SfIcons.Waves,
+                        title = waveformTitle,
+                        subtitle = stringResource(R.string.waveform_seek_bar_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = waveformSeekBar,
+                                onCheckedChange = AppSettings::setWaveformSeekBar,
+                            )
+                        },
+                        onClick = { AppSettings.setWaveformSeekBar(!waveformSeekBar) },
+                    )
+                }
             }
             val vocalSeparationTitle = stringResource(R.string.vocal_separation)
             row(vocalSeparationTitle, "vocal", "separation", "stems", "karaoke") {
@@ -1928,56 +1945,58 @@ fun SettingsScreen(
             header = stringResource(R.string.settings_block_dl_files),
             dividerStart = ROW_INSET,
         ) {
-            val concurrencyTitle = stringResource(R.string.download_concurrency)
-            row(concurrencyTitle, "parallel", "simultaneous", "speed", "queue") {
-                SettingsRow(
-                    title = concurrencyTitle,
-                    subtitle = stringResource(R.string.download_concurrency_subtitle),
-                )
-                SegmentedControl(
-                    options = listOf("1", "2", "3", "4"),
-                    selectedIndex = downloadConcurrency - 1,
-                    onSelect = { AppSettings.setDownloadConcurrency(it + 1) },
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
-            }
-            val downloadLayoutTitle = stringResource(R.string.download_folder_structure)
-            row(downloadLayoutTitle, "folders", "template", "naming", "organize") {
-                SettingsRow(
-                    title = downloadLayoutTitle,
-                    subtitle = com.music.bitchord.download.DownloadLayout.preview(downloadTemplate),
-                    onClick = { pickingDownloadLayout = true },
-                )
-            }
-            val libraryFolderTitle = stringResource(R.string.library_folder_title)
-            val libraryFolderLabel = remember(libraryFolderRevision) {
-                com.music.bitchord.download.LibraryFolder.takeIf { it.hasAccess(context) }?.label(context)
-            }
-            row(libraryFolderTitle, "lrc", "lyrics", "cover", "folder", "saf") {
-                SettingsRow(
-                    title = libraryFolderTitle,
-                    subtitle = libraryFolderLabel?.let { stringResource(R.string.library_folder_set, it) }
-                        ?: stringResource(R.string.library_folder_none),
-                    onClick = { libraryFolderPicker.launch(null) },
-                )
-            }
-            if (libraryFolderLabel != null) {
-                val forgetTitle = stringResource(R.string.library_folder_forget)
-                row(forgetTitle, "lrc", "folder", divided = false) {
-                    DestructiveRow(label = forgetTitle, onClick = {
-                        com.music.bitchord.download.LibraryFolder.revoke(context)
-                        libraryFolderRevision++
-                    })
+            fold("downloads_file_details", stringResource(R.string.fold_downloads_file_details)) {
+                val concurrencyTitle = stringResource(R.string.download_concurrency)
+                row(concurrencyTitle, "parallel", "simultaneous", "speed", "queue") {
+                    SettingsRow(
+                        title = concurrencyTitle,
+                        subtitle = stringResource(R.string.download_concurrency_subtitle),
+                    )
+                    SegmentedControl(
+                        options = listOf("1", "2", "3", "4"),
+                        selectedIndex = downloadConcurrency - 1,
+                        onSelect = { AppSettings.setDownloadConcurrency(it + 1) },
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                    )
                 }
-            }
-            val exportDownloadsTitle = stringResource(R.string.export_compatible_downloads)
-            row(exportDownloadsTitle, "music folder") {
-                SettingsSubRow(
-                    title = exportDownloadsTitle,
-                    checked = exportDownloads,
-                    onCheckedChange = AppSettings::setExportDownloads,
-                    subtitle = "Music/${com.music.bitchord.download.DownloadStore.FOLDER}".takeIf { exportDownloads },
-                )
+                val downloadLayoutTitle = stringResource(R.string.download_folder_structure)
+                row(downloadLayoutTitle, "folders", "template", "naming", "organize") {
+                    SettingsRow(
+                        title = downloadLayoutTitle,
+                        subtitle = com.music.bitchord.download.DownloadLayout.preview(downloadTemplate),
+                        onClick = { pickingDownloadLayout = true },
+                    )
+                }
+                val libraryFolderTitle = stringResource(R.string.library_folder_title)
+                val libraryFolderLabel = remember(libraryFolderRevision) {
+                    com.music.bitchord.download.LibraryFolder.takeIf { it.hasAccess(context) }?.label(context)
+                }
+                row(libraryFolderTitle, "lrc", "lyrics", "cover", "folder", "saf") {
+                    SettingsRow(
+                        title = libraryFolderTitle,
+                        subtitle = libraryFolderLabel?.let { stringResource(R.string.library_folder_set, it) }
+                            ?: stringResource(R.string.library_folder_none),
+                        onClick = { libraryFolderPicker.launch(null) },
+                    )
+                }
+                if (libraryFolderLabel != null) {
+                    val forgetTitle = stringResource(R.string.library_folder_forget)
+                    row(forgetTitle, "lrc", "folder", divided = false) {
+                        DestructiveRow(label = forgetTitle, onClick = {
+                            com.music.bitchord.download.LibraryFolder.revoke(context)
+                            libraryFolderRevision++
+                        })
+                    }
+                }
+                val exportDownloadsTitle = stringResource(R.string.export_compatible_downloads)
+                row(exportDownloadsTitle, "music folder") {
+                    SettingsSubRow(
+                        title = exportDownloadsTitle,
+                        checked = exportDownloads,
+                        onCheckedChange = AppSettings::setExportDownloads,
+                        subtitle = "Music/${com.music.bitchord.download.DownloadStore.FOLDER}".takeIf { exportDownloads },
+                    )
+                }
             }
             val downloadStorageTitle = stringResource(R.string.storage_title)
             row(downloadStorageTitle, "duplicates", "orphans", "reorganize", "size", "cleanup") {
@@ -2072,71 +2091,73 @@ fun SettingsScreen(
             header = stringResource(R.string.settings_block_home_sections),
             dividerStart = ROW_INSET,
         ) {
-            val hideRecentsTitle = stringResource(R.string.hide_recents)
-            row(hideRecentsTitle, "recents", "recent", "history", "feed", "home") {
-                SettingsRow(
-                    title = hideRecentsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideRecents,
-                            onCheckedChange = AppSettings::setHideRecents,
-                        )
-                    },
-                    onClick = { AppSettings.setHideRecents(!hideRecents) },
-                )
-            }
-            val hideHomeVideosTitle = stringResource(R.string.hide_home_videos)
-            row(hideHomeVideosTitle, "video", "music video", "feed", "home") {
-                SettingsRow(
-                    title = hideHomeVideosTitle,
-                    subtitle = stringResource(R.string.hide_home_videos_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = hideHomeVideos,
-                            onCheckedChange = AppSettings::setHideHomeVideos,
-                        )
-                    },
-                    onClick = { AppSettings.setHideHomeVideos(!hideHomeVideos) },
-                )
-            }
-            val hideTopPicksTitle = stringResource(R.string.hide_top_picks)
-            row(hideTopPicksTitle, "top picks", "recommendations", "feed", "home") {
-                SettingsRow(
-                    title = hideTopPicksTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideTopPicks,
-                            onCheckedChange = AppSettings::setHideTopPicks,
-                        )
-                    },
-                    onClick = { AppSettings.setHideTopPicks(!hideTopPicks) },
-                )
-            }
-            val hideHomeMoodsTitle = stringResource(R.string.hide_home_moods)
-            row(hideHomeMoodsTitle, "mood", "moods", "find your mood", "feed", "home") {
-                SettingsRow(
-                    title = hideHomeMoodsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideHomeMoods,
-                            onCheckedChange = AppSettings::setHideHomeMoods,
-                        )
-                    },
-                    onClick = { AppSettings.setHideHomeMoods(!hideHomeMoods) },
-                )
-            }
-            val libraryStatsTitle = stringResource(R.string.show_library_stats)
-            row(libraryStatsTitle, "library", "statistics", "stats", "replay", "banner") {
-                SettingsRow(
-                    title = libraryStatsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = showLibraryStats,
-                            onCheckedChange = AppSettings::setShowLibraryStats,
-                        )
-                    },
-                    onClick = { AppSettings.setShowLibraryStats(!showLibraryStats) },
-                )
+            fold("home_sections", stringResource(R.string.fold_home_sections)) {
+                val hideRecentsTitle = stringResource(R.string.hide_recents)
+                row(hideRecentsTitle, "recents", "recent", "history", "feed", "home") {
+                    SettingsRow(
+                        title = hideRecentsTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = hideRecents,
+                                onCheckedChange = AppSettings::setHideRecents,
+                            )
+                        },
+                        onClick = { AppSettings.setHideRecents(!hideRecents) },
+                    )
+                }
+                val hideHomeVideosTitle = stringResource(R.string.hide_home_videos)
+                row(hideHomeVideosTitle, "video", "music video", "feed", "home") {
+                    SettingsRow(
+                        title = hideHomeVideosTitle,
+                        subtitle = stringResource(R.string.hide_home_videos_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = hideHomeVideos,
+                                onCheckedChange = AppSettings::setHideHomeVideos,
+                            )
+                        },
+                        onClick = { AppSettings.setHideHomeVideos(!hideHomeVideos) },
+                    )
+                }
+                val hideTopPicksTitle = stringResource(R.string.hide_top_picks)
+                row(hideTopPicksTitle, "top picks", "recommendations", "feed", "home") {
+                    SettingsRow(
+                        title = hideTopPicksTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = hideTopPicks,
+                                onCheckedChange = AppSettings::setHideTopPicks,
+                            )
+                        },
+                        onClick = { AppSettings.setHideTopPicks(!hideTopPicks) },
+                    )
+                }
+                val hideHomeMoodsTitle = stringResource(R.string.hide_home_moods)
+                row(hideHomeMoodsTitle, "mood", "moods", "find your mood", "feed", "home") {
+                    SettingsRow(
+                        title = hideHomeMoodsTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = hideHomeMoods,
+                                onCheckedChange = AppSettings::setHideHomeMoods,
+                            )
+                        },
+                        onClick = { AppSettings.setHideHomeMoods(!hideHomeMoods) },
+                    )
+                }
+                val libraryStatsTitle = stringResource(R.string.show_library_stats)
+                row(libraryStatsTitle, "library", "statistics", "stats", "replay", "banner") {
+                    SettingsRow(
+                        title = libraryStatsTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = showLibraryStats,
+                                onCheckedChange = AppSettings::setShowLibraryStats,
+                            )
+                        },
+                        onClick = { AppSettings.setShowLibraryStats(!showLibraryStats) },
+                    )
+                }
             }
         }
 
@@ -2200,35 +2221,37 @@ fun SettingsScreen(
                     },
                 )
             }
-            val homeShelvesTitle = stringResource(R.string.home_shelves_title)
-            row(homeShelvesTitle, "home", "shelves", "mix", "playlists", "rediscover", "repeat") {
-                SettingsRow(
-                    title = homeShelvesTitle,
-                )
-            }
-            dev.auden.home.LocalShelfKind.entries.forEach { kind ->
-                val kindTitle = stringResource(
-                    when (kind) {
-                        dev.auden.home.LocalShelfKind.LOOP -> R.string.home_shelf_loop
-                        dev.auden.home.LocalShelfKind.REDISCOVER -> R.string.home_shelf_rediscover
-                        dev.auden.home.LocalShelfKind.RECENTLY_ADDED -> R.string.home_shelf_recently_added
-                        dev.auden.home.LocalShelfKind.PLAYLISTS -> R.string.home_shelf_playlists
-                        dev.auden.home.LocalShelfKind.ARTIST_MIX -> R.string.home_shelf_artist_mix_toggle
-                        dev.auden.home.LocalShelfKind.LIBRARY_SHUFFLE -> R.string.home_shelf_library
-                    },
-                )
-                val on = kind.name in homeShelfKinds
-                row(kindTitle, "home", "shelf") {
+            fold("home_shelves", stringResource(R.string.fold_home_shelves)) {
+                val homeShelvesTitle = stringResource(R.string.home_shelves_title)
+                row(homeShelvesTitle, "home", "shelves", "mix", "playlists", "rediscover", "repeat") {
                     SettingsRow(
-                        title = kindTitle,
-                        trailing = {
-                            IosSwitch(
-                                checked = on,
-                                onCheckedChange = { AppSettings.setHomeLocalShelf(kind, it) },
-                            )
-                        },
-                        onClick = { AppSettings.setHomeLocalShelf(kind, !on) },
+                        title = homeShelvesTitle,
                     )
+                }
+                dev.auden.home.LocalShelfKind.entries.forEach { kind ->
+                    val kindTitle = stringResource(
+                        when (kind) {
+                            dev.auden.home.LocalShelfKind.LOOP -> R.string.home_shelf_loop
+                            dev.auden.home.LocalShelfKind.REDISCOVER -> R.string.home_shelf_rediscover
+                            dev.auden.home.LocalShelfKind.RECENTLY_ADDED -> R.string.home_shelf_recently_added
+                            dev.auden.home.LocalShelfKind.PLAYLISTS -> R.string.home_shelf_playlists
+                            dev.auden.home.LocalShelfKind.ARTIST_MIX -> R.string.home_shelf_artist_mix_toggle
+                            dev.auden.home.LocalShelfKind.LIBRARY_SHUFFLE -> R.string.home_shelf_library
+                        },
+                    )
+                    val on = kind.name in homeShelfKinds
+                    row(kindTitle, "home", "shelf") {
+                        SettingsRow(
+                            title = kindTitle,
+                            trailing = {
+                                IosSwitch(
+                                    checked = on,
+                                    onCheckedChange = { AppSettings.setHomeLocalShelf(kind, it) },
+                                )
+                            },
+                            onClick = { AppSettings.setHomeLocalShelf(kind, !on) },
+                        )
+                    }
                 }
             }
         }
@@ -2271,98 +2294,100 @@ fun SettingsScreen(
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
                 )
             }
-            val appIconTitle = stringResource(R.string.app_icon)
-            row(appIconTitle, "icon", "launcher", "logo") {
-                var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
-                SettingsRow(title = appIconTitle)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    AppIcon.entries.forEach { option ->
-                        val selected = option == selectedIcon
-                        Column(
-                            modifier = Modifier
-                                .width(84.dp)
-                                .clip(RoundedCornerShape(19.dp))
-                                .clickable {
-                                    selectedIcon = option
-                                    AppIcon.apply(context, option)
+            fold("appearance_style_details", stringResource(R.string.fold_appearance_style_details)) {
+                val appIconTitle = stringResource(R.string.app_icon)
+                row(appIconTitle, "icon", "launcher", "logo") {
+                    var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
+                    SettingsRow(title = appIconTitle)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        AppIcon.entries.forEach { option ->
+                            val selected = option == selectedIcon
+                            Column(
+                                modifier = Modifier
+                                    .width(84.dp)
+                                    .clip(RoundedCornerShape(19.dp))
+                                    .clickable {
+                                        selectedIcon = option
+                                        AppIcon.apply(context, option)
+                                    }
+                                    .padding(vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                // A glass foreground holds the finished icon in its own shape on the
+                                // central 72 of 108 dp: scaled 1.5× it fills the tile as designed.
+                                // Only the default goes through an adaptive mask.
+                                val preview = option.previewRes
+                                if (preview == null) {
+                                    AndroidView(
+                                        factory = { ctx ->
+                                            android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
+                                        },
+                                        modifier = Modifier
+                                            .size(68.dp)
+                                            .clip(RoundedCornerShape(26.dp)),
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(preview),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .size(68.dp)
+                                            .scale(1.5f),
+                                    )
                                 }
-                                .padding(vertical = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            // A glass foreground holds the finished icon in its own shape on the
-                            // central 72 of 108 dp: scaled 1.5× it fills the tile as designed.
-                            // Only the default goes through an adaptive mask.
-                            val preview = option.previewRes
-                            if (preview == null) {
-                                AndroidView(
-                                    factory = { ctx ->
-                                        android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
-                                    },
-                                    modifier = Modifier
-                                        .size(68.dp)
-                                        .clip(RoundedCornerShape(26.dp)),
-                                )
-                            } else {
-                                Image(
-                                    painter = painterResource(preview),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .size(68.dp)
-                                        .scale(1.5f),
+                                Text(
+                                    text = stringResource(option.labelRes),
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    modifier = Modifier.padding(top = 6.dp),
                                 )
                             }
-                            Text(
-                                text = stringResource(option.labelRes),
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (selected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.padding(top = 6.dp),
-                            )
                         }
                     }
                 }
-            }
-            val materialTitle = stringResource(R.string.glass_material)
-            row(materialTitle, "glass", "solid", "blur", "material", "liquid") {
-                SettingsRow(
-                    title = materialTitle,
-                    subtitle = stringResource(
-                        if (liquidGlassSupported) R.string.glass_material_subtitle else R.string.liquid_glass_unavailable,
-                    ),
-                )
-                SegmentedControl(
-                    options = listOf(stringResource(R.string.glass_material_glass), stringResource(R.string.glass_material_solid)),
-                    // Solid is what "reduce dynamic blur" was: every surface filled instead of sampled.
-                    selectedIndex = if (reduceDynamicBlur || !liquidGlassSupported) 1 else 0,
-                    onSelect = { AppSettings.setReduceDynamicBlur(it == 1) },
-                    enabled = liquidGlassSupported,
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
-            }
-            // The opacity only means something while the material is glass.
-            if (!reduceDynamicBlur && liquidGlassSupported) {
-                val glassOpacityTitle = stringResource(R.string.glass_opacity)
-                row(glassOpacityTitle, "glass", "opacity", "transparency", "tint", divided = false) {
-                    SliderRow(
-                        title = glassOpacityTitle,
-                        // Shown as 0-100%: the stored value runs to 1.5 times the designed opacity, and 100% is that top.
-                        value = "${(glassOpacity / 1.5f * 100).roundToInt()}%",
-                        sliderValue = glassOpacity / 1.5f,
-                        onSliderValue = { AppSettings.setGlassOpacity((it * 20).roundToInt() / 20f * 1.5f) },
-                        valueRange = 0f..1f,
-                        steps = 19,
+                val materialTitle = stringResource(R.string.glass_material)
+                row(materialTitle, "glass", "solid", "blur", "material", "liquid") {
+                    SettingsRow(
+                        title = materialTitle,
+                        subtitle = stringResource(
+                            if (liquidGlassSupported) R.string.glass_material_subtitle else R.string.liquid_glass_unavailable,
+                        ),
+                    )
+                    SegmentedControl(
+                        options = listOf(stringResource(R.string.glass_material_glass), stringResource(R.string.glass_material_solid)),
+                        // Solid is what "reduce dynamic blur" was: every surface filled instead of sampled.
+                        selectedIndex = if (reduceDynamicBlur || !liquidGlassSupported) 1 else 0,
+                        onSelect = { AppSettings.setReduceDynamicBlur(it == 1) },
+                        enabled = liquidGlassSupported,
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                     )
                 }
+                // The opacity only means something while the material is glass.
+                if (!reduceDynamicBlur && liquidGlassSupported) {
+                    val glassOpacityTitle = stringResource(R.string.glass_opacity)
+                    row(glassOpacityTitle, "glass", "opacity", "transparency", "tint", divided = false) {
+                        SliderRow(
+                            title = glassOpacityTitle,
+                            // Shown as 0-100%: the stored value runs to 1.5 times the designed opacity, and 100% is that top.
+                            value = "${(glassOpacity / 1.5f * 100).roundToInt()}%",
+                            sliderValue = glassOpacity / 1.5f,
+                            onSliderValue = { AppSettings.setGlassOpacity((it * 20).roundToInt() / 20f * 1.5f) },
+                            valueRange = 0f..1f,
+                            steps = 19,
+                        )
+                    }
+            }
             }
         }
 
@@ -2534,46 +2559,46 @@ fun SettingsScreen(
             header = stringResource(R.string.ps_group_player_display),
             dividerStart = ROW_INSET,
         ) {
-            val showStatusBarRowTitle = stringResource(R.string.ps_show_status_bar)
-            row(showStatusBarRowTitle, "status bar", "system", "show") {
-                SettingsRow(
-                    title = showStatusBarRowTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = showStatusBar,
-                            onCheckedChange = AppSettings::setShowStatusBar,
-                        )
-                    },
-                    onClick = { AppSettings.setShowStatusBar(!showStatusBar) },
-                )
-            }
-            val artworkTapLyricsTitle = stringResource(R.string.ps_artwork_tap_opens_lyrics)
-            row(artworkTapLyricsTitle, "player", "artwork", "tap", "lyrics") {
-                SettingsRow(
-                    title = artworkTapLyricsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = artworkTapOpensLyrics,
-                            onCheckedChange = AppSettings::setArtworkTapOpensLyrics,
-                        )
-                    },
-                    onClick = { AppSettings.setArtworkTapOpensLyrics(!artworkTapOpensLyrics) },
-                )
-            }
-            val playerGesturesTitle = stringResource(R.string.ps_player_gestures)
-            row(playerGesturesTitle, "player", "gestures", "swipe") {
-                SettingsRow(
-                    title = playerGesturesTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = playerGesturesEnabled,
-                            onCheckedChange = AppSettings::setPlayerGesturesEnabled,
-                        )
-                    },
-                    onClick = { AppSettings.setPlayerGesturesEnabled(!playerGesturesEnabled) },
-                )
-            }
             fold("appearance_player_display", stringResource(R.string.fold_appearance_player_display)) {
+                val showStatusBarRowTitle = stringResource(R.string.ps_show_status_bar)
+                row(showStatusBarRowTitle, "status bar", "system", "show") {
+                    SettingsRow(
+                        title = showStatusBarRowTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = showStatusBar,
+                                onCheckedChange = AppSettings::setShowStatusBar,
+                            )
+                        },
+                        onClick = { AppSettings.setShowStatusBar(!showStatusBar) },
+                    )
+                }
+                val artworkTapLyricsTitle = stringResource(R.string.ps_artwork_tap_opens_lyrics)
+                row(artworkTapLyricsTitle, "player", "artwork", "tap", "lyrics") {
+                    SettingsRow(
+                        title = artworkTapLyricsTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = artworkTapOpensLyrics,
+                                onCheckedChange = AppSettings::setArtworkTapOpensLyrics,
+                            )
+                        },
+                        onClick = { AppSettings.setArtworkTapOpensLyrics(!artworkTapOpensLyrics) },
+                    )
+                }
+                val playerGesturesTitle = stringResource(R.string.ps_player_gestures)
+                row(playerGesturesTitle, "player", "gestures", "swipe") {
+                    SettingsRow(
+                        title = playerGesturesTitle,
+                        trailing = {
+                            IosSwitch(
+                                checked = playerGesturesEnabled,
+                                onCheckedChange = AppSettings::setPlayerGesturesEnabled,
+                            )
+                        },
+                        onClick = { AppSettings.setPlayerGesturesEnabled(!playerGesturesEnabled) },
+                    )
+                }
                 val hidePlayerArtistTitle = stringResource(R.string.ps_hide_player_artist)
                 row(hidePlayerArtistTitle, "player", "artist", "hide") {
                     SettingsRow(
@@ -3026,56 +3051,58 @@ fun SettingsScreen(
             header = stringResource(R.string.library),
             dividerStart = ROW_INSET,
         ) {
-            val localAlbumSortTitle = stringResource(R.string.ps_local_album_sort)
-            row(localAlbumSortTitle, "sort", "local", "albums", "order", "library") {
-                SettingsRow(
-                    title = localAlbumSortTitle,
-                    value = localAlbumSort.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.LOCAL_ALBUM_SORT) },
-                )
-            }
-            val localArtistSortTitle = stringResource(R.string.ps_local_artist_sort)
-            row(localArtistSortTitle, "sort", "local", "artists", "order", "library") {
-                SettingsRow(
-                    title = localArtistSortTitle,
-                    value = localArtistSort.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.LOCAL_ARTIST_SORT) },
-                )
-            }
-            val downloadedAlbumSortTitle = stringResource(R.string.ps_downloaded_album_sort)
-            row(downloadedAlbumSortTitle, "sort", "downloaded", "albums", "order", "library") {
-                SettingsRow(
-                    title = downloadedAlbumSortTitle,
-                    value = downloadedAlbumSort.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOADED_ALBUM_SORT) },
-                )
-            }
-            val downloadedArtistSortTitle = stringResource(R.string.ps_downloaded_artist_sort)
-            row(downloadedArtistSortTitle, "sort", "downloaded", "artists", "order", "library") {
-                SettingsRow(
-                    title = downloadedArtistSortTitle,
-                    value = downloadedArtistSort.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOADED_ARTIST_SORT) },
-                )
-            }
-            val favoriteSongSortTitle = stringResource(R.string.ps_favorite_song_sort)
-            row(favoriteSongSortTitle, "sort", "liked", "favorites", "songs", "order") {
-                SettingsRow(
-                    title = favoriteSongSortTitle,
-                    value = libraryFavoriteSongSort.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.FAVORITE_SONG_SORT) },
-                )
-            }
-            val gridColumnsLibraryTitle = stringResource(R.string.ps_grid_columns_library)
-            row(gridColumnsLibraryTitle, "grid", "columns", "library", "layout") {
-                SliderRow(
-                    title = gridColumnsLibraryTitle,
-                    value = if ((gridColumns["library"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["library"] ?: 0).toString(),
-                    sliderValue = (gridColumns["library"] ?: 0).toFloat(),
-                    onSliderValue = { AppSettings.setGridColumns("library", it.roundToInt()) },
-                    valueRange = 0f..6f,
-                    steps = 5,
-                )
+            fold("appearance_library_sort", stringResource(R.string.fold_appearance_library_sort)) {
+                val localAlbumSortTitle = stringResource(R.string.ps_local_album_sort)
+                row(localAlbumSortTitle, "sort", "local", "albums", "order", "library") {
+                    SettingsRow(
+                        title = localAlbumSortTitle,
+                        value = localAlbumSort.localizedLabel(),
+                        onClick = { onOpenChoice(SettingsChoiceKind.LOCAL_ALBUM_SORT) },
+                    )
+                }
+                val localArtistSortTitle = stringResource(R.string.ps_local_artist_sort)
+                row(localArtistSortTitle, "sort", "local", "artists", "order", "library") {
+                    SettingsRow(
+                        title = localArtistSortTitle,
+                        value = localArtistSort.localizedLabel(),
+                        onClick = { onOpenChoice(SettingsChoiceKind.LOCAL_ARTIST_SORT) },
+                    )
+                }
+                val downloadedAlbumSortTitle = stringResource(R.string.ps_downloaded_album_sort)
+                row(downloadedAlbumSortTitle, "sort", "downloaded", "albums", "order", "library") {
+                    SettingsRow(
+                        title = downloadedAlbumSortTitle,
+                        value = downloadedAlbumSort.localizedLabel(),
+                        onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOADED_ALBUM_SORT) },
+                    )
+                }
+                val downloadedArtistSortTitle = stringResource(R.string.ps_downloaded_artist_sort)
+                row(downloadedArtistSortTitle, "sort", "downloaded", "artists", "order", "library") {
+                    SettingsRow(
+                        title = downloadedArtistSortTitle,
+                        value = downloadedArtistSort.localizedLabel(),
+                        onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOADED_ARTIST_SORT) },
+                    )
+                }
+                val favoriteSongSortTitle = stringResource(R.string.ps_favorite_song_sort)
+                row(favoriteSongSortTitle, "sort", "liked", "favorites", "songs", "order") {
+                    SettingsRow(
+                        title = favoriteSongSortTitle,
+                        value = libraryFavoriteSongSort.localizedLabel(),
+                        onClick = { onOpenChoice(SettingsChoiceKind.FAVORITE_SONG_SORT) },
+                    )
+                }
+                val gridColumnsLibraryTitle = stringResource(R.string.ps_grid_columns_library)
+                row(gridColumnsLibraryTitle, "grid", "columns", "library", "layout") {
+                    SliderRow(
+                        title = gridColumnsLibraryTitle,
+                        value = if ((gridColumns["library"] ?: 0) == 0) stringResource(R.string.ps_auto) else (gridColumns["library"] ?: 0).toString(),
+                        sliderValue = (gridColumns["library"] ?: 0).toFloat(),
+                        onSliderValue = { AppSettings.setGridColumns("library", it.roundToInt()) },
+                        valueRange = 0f..6f,
+                        steps = 5,
+                    )
+                }
             }
             fold("appearance_library", stringResource(R.string.fold_appearance_library)) {
                 val gridColumnsDetailTitle = stringResource(R.string.ps_grid_columns_detail)
@@ -3484,38 +3511,40 @@ fun SettingsScreen(
             dividerStart = ROW_INSET,
         ) {
             val separateFolders by AppSettings.separateLocalFolders.collectAsStateWithLifecycle()
-            val separateTitle = stringResource(R.string.separate_local_folders)
-            row(separateTitle, "library", "folders", "downloads", "cache", "local music") {
-                SettingsRow(
-                    title = separateTitle,
-                    subtitle = stringResource(R.string.separate_local_folders_subtitle),
-                    trailing = { IosSwitch(checked = separateFolders, onCheckedChange = AppSettings::setSeparateLocalFolders) },
-                    onClick = { AppSettings.setSeparateLocalFolders(!separateFolders) },
-                )
-            }
-            val filterLocal by AppSettings.filterLocalMusic.collectAsStateWithLifecycle()
-            val showCommentTitle = stringResource(R.string.show_embedded_comment)
-            row(showCommentTitle, "comment", "embedded", "tag", "local") {
-                SettingsRow(
-                    title = showCommentTitle,
-                    subtitle = stringResource(R.string.show_embedded_comment_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = showEmbeddedComment,
-                            onCheckedChange = AppSettings::setShowEmbeddedComment,
-                        )
-                    },
-                    onClick = { AppSettings.setShowEmbeddedComment(!showEmbeddedComment) },
-                )
-            }
-            val filterLocalTitle = stringResource(R.string.filter_local_music)
-            row(filterLocalTitle, "library", "songs", "artists", "albums", "tabs", "grid") {
-                SettingsRow(
-                    title = filterLocalTitle,
-                    subtitle = stringResource(R.string.filter_local_music_subtitle),
-                    trailing = { IosSwitch(checked = filterLocal, onCheckedChange = AppSettings::setFilterLocalMusic) },
-                    onClick = { AppSettings.setFilterLocalMusic(!filterLocal) },
-                )
+            fold("appearance_library_folders", stringResource(R.string.fold_appearance_library_folders)) {
+                val separateTitle = stringResource(R.string.separate_local_folders)
+                row(separateTitle, "library", "folders", "downloads", "cache", "local music") {
+                    SettingsRow(
+                        title = separateTitle,
+                        subtitle = stringResource(R.string.separate_local_folders_subtitle),
+                        trailing = { IosSwitch(checked = separateFolders, onCheckedChange = AppSettings::setSeparateLocalFolders) },
+                        onClick = { AppSettings.setSeparateLocalFolders(!separateFolders) },
+                    )
+                }
+                val filterLocal by AppSettings.filterLocalMusic.collectAsStateWithLifecycle()
+                val showCommentTitle = stringResource(R.string.show_embedded_comment)
+                row(showCommentTitle, "comment", "embedded", "tag", "local") {
+                    SettingsRow(
+                        title = showCommentTitle,
+                        subtitle = stringResource(R.string.show_embedded_comment_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = showEmbeddedComment,
+                                onCheckedChange = AppSettings::setShowEmbeddedComment,
+                            )
+                        },
+                        onClick = { AppSettings.setShowEmbeddedComment(!showEmbeddedComment) },
+                    )
+                }
+                val filterLocalTitle = stringResource(R.string.filter_local_music)
+                row(filterLocalTitle, "library", "songs", "artists", "albums", "tabs", "grid") {
+                    SettingsRow(
+                        title = filterLocalTitle,
+                        subtitle = stringResource(R.string.filter_local_music_subtitle),
+                        trailing = { IosSwitch(checked = filterLocal, onCheckedChange = AppSettings::setFilterLocalMusic) },
+                        onClick = { AppSettings.setFilterLocalMusic(!filterLocal) },
+                    )
+                }
             }
         }
 
@@ -3639,39 +3668,41 @@ fun SettingsScreen(
             header = stringResource(R.string.settings_block_song_cache),
             dividerStart = ROW_INSET,
         ) {
-            val showCacheFolderTitle = stringResource(R.string.show_cache_folder)
-            row(showCacheFolderTitle, "cache", "cached songs", "library", "folder") {
-                SettingsRow(
-                    title = showCacheFolderTitle,
-                    subtitle = stringResource(R.string.show_cache_folder_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = showCacheFolder,
-                            onCheckedChange = AppSettings::setShowCacheFolder,
-                        )
-                    },
-                    onClick = { AppSettings.setShowCacheFolder(!showCacheFolder) },
-                )
-            }
-            val songCacheLimitTitle = stringResource(R.string.song_cache_limit)
-            row(songCacheLimitTitle, "cache", "space", "unlimited") {
-                SliderRow(
-                    title = songCacheLimitTitle,
-                    subtitle = when {
-                        cacheUnlimited -> stringResource(R.string.song_cache_unlimited_subtitle)
-                        cacheLimitMb > CACHE_WARNING_MB ->
-                            stringResource(R.string.song_cache_large_subtitle, cacheLimitLabel)
-                        else -> stringResource(R.string.song_cache_limit_subtitle)
-                    },
-                    value = cacheLimitLabel,
-                    sliderValue = cacheLimitMb.toFloat(),
-                    onSliderValue = {
-                        AppSettings.setAudioCacheLimitBytes(it.roundToInt().toLong() * 1024 * 1024)
-                    },
-                    valueRange = (AppSettings.DEFAULT_CACHE_LIMIT_BYTES / (1024 * 1024)).toFloat()..
-                        CACHE_UNLIMITED_STOP_MB.toFloat(),
-                    steps = 19,
-                )
+            fold("downloads_cache_details", stringResource(R.string.fold_downloads_cache_details)) {
+                val showCacheFolderTitle = stringResource(R.string.show_cache_folder)
+                row(showCacheFolderTitle, "cache", "cached songs", "library", "folder") {
+                    SettingsRow(
+                        title = showCacheFolderTitle,
+                        subtitle = stringResource(R.string.show_cache_folder_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = showCacheFolder,
+                                onCheckedChange = AppSettings::setShowCacheFolder,
+                            )
+                        },
+                        onClick = { AppSettings.setShowCacheFolder(!showCacheFolder) },
+                    )
+                }
+                val songCacheLimitTitle = stringResource(R.string.song_cache_limit)
+                row(songCacheLimitTitle, "cache", "space", "unlimited") {
+                    SliderRow(
+                        title = songCacheLimitTitle,
+                        subtitle = when {
+                            cacheUnlimited -> stringResource(R.string.song_cache_unlimited_subtitle)
+                            cacheLimitMb > CACHE_WARNING_MB ->
+                                stringResource(R.string.song_cache_large_subtitle, cacheLimitLabel)
+                            else -> stringResource(R.string.song_cache_limit_subtitle)
+                        },
+                        value = cacheLimitLabel,
+                        sliderValue = cacheLimitMb.toFloat(),
+                        onSliderValue = {
+                            AppSettings.setAudioCacheLimitBytes(it.roundToInt().toLong() * 1024 * 1024)
+                        },
+                        valueRange = (AppSettings.DEFAULT_CACHE_LIMIT_BYTES / (1024 * 1024)).toFloat()..
+                            CACHE_UNLIMITED_STOP_MB.toFloat(),
+                        steps = 19,
+                    )
+                }
             }
         }
 
@@ -3680,23 +3711,25 @@ fun SettingsScreen(
             header = stringResource(R.string.settings_block_local_folders),
             dividerStart = ROW_INSET,
         ) {
-            val localMusicFolderTitle = stringResource(R.string.local_music_folder)
-            row(localMusicFolderTitle, "folder", "offline", "files") {
-                SettingsRow(
-                    title = localMusicFolderTitle,
-                    subtitle = LocalMediaRepository.selectedFolderLabel(localMusicFolderUri)
-                        ?: stringResource(R.string.all_audio_folders),
-                    onClick = { localMusicFolderPicker.launch(null) },
-                )
-            }
-            if (localMusicFolderUri.isNotBlank()) {
-                val useAllAudioFoldersTitle = stringResource(R.string.use_all_audio_folders)
-                row(useAllAudioFoldersTitle, "folder") {
+            fold("downloads_local_folders", stringResource(R.string.fold_downloads_local_folders)) {
+                val localMusicFolderTitle = stringResource(R.string.local_music_folder)
+                row(localMusicFolderTitle, "folder", "offline", "files") {
                     SettingsRow(
-                        title = useAllAudioFoldersTitle,
-                        subtitle = stringResource(R.string.use_all_audio_folders_subtitle),
-                        onClick = { AppSettings.setLocalMusicFolderUri("") },
+                        title = localMusicFolderTitle,
+                        subtitle = LocalMediaRepository.selectedFolderLabel(localMusicFolderUri)
+                            ?: stringResource(R.string.all_audio_folders),
+                        onClick = { localMusicFolderPicker.launch(null) },
                     )
+                }
+                if (localMusicFolderUri.isNotBlank()) {
+                    val useAllAudioFoldersTitle = stringResource(R.string.use_all_audio_folders)
+                    row(useAllAudioFoldersTitle, "folder") {
+                        SettingsRow(
+                            title = useAllAudioFoldersTitle,
+                            subtitle = stringResource(R.string.use_all_audio_folders_subtitle),
+                            onClick = { AppSettings.setLocalMusicFolderUri("") },
+                        )
+                    }
                 }
             }
         }
@@ -3796,33 +3829,35 @@ fun SettingsScreen(
             header = stringResource(R.string.settings_block_advanced),
             dividerStart = ROW_INSET,
         ) {
-            val hapticFeedbackTitle = stringResource(R.string.haptic_feedback)
-            row(hapticFeedbackTitle, "haptic", "vibration", "feedback", "touch", "watch") {
-                SettingsRow(
-                    title = hapticFeedbackTitle,
-                    subtitle = stringResource(R.string.haptic_feedback_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = hapticFeedback,
-                            onCheckedChange = AppSettings::setHapticFeedbackEnabled,
-                        )
-                    },
-                    onClick = { AppSettings.setHapticFeedbackEnabled(!hapticFeedback) },
-                )
-            }
-            val showNerdStatsTitle = stringResource(R.string.show_nerd_stats)
-            row(showNerdStatsTitle, "debug", "bitrate", "codec") {
-                SettingsRow(
-                    title = showNerdStatsTitle,
-                    subtitle = stringResource(R.string.show_nerd_stats_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = nerdStats,
-                            onCheckedChange = AppSettings::setShowNerdStats,
-                        )
-                    },
-                    onClick = { AppSettings.setShowNerdStats(!nerdStats) },
-                )
+            fold("misc_advanced", stringResource(R.string.fold_misc_advanced)) {
+                val hapticFeedbackTitle = stringResource(R.string.haptic_feedback)
+                row(hapticFeedbackTitle, "haptic", "vibration", "feedback", "touch", "watch") {
+                    SettingsRow(
+                        title = hapticFeedbackTitle,
+                        subtitle = stringResource(R.string.haptic_feedback_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = hapticFeedback,
+                                onCheckedChange = AppSettings::setHapticFeedbackEnabled,
+                            )
+                        },
+                        onClick = { AppSettings.setHapticFeedbackEnabled(!hapticFeedback) },
+                    )
+                }
+                val showNerdStatsTitle = stringResource(R.string.show_nerd_stats)
+                row(showNerdStatsTitle, "debug", "bitrate", "codec") {
+                    SettingsRow(
+                        title = showNerdStatsTitle,
+                        subtitle = stringResource(R.string.show_nerd_stats_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = nerdStats,
+                                onCheckedChange = AppSettings::setShowNerdStats,
+                            )
+                        },
+                        onClick = { AppSettings.setShowNerdStats(!nerdStats) },
+                    )
+                }
             }
             val crashReportTitle = stringResource(R.string.copy_crash_report)
             val crashReportContext = LocalContext.current
@@ -5884,45 +5919,47 @@ private fun MiniPlayerSettingsGroup(search: SettingsSearch) {
         val hideUnknownMiniPlayerArtist by AppSettings.hideUnknownMiniPlayerArtist.collectAsStateWithLifecycle()
         val navigationBarMatchesMiniPlayerColor by AppSettings.navigationBarMatchesMiniPlayerColor.collectAsStateWithLifecycle()
         val navigationBarPlayerBackgroundColor by AppSettings.navigationBarPlayerBackgroundColor.collectAsStateWithLifecycle()
-        val miniPlayerArtworkOutlineTitle = stringResource(R.string.ps_mini_player_artwork_outline)
-        row(miniPlayerArtworkOutlineTitle, "mini player", "artwork", "outline", "border", "ring") {
-            SettingsRow(
-                title = miniPlayerArtworkOutlineTitle,
-                trailing = { IosSwitch(checked = miniPlayerArtworkOutline, onCheckedChange = AppSettings::setMiniPlayerArtworkOutline) },
-                onClick = { AppSettings.setMiniPlayerArtworkOutline(!miniPlayerArtworkOutline) },
-            )
-        }
-        val miniPlayerPreviousButtonTitle = stringResource(R.string.ps_mini_player_previous_button)
-        row(miniPlayerPreviousButtonTitle, "mini player", "previous", "back", "button") {
-            SettingsRow(
-                title = miniPlayerPreviousButtonTitle,
-                trailing = { IosSwitch(checked = miniPlayerPreviousButton, onCheckedChange = AppSettings::setMiniPlayerPreviousButton) },
-                onClick = { AppSettings.setMiniPlayerPreviousButton(!miniPlayerPreviousButton) },
-            )
-        }
-        val miniPlayerUseDoubleArrowSkipButtonsTitle = stringResource(R.string.ps_mini_player_double_arrow_skip)
-        row(miniPlayerUseDoubleArrowSkipButtonsTitle, "mini player", "skip", "double arrow", "fast forward", "rewind") {
-            SettingsRow(
-                title = miniPlayerUseDoubleArrowSkipButtonsTitle,
-                trailing = { IosSwitch(checked = miniPlayerUseDoubleArrowSkipButtons, onCheckedChange = AppSettings::setMiniPlayerUseDoubleArrowSkipButtons) },
-                onClick = { AppSettings.setMiniPlayerUseDoubleArrowSkipButtons(!miniPlayerUseDoubleArrowSkipButtons) },
-            )
-        }
-        val miniPlayerSwipeUpExpandsTitle = stringResource(R.string.ps_mini_player_swipe_up_expands)
-        row(miniPlayerSwipeUpExpandsTitle, "mini player", "swipe up", "expand", "open", "gesture") {
-            SettingsRow(
-                title = miniPlayerSwipeUpExpandsTitle,
-                trailing = { IosSwitch(checked = miniPlayerSwipeUpExpands, onCheckedChange = AppSettings::setMiniPlayerSwipeUpExpands) },
-                onClick = { AppSettings.setMiniPlayerSwipeUpExpands(!miniPlayerSwipeUpExpands) },
-            )
-        }
-        val hideUnknownMiniPlayerArtistTitle = stringResource(R.string.ps_hide_unknown_mini_player_artist)
-        row(hideUnknownMiniPlayerArtistTitle, "mini player", "unknown artist", "hide", "artist") {
-            SettingsRow(
-                title = hideUnknownMiniPlayerArtistTitle,
-                trailing = { IosSwitch(checked = hideUnknownMiniPlayerArtist, onCheckedChange = AppSettings::setHideUnknownMiniPlayerArtist) },
-                onClick = { AppSettings.setHideUnknownMiniPlayerArtist(!hideUnknownMiniPlayerArtist) },
-            )
+        fold("appearance_mini_player_details", stringResource(R.string.fold_appearance_mini_player_details)) {
+            val miniPlayerArtworkOutlineTitle = stringResource(R.string.ps_mini_player_artwork_outline)
+            row(miniPlayerArtworkOutlineTitle, "mini player", "artwork", "outline", "border", "ring") {
+                SettingsRow(
+                    title = miniPlayerArtworkOutlineTitle,
+                    trailing = { IosSwitch(checked = miniPlayerArtworkOutline, onCheckedChange = AppSettings::setMiniPlayerArtworkOutline) },
+                    onClick = { AppSettings.setMiniPlayerArtworkOutline(!miniPlayerArtworkOutline) },
+                )
+            }
+            val miniPlayerPreviousButtonTitle = stringResource(R.string.ps_mini_player_previous_button)
+            row(miniPlayerPreviousButtonTitle, "mini player", "previous", "back", "button") {
+                SettingsRow(
+                    title = miniPlayerPreviousButtonTitle,
+                    trailing = { IosSwitch(checked = miniPlayerPreviousButton, onCheckedChange = AppSettings::setMiniPlayerPreviousButton) },
+                    onClick = { AppSettings.setMiniPlayerPreviousButton(!miniPlayerPreviousButton) },
+                )
+            }
+            val miniPlayerUseDoubleArrowSkipButtonsTitle = stringResource(R.string.ps_mini_player_double_arrow_skip)
+            row(miniPlayerUseDoubleArrowSkipButtonsTitle, "mini player", "skip", "double arrow", "fast forward", "rewind") {
+                SettingsRow(
+                    title = miniPlayerUseDoubleArrowSkipButtonsTitle,
+                    trailing = { IosSwitch(checked = miniPlayerUseDoubleArrowSkipButtons, onCheckedChange = AppSettings::setMiniPlayerUseDoubleArrowSkipButtons) },
+                    onClick = { AppSettings.setMiniPlayerUseDoubleArrowSkipButtons(!miniPlayerUseDoubleArrowSkipButtons) },
+                )
+            }
+            val miniPlayerSwipeUpExpandsTitle = stringResource(R.string.ps_mini_player_swipe_up_expands)
+            row(miniPlayerSwipeUpExpandsTitle, "mini player", "swipe up", "expand", "open", "gesture") {
+                SettingsRow(
+                    title = miniPlayerSwipeUpExpandsTitle,
+                    trailing = { IosSwitch(checked = miniPlayerSwipeUpExpands, onCheckedChange = AppSettings::setMiniPlayerSwipeUpExpands) },
+                    onClick = { AppSettings.setMiniPlayerSwipeUpExpands(!miniPlayerSwipeUpExpands) },
+                )
+            }
+            val hideUnknownMiniPlayerArtistTitle = stringResource(R.string.ps_hide_unknown_mini_player_artist)
+            row(hideUnknownMiniPlayerArtistTitle, "mini player", "unknown artist", "hide", "artist") {
+                SettingsRow(
+                    title = hideUnknownMiniPlayerArtistTitle,
+                    trailing = { IosSwitch(checked = hideUnknownMiniPlayerArtist, onCheckedChange = AppSettings::setHideUnknownMiniPlayerArtist) },
+                    onClick = { AppSettings.setHideUnknownMiniPlayerArtist(!hideUnknownMiniPlayerArtist) },
+                )
+            }
         }
         fold("appearance_mini_player_colors", stringResource(R.string.fold_appearance_mini_player_colors)) {
             val miniPlayerArtworkColorTitle = stringResource(R.string.ps_mini_player_artwork_color)
@@ -5977,56 +6014,58 @@ private fun NavigationSettingsGroup(search: SettingsSearch, onOpenChoice: (Setti
         val showHomeTab by AppSettings.showHomeTab.collectAsStateWithLifecycle()
         val showExploreTab by AppSettings.showExploreTab.collectAsStateWithLifecycle()
         val showLibraryTab by AppSettings.showLibraryTab.collectAsStateWithLifecycle()
-        val showHomeTabTitle = stringResource(R.string.ps_show_home_tab)
-        row(showHomeTabTitle, "tab", "home", "show", "hide", "navigation") {
-            SettingsRow(
-                title = showHomeTabTitle,
-                trailing = { IosSwitch(checked = showHomeTab, onCheckedChange = AppSettings::setShowHomeTab) },
-                onClick = { AppSettings.setShowHomeTab(!showHomeTab) },
-            )
-        }
-        val showExploreTabTitle = stringResource(R.string.ps_show_explore_tab)
-        row(showExploreTabTitle, "tab", "explore", "show", "hide", "navigation") {
-            SettingsRow(
-                title = showExploreTabTitle,
-                trailing = { IosSwitch(checked = showExploreTab, onCheckedChange = AppSettings::setShowExploreTab) },
-                onClick = { AppSettings.setShowExploreTab(!showExploreTab) },
-            )
-        }
-        val showLibraryTabTitle = stringResource(R.string.ps_show_library_tab)
-        row(showLibraryTabTitle, "tab", "library", "show", "hide", "navigation") {
-            SettingsRow(
-                title = showLibraryTabTitle,
-                trailing = { IosSwitch(checked = showLibraryTab, onCheckedChange = AppSettings::setShowLibraryTab) },
-                onClick = { AppSettings.setShowLibraryTab(!showLibraryTab) },
-            )
-        }
-        val mainNavigationTabOrder by AppSettings.mainNavigationTabOrder.collectAsStateWithLifecycle()
-        val mainNavigationTabOrderTitle = stringResource(R.string.ps_main_navigation_tab_order)
-        row(mainNavigationTabOrderTitle, "tab", "order", "navigation", "arrange") {
-            SettingsRow(
-                title = mainNavigationTabOrderTitle,
-                value = tabOrderLabel(mainNavigationTabOrder),
-                onClick = { onOpenChoice(SettingsChoiceKind.MAIN_NAV_TAB_ORDER) },
-            )
-        }
-        val startupTab by AppSettings.startupTab.collectAsStateWithLifecycle()
-        val startupTabTitle = stringResource(R.string.ps_startup_tab)
-        row(startupTabTitle, "startup", "start", "launch", "tab", "open") {
-            SettingsRow(
-                title = startupTabTitle,
-                value = startupTabLabel(startupTab),
-                onClick = { onOpenChoice(SettingsChoiceKind.STARTUP_TAB) },
-            )
-        }
-        val screenOrientationMode by AppSettings.screenOrientationMode.collectAsStateWithLifecycle()
-        val screenOrientationTitle = stringResource(R.string.ps_screen_orientation)
-        row(screenOrientationTitle, "orientation", "portrait", "landscape", "rotate", "screen") {
-            SettingsRow(
-                title = screenOrientationTitle,
-                value = orientationLabel(screenOrientationMode),
-                onClick = { onOpenChoice(SettingsChoiceKind.SCREEN_ORIENTATION) },
-            )
+        fold("appearance_navigation_tabs", stringResource(R.string.fold_appearance_navigation_tabs)) {
+            val showHomeTabTitle = stringResource(R.string.ps_show_home_tab)
+            row(showHomeTabTitle, "tab", "home", "show", "hide", "navigation") {
+                SettingsRow(
+                    title = showHomeTabTitle,
+                    trailing = { IosSwitch(checked = showHomeTab, onCheckedChange = AppSettings::setShowHomeTab) },
+                    onClick = { AppSettings.setShowHomeTab(!showHomeTab) },
+                )
+            }
+            val showExploreTabTitle = stringResource(R.string.ps_show_explore_tab)
+            row(showExploreTabTitle, "tab", "explore", "show", "hide", "navigation") {
+                SettingsRow(
+                    title = showExploreTabTitle,
+                    trailing = { IosSwitch(checked = showExploreTab, onCheckedChange = AppSettings::setShowExploreTab) },
+                    onClick = { AppSettings.setShowExploreTab(!showExploreTab) },
+                )
+            }
+            val showLibraryTabTitle = stringResource(R.string.ps_show_library_tab)
+            row(showLibraryTabTitle, "tab", "library", "show", "hide", "navigation") {
+                SettingsRow(
+                    title = showLibraryTabTitle,
+                    trailing = { IosSwitch(checked = showLibraryTab, onCheckedChange = AppSettings::setShowLibraryTab) },
+                    onClick = { AppSettings.setShowLibraryTab(!showLibraryTab) },
+                )
+            }
+            val mainNavigationTabOrder by AppSettings.mainNavigationTabOrder.collectAsStateWithLifecycle()
+            val mainNavigationTabOrderTitle = stringResource(R.string.ps_main_navigation_tab_order)
+            row(mainNavigationTabOrderTitle, "tab", "order", "navigation", "arrange") {
+                SettingsRow(
+                    title = mainNavigationTabOrderTitle,
+                    value = tabOrderLabel(mainNavigationTabOrder),
+                    onClick = { onOpenChoice(SettingsChoiceKind.MAIN_NAV_TAB_ORDER) },
+                )
+            }
+            val startupTab by AppSettings.startupTab.collectAsStateWithLifecycle()
+            val startupTabTitle = stringResource(R.string.ps_startup_tab)
+            row(startupTabTitle, "startup", "start", "launch", "tab", "open") {
+                SettingsRow(
+                    title = startupTabTitle,
+                    value = startupTabLabel(startupTab),
+                    onClick = { onOpenChoice(SettingsChoiceKind.STARTUP_TAB) },
+                )
+            }
+            val screenOrientationMode by AppSettings.screenOrientationMode.collectAsStateWithLifecycle()
+            val screenOrientationTitle = stringResource(R.string.ps_screen_orientation)
+            row(screenOrientationTitle, "orientation", "portrait", "landscape", "rotate", "screen") {
+                SettingsRow(
+                    title = screenOrientationTitle,
+                    value = orientationLabel(screenOrientationMode),
+                    onClick = { onOpenChoice(SettingsChoiceKind.SCREEN_ORIENTATION) },
+                )
+            }
         }
         fold("appearance_navigation", stringResource(R.string.fold_appearance_navigation)) {
             val liquidGlassTitle = stringResource(R.string.ps_liquid_glass)
@@ -6234,66 +6273,68 @@ private fun LyricsDisplaySettingsGroup(search: SettingsSearch, onOpenChoice: (Se
                 onClick = { AppSettings.setKeepScreenOnDuringLyrics(!keepScreenOnDuringLyrics) },
             )
         }
-        val showLyricsCloseButtonTitle = stringResource(R.string.ps_show_lyrics_close_button)
-        row(showLyricsCloseButtonTitle, "lyrics", "close", "button", "dismiss") {
-            SettingsRow(
-                title = showLyricsCloseButtonTitle,
-                trailing = { IosSwitch(checked = showLyricsCloseButton, onCheckedChange = AppSettings::setShowLyricsCloseButton) },
-                onClick = { AppSettings.setShowLyricsCloseButton(!showLyricsCloseButton) },
-            )
-        }
-        val hideLyricsStatusTextTitle = stringResource(R.string.ps_hide_lyrics_status_text)
-        row(hideLyricsStatusTextTitle, "lyrics", "status", "hide", "text", "loading") {
-            SettingsRow(
-                title = hideLyricsStatusTextTitle,
-                trailing = { IosSwitch(checked = hideLyricsStatusText, onCheckedChange = AppSettings::setHideLyricsStatusText) },
-                onClick = { AppSettings.setHideLyricsStatusText(!hideLyricsStatusText) },
-            )
-        }
-        val hideLyricsUnavailableLabelTitle = stringResource(R.string.ps_hide_lyrics_unavailable_label)
-        row(hideLyricsUnavailableLabelTitle, "lyrics", "unavailable", "hide", "label", "none") {
-            SettingsRow(
-                title = hideLyricsUnavailableLabelTitle,
-                trailing = { IosSwitch(checked = hideLyricsUnavailableLabel, onCheckedChange = AppSettings::setHideLyricsUnavailableLabel) },
-                onClick = { AppSettings.setHideLyricsUnavailableLabel(!hideLyricsUnavailableLabel) },
-            )
-        }
-        val hideLyricsSavedMessageTitle = stringResource(R.string.ps_hide_lyrics_saved_message)
-        row(hideLyricsSavedMessageTitle, "lyrics", "saved", "message", "hide", "note") {
-            SettingsRow(
-                title = hideLyricsSavedMessageTitle,
-                trailing = { IosSwitch(checked = hideLyricsSavedMessage, onCheckedChange = AppSettings::setHideLyricsSavedMessage) },
-                onClick = { AppSettings.setHideLyricsSavedMessage(!hideLyricsSavedMessage) },
-            )
-        }
-        val hideLyricsTranslationProgressTitle = stringResource(R.string.ps_hide_lyrics_translation_progress)
-        row(hideLyricsTranslationProgressTitle, "lyrics", "translation", "progress", "spinner", "hide") {
-            SettingsRow(
-                title = hideLyricsTranslationProgressTitle,
-                trailing = { IosSwitch(checked = hideLyricsTranslationProgress, onCheckedChange = AppSettings::setHideLyricsTranslationProgress) },
-                onClick = { AppSettings.setHideLyricsTranslationProgress(!hideLyricsTranslationProgress) },
-            )
-        }
-        val lyricsFontScale by AppSettings.lyricsFontScale.collectAsStateWithLifecycle()
-        val lyricsFontScaleTitle = stringResource(R.string.ps_lyrics_font_scale)
-        row(lyricsFontScaleTitle, "lyrics", "font", "size", "scale", "text") {
-            SliderRow(
-                title = lyricsFontScaleTitle,
-                value = "${(lyricsFontScale * 100).roundToInt()}%",
-                sliderValue = lyricsFontScale,
-                onSliderValue = { AppSettings.setLyricsFontScale(it) },
-                valueRange = 0.5f..2f,
-                steps = 14,
-            )
-        }
-        val lyricsTextAlignment by AppSettings.lyricsTextAlignment.collectAsStateWithLifecycle()
-        val lyricsTextAlignmentTitle = stringResource(R.string.ps_lyrics_text_alignment)
-        row(lyricsTextAlignmentTitle, "lyrics", "alignment", "align", "center", "left", "right") {
-            SettingsRow(
-                title = lyricsTextAlignmentTitle,
-                value = lyricsAlignmentLabel(lyricsTextAlignment),
-                onClick = { onOpenChoice(SettingsChoiceKind.LYRICS_TEXT_ALIGNMENT) },
-            )
+        fold("playback_lyrics_display", stringResource(R.string.fold_playback_lyrics_display)) {
+            val showLyricsCloseButtonTitle = stringResource(R.string.ps_show_lyrics_close_button)
+            row(showLyricsCloseButtonTitle, "lyrics", "close", "button", "dismiss") {
+                SettingsRow(
+                    title = showLyricsCloseButtonTitle,
+                    trailing = { IosSwitch(checked = showLyricsCloseButton, onCheckedChange = AppSettings::setShowLyricsCloseButton) },
+                    onClick = { AppSettings.setShowLyricsCloseButton(!showLyricsCloseButton) },
+                )
+            }
+            val hideLyricsStatusTextTitle = stringResource(R.string.ps_hide_lyrics_status_text)
+            row(hideLyricsStatusTextTitle, "lyrics", "status", "hide", "text", "loading") {
+                SettingsRow(
+                    title = hideLyricsStatusTextTitle,
+                    trailing = { IosSwitch(checked = hideLyricsStatusText, onCheckedChange = AppSettings::setHideLyricsStatusText) },
+                    onClick = { AppSettings.setHideLyricsStatusText(!hideLyricsStatusText) },
+                )
+            }
+            val hideLyricsUnavailableLabelTitle = stringResource(R.string.ps_hide_lyrics_unavailable_label)
+            row(hideLyricsUnavailableLabelTitle, "lyrics", "unavailable", "hide", "label", "none") {
+                SettingsRow(
+                    title = hideLyricsUnavailableLabelTitle,
+                    trailing = { IosSwitch(checked = hideLyricsUnavailableLabel, onCheckedChange = AppSettings::setHideLyricsUnavailableLabel) },
+                    onClick = { AppSettings.setHideLyricsUnavailableLabel(!hideLyricsUnavailableLabel) },
+                )
+            }
+            val hideLyricsSavedMessageTitle = stringResource(R.string.ps_hide_lyrics_saved_message)
+            row(hideLyricsSavedMessageTitle, "lyrics", "saved", "message", "hide", "note") {
+                SettingsRow(
+                    title = hideLyricsSavedMessageTitle,
+                    trailing = { IosSwitch(checked = hideLyricsSavedMessage, onCheckedChange = AppSettings::setHideLyricsSavedMessage) },
+                    onClick = { AppSettings.setHideLyricsSavedMessage(!hideLyricsSavedMessage) },
+                )
+            }
+            val hideLyricsTranslationProgressTitle = stringResource(R.string.ps_hide_lyrics_translation_progress)
+            row(hideLyricsTranslationProgressTitle, "lyrics", "translation", "progress", "spinner", "hide") {
+                SettingsRow(
+                    title = hideLyricsTranslationProgressTitle,
+                    trailing = { IosSwitch(checked = hideLyricsTranslationProgress, onCheckedChange = AppSettings::setHideLyricsTranslationProgress) },
+                    onClick = { AppSettings.setHideLyricsTranslationProgress(!hideLyricsTranslationProgress) },
+                )
+            }
+            val lyricsFontScale by AppSettings.lyricsFontScale.collectAsStateWithLifecycle()
+            val lyricsFontScaleTitle = stringResource(R.string.ps_lyrics_font_scale)
+            row(lyricsFontScaleTitle, "lyrics", "font", "size", "scale", "text") {
+                SliderRow(
+                    title = lyricsFontScaleTitle,
+                    value = "${(lyricsFontScale * 100).roundToInt()}%",
+                    sliderValue = lyricsFontScale,
+                    onSliderValue = { AppSettings.setLyricsFontScale(it) },
+                    valueRange = 0.5f..2f,
+                    steps = 14,
+                )
+            }
+            val lyricsTextAlignment by AppSettings.lyricsTextAlignment.collectAsStateWithLifecycle()
+            val lyricsTextAlignmentTitle = stringResource(R.string.ps_lyrics_text_alignment)
+            row(lyricsTextAlignmentTitle, "lyrics", "alignment", "align", "center", "left", "right") {
+                SettingsRow(
+                    title = lyricsTextAlignmentTitle,
+                    value = lyricsAlignmentLabel(lyricsTextAlignment),
+                    onClick = { onOpenChoice(SettingsChoiceKind.LYRICS_TEXT_ALIGNMENT) },
+                )
+            }
         }
     }
 }
