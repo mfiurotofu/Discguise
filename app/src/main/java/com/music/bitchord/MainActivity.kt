@@ -357,6 +357,7 @@ import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.FlowPage
 import com.music.bitchord.ui.FlowSaveDialogHost
 import com.music.bitchord.ui.collectFlowUiState
+import com.music.bitchord.ui.SearchScope
 import com.music.bitchord.ui.SearchSource
 import com.music.bitchord.ui.components.BottomFadeScrim
 import com.music.bitchord.ui.components.TopFadeBlur
@@ -1413,7 +1414,7 @@ private fun BitChordApp(
         }
     }
     val query by viewModel.query.collectAsStateWithLifecycle()
-    val results by viewModel.results.collectAsStateWithLifecycle()
+    val results by viewModel.shownResults.collectAsStateWithLifecycle()
     val exploreState by viewModel.explore.collectAsStateWithLifecycle()
     val selectedMoodGenre by viewModel.selectedMoodGenre.collectAsStateWithLifecycle()
     val moodGenreShelves by viewModel.moodGenreShelves.collectAsStateWithLifecycle()
@@ -4673,6 +4674,36 @@ private fun BitChordApp(
                                 currentSong = player.song,
                                 isPlaying = player.isPlaying,
                                 onFilterChange = viewModel::onFilterChange,
+                                sourceSwitcher = {
+                                    // Everything at once, then one scope per enabled
+                                    // source that can be searched. YouTube and the
+                                    // addon servers are not scopes of their own: the
+                                    // mixed list already leads with YouTube and mixes
+                                    // the addons in. Built from the registry as it
+                                    // stands, so a source switched off leaves the
+                                    // scopes with it.
+                                    val searchScope by viewModel.searchScope.collectAsStateWithLifecycle()
+                                    val sourceConfigs by SourceRegistry.configs.collectAsStateWithLifecycle()
+                                    val allSourcesLabel = stringResource(R.string.search_source_all)
+                                    val scopeOptions = remember(sourceConfigs, allSourcesLabel) {
+                                        listOf(allSourcesLabel to SearchScope.All) +
+                                            SourceRegistry.active()
+                                                .filter {
+                                                    it.kind.searchable &&
+                                                        it.kind != SourceKind.YOUTUBE &&
+                                                        it.kind != SourceKind.ADDON
+                                                }
+                                                .map { it.displayName to SearchScope.Source(it.configId) }
+                                    }
+                                    if (scopeOptions.size > 1) {
+                                        SegmentedControl(
+                                            options = scopeOptions.map { it.first },
+                                            selectedIndex = scopeOptions.indexOfFirst { it.second == searchScope }
+                                                .coerceAtLeast(0),
+                                            onSelect = { viewModel.setSearchScope(scopeOptions[it].second) },
+                                        )
+                                    }
+                                },
                                 results = results,
                                 loadingMore = searchLoadingMore,
                                 onLoadMore = viewModel::loadMoreSearchResults,

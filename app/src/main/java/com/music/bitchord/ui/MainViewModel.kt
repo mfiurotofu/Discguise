@@ -136,6 +136,21 @@ import java.util.concurrent.atomic.AtomicLong
 /** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
 enum class SearchSource { YOUTUBE, LIBRARY, ADDONS }
 
+/**
+ * The search window's scope, picked in its switcher: [All] is the one mixed
+ * list over every source; [Source] asks one source on its own. The per-source
+ * scopes were Discguise's own build (December 2026) and were lost when the
+ * search page was rebased onto Auden 2.4.1's one-list design — the
+ * switcher's slot on the page and every source's `search` survived, only
+ * the wiring went. Restored as a narrowing on the same page: the mixed list
+ * stays the default, and a source picked here is answered by that source
+ * alone.
+ */
+sealed interface SearchScope {
+    data object All : SearchScope
+    data class Source(val configId: String) : SearchScope
+}
+
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val authStore = AuthStore(app)
@@ -540,6 +555,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Where the Search tab looks — see [setSearchSource]. */
     private val _searchSource = MutableStateFlow(SearchSource.YOUTUBE)
     val searchSource: StateFlow<SearchSource> = _searchSource.asStateFlow()
+
+    /** The scope the search window's switcher has picked — see [setSearchScope]. */
+    private val _searchScope = MutableStateFlow<SearchScope>(SearchScope.All)
+    val searchScope: StateFlow<SearchScope> = _searchScope.asStateFlow()
+
+    /** One source's own answer, while [searchScope] names one. */
+    private val _scopedResults = MutableStateFlow<UiState<List<SearchResult>>?>(null)
+    private var sourceSearchJob: Job? = null
+
+    /** What the search page shows: the scoped answer while a source is picked, the mixed list otherwise. */
+    val shownResults: StateFlow<UiState<List<SearchResult>>?> =
+        combine(results, _scopedResults, _searchScope) { mixed, scoped, scope ->
+            if (scope is SearchScope.Source) scoped else mixed
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /**
      * The Addons source's answer for the submitted query: every enabled addon
@@ -2773,7 +2802,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // pollute the user's YTMusic server-side search history — only an
         // explicit keyboard submission should do that.  Use the anonymous
         // endpoint so YouTube does not log this query against the account.
-        runSearch(anonymous = true)
+        val scope = _searchScope.value
+        if (scope is SearchScope.Source) {
+            runSourceSearch(scope.configId, term.trim())
+        } else {
+            runSearch(anonymous = true)
+        }
     }
 
     fun removeSearch(id: String) = SearchHistory.remove(id)
@@ -2789,6 +2823,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _results.value = null
             addonSearchJob?.cancel()
             _addonResults.value = null
+            sourceSearchJob?.cancel()
+            _scopedResults.value = null
             // The list is about to switch from search results to recent
             // searches (or the empty state) — without this it can keep
             // whatever scroll offset the results list was left at, landing
@@ -2801,6 +2837,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // The Library source answers from the device on every keystroke (see
         // [libraryResults]); YouTube's completions have nothing to add to it.
         if (_searchSource.value != SearchSource.YOUTUBE) return
+        // A picked source answers on submission, in its own words: YouTube's
+        // completions are not its vocabulary, so typing offers none of them.
+        if (_searchScope.value is SearchScope.Source) return
         // While typing, surface text completions — the pipeline already feeds
         // them through [suggestRequests] and publishes results via typeahead.
         suggestRequests.tryEmit(newValue)
@@ -2812,7 +2851,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun submitSearch() {
         val q = _query.value.trim()
-        if (q.isEmpty() || _searchSource.value == SearchSource.LIBRARY) return
+        if (q.isEmpty()) return
+        val scope = _searchScope.value
+        if (scope is SearchScope.Source) {
+            searchSubmitted = true
+            _suggestions.value = emptyList()
+            _typeaheadResults.value = emptyList()
+            runSourceSearch(scope.configId, q)
+            return
+        }
+        if (_searchSource.value == SearchSource.LIBRARY) return
         searchSubmitted = true
         _suggestions.value = emptyList()
         _typeaheadResults.value = emptyList()
@@ -2883,6 +2931,67 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * Points the search window at one source, or back at everything at
+     * once. The query carries over, as it does for [setSearchSource]:
+     * flipping is a way to compare the two answers rather than a reset.
+     */
+    fun setSearchScope(scope: SearchScope) {
+        if (_searchScope.value == scope) return
+        _searchScope.value = scope
+        _suggestions.value = emptyList()
+        _typeaheadResults.value = emptyList()
+        _searchScrollReset.value += 1
+        val q = _query.value.trim()
+        if (q.isEmpty()) return
+        when (scope) {
+            SearchScope.All -> submitSearch()
+            is SearchScope.Source -> runSourceSearch(scope.configId, q)
+        }
+    }
+
+    /**
+     * Asks one source for [q] on its own: its albums first, as browse rows
+     * carrying the source's own page id so a tap opens its album page, then
+     * its tracks. Published apart from the mixed list's results, so that
+     * search's cache and continuation are never disturbed by a detour here.
+     */
+    private fun runSourceSearch(configId: String, q: String) {
+        SearchHistory.recordAddonQuery(q)
+        sourceSearchJob?.cancel()
+        _searchScrollReset.value += 1
+        val source = SourceRegistry.instance(configId)
+        if (source == null) {
+            _scopedResults.value = UiState.Error(text(R.string.no_results))
+            return
+        }
+        _scopedResults.value = UiState.Loading
+        sourceSearchJob = viewModelScope.launch {
+            val albums = async {
+                runCatching {
+                    withTimeoutOrNull(SOURCE_SEARCH_TIMEOUT_MS) {
+                        source.searchAlbums(q, SOURCE_SEARCH_LIMIT)
+                    }
+                }.getOrNull().orEmpty()
+            }
+            val tracks = async {
+                runCatching {
+                    withTimeoutOrNull(SOURCE_SEARCH_TIMEOUT_MS) {
+                        source.search(q, SOURCE_SEARCH_LIMIT)
+                    }
+                }.getOrNull().orEmpty()
+            }
+            val rows = albums.await().map { item ->
+                SearchResult.Browse(item.copy(browseId = sourceAlbumPageId(configId, item.browseId)))
+            } + tracks.await().map { SearchResult.Track(it) }
+            _scopedResults.value = if (rows.isEmpty()) {
+                UiState.Error(text(R.string.no_results))
+            } else {
+                UiState.Success(rows)
+            }
+        }
+    }
+
+    /**
      * Reads the Local Music folder for the Library source. Re-read on every
      * switch to it, so files added since — or a permission granted since —
      * are in the next answer; the last list stays up meanwhile.
@@ -2931,7 +3040,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_filter.value == value) return
         _filter.value = value
         searchSubmitted = true
-        runSearch()
+        val scope = _searchScope.value
+        val q = _query.value.trim()
+        if (scope is SearchScope.Source && q.isNotEmpty()) {
+            runSourceSearch(scope.configId, q)
+        } else {
+            runSearch()
+        }
     }
 
     /**
