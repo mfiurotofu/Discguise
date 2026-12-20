@@ -16,8 +16,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -28,6 +36,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.min
 
 /*
  * The songs in a row, the way Mochy Music switches songs (SongCarousel.kt there): the playing song,
@@ -364,12 +373,104 @@ internal fun RowPage(
     }
 }
 
+/**
+ * The melt a shrunk cover's edges get, so the jacket dissolves into the
+ * player's blurred backdrop instead of cutting against it along a hard
+ * rectangle. A page's picture is shrunk inside its page whenever the row's
+ * zoom is below 1 — the artwork zoom the settings ask for, the pause
+ * letting the cover back, the banner not yet whole — and every point of
+ * shrink opens backdrop around the cover, whose own edges then stand out
+ * as a seam. A neighbour's cover showing as a thin sliver beside it is
+ * all edge itself, and reads as more seam still.
+ *
+ * The fade is anchored to where the picture is actually drawn: the rect
+ * [ContentScale.Fit] centres in the page when [fitted], worked out from
+ * the cover's own [aspect], or the whole page when the cover is cropped
+ * to fill it and overflows. It deepens as the shrink deepens. At a zoom
+ * of 1 and above nothing is drawn over the picture: the cover fills its
+ * frame and its edges are the frame's own, as they always were.
+ *
+ * The offscreen layer is the mask's own: without it the destination-in
+ * erasing would take everything drawn beneath the picture in the page's
+ * layer along with the picture's edges.
+ */
+internal fun Modifier.featheredShrunkCover(
+    zoom: () -> Float,
+    aspect: () -> Float,
+    fitted: () -> Boolean,
+): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val z = zoom()
+        if (z < 1f) {
+            val bounds = if (fitted()) {
+                val a = aspect().coerceIn(0.1f, 10f)
+                if (size.width / size.height > a) {
+                    val w = size.height * a
+                    Rect((size.width - w) / 2f, 0f, (size.width + w) / 2f, size.height)
+                } else {
+                    val h = size.width / a
+                    Rect(0f, (size.height - h) / 2f, size.width, (size.height + h) / 2f)
+                }
+            } else {
+                Rect(Offset.Zero, size)
+            }
+            val fade = min(bounds.width, bounds.height) *
+                (0.03f + 0.10f * (1f - z)).coerceAtMost(0.10f)
+            if (fade > 0.5f) {
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        listOf(Color.Transparent, Color.Black),
+                        startX = bounds.left,
+                        endX = bounds.left + fade,
+                    ),
+                    topLeft = Offset(bounds.left, bounds.top),
+                    size = Size(fade, bounds.height),
+                    blendMode = BlendMode.DstIn,
+                )
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        listOf(Color.Black, Color.Transparent),
+                        startX = bounds.right - fade,
+                        endX = bounds.right,
+                    ),
+                    topLeft = Offset(bounds.right - fade, bounds.top),
+                    size = Size(fade, bounds.height),
+                    blendMode = BlendMode.DstIn,
+                )
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black),
+                        startY = bounds.top,
+                        endY = bounds.top + fade,
+                    ),
+                    topLeft = Offset(bounds.left, bounds.top),
+                    size = Size(bounds.width, fade),
+                    blendMode = BlendMode.DstIn,
+                )
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color.Black, Color.Transparent),
+                        startY = bounds.bottom - fade,
+                        endY = bounds.bottom,
+                    ),
+                    topLeft = Offset(bounds.left, bounds.bottom - fade),
+                    size = Size(bounds.width, fade),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
+    }
+
 /** A neighbour's cover, loaded the way the playing one is so skipping onto it finds it already in memory. */
 @Composable
 internal fun RowNeighbourArt(
     song: Song,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    /** The row's zoom, read while drawing: a shrunk neighbour melts at its edges like the playing cover does. */
+    zoom: () -> Float = { 1f },
 ) {
     val art = rememberPlayerArtwork(rememberRemoteArtworkUrl(song))
     AsyncImage(
@@ -377,6 +478,10 @@ internal fun RowNeighbourArt(
         contentDescription = null,
         contentScale = contentScale,
         onState = art::onState,
-        modifier = modifier,
+        modifier = modifier.featheredShrunkCover(
+            zoom = zoom,
+            aspect = { art.aspect },
+            fitted = { contentScale == ContentScale.Fit },
+        ),
     )
 }

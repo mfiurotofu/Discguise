@@ -4176,6 +4176,7 @@ fun NowPlayingScreen(
                                     slot.song,
                                     pictureModifier,
                                     if (keepOriginalAspect || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                                    zoom = songRow.zoom,
                                 )
                                 return@RowPage
                             }
@@ -4242,7 +4243,16 @@ fun NowPlayingScreen(
                                             if (keep < 1f) drawContent()
                                             if (keep > 0f) drawCropped(frame.image, keep)
                                         }
-                                    },
+                                    }
+                                    // Melted into the backdrop at its own edges
+                                    // whenever it sits shrunk in its page, rather
+                                    // than cut against the blur along the jacket's
+                                    // rectangle — see [featheredShrunkCover].
+                                    .featheredShrunkCover(
+                                        zoom = songRow.zoom,
+                                        aspect = { art.aspect },
+                                        fitted = { keepOriginalAspect || artworkZoom < 1f },
+                                    ),
                             )
 
                             }
