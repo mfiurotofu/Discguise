@@ -4883,7 +4883,12 @@ object AppSettings {
     private const val KEY_FROSTED_PLAYER_DETAILS = "frosted_player_details"
     private const val KEY_LARGER_FULL_BLEED_ARTWORK = "larger_full_bleed_artwork"
     private const val KEY_DETAILS_SHEET_ARTWORK_BACKDROP = "details_sheet_artwork_backdrop"
-    private const val KEY_VISIBLE_PLAYER_CONTROLS = "visible_player_controls"
+    // Read under a fresh key from the fold flight on: the visibility gate itself landed
+    // the day before (the player reading its fine settings), and a stored set missing
+    // REPEAT quietly took the repeat pill out of the queue — a row tap while browsing
+    // the new settings was enough. Starting the set over puts every control back on
+    // the surface, as the pills shipped upstream; the toggles write the new key.
+    private const val KEY_VISIBLE_PLAYER_CONTROLS = "visible_player_controls_v2"
     private const val KEY_HIDDEN_PLAYER_DETAILS_ACTIONS = "hidden_player_details_actions"
     private const val KEY_PLAYER_THEME = "player_theme"
     private const val KEY_LEGACY_MESH_GRADIENT = "legacy_mesh_gradient"
