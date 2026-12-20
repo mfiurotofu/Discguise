@@ -129,7 +129,15 @@ object LocalHomeAi {
         Thread({
             runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND) }
             task.run()
-        }, "MusicBeat-LocalMood").apply { isDaemon = true }
+        }, "MusicBeat-LocalMood").apply {
+            isDaemon = true
+            // Background analysis must never take the process down: whatever
+            // escapes the coroutine scope's own handling is logged here, and
+            // the executor replaces the thread for the next task.
+            uncaughtExceptionHandler = Thread.UncaughtExceptionHandler { _, error ->
+                Log.e(TAG, "Uncaught error in background mood analysis; the app continues without it", error)
+            }
+        }
     }.asCoroutineDispatcher()
     // Keep local inference from competing with UI and playback threads while
     // allowing the full library scan to continue after leaving Home.
@@ -306,6 +314,7 @@ object LocalHomeAi {
      * cancels a scan already started by the user.
      */
     fun requestAnalysis(context: Context, prioritizedSongs: List<Song>) {
+        if (onnxRuntimeBroken) return
         if (!isModelInstalled(context)) return
         synchronized(analysisLock) {
             if (!AppSettings.homeAnalysisEnabled.value) return
@@ -327,7 +336,12 @@ object LocalHomeAi {
                 val request = synchronized(analysisLock) {
                     analysisRequest.also { analysisRequest = null }
                 } ?: break
-                analyzeRequest(request)
+                try {
+                    analyzeRequest(request)
+                } catch (unavailable: OnnxRuntimeUnavailableException) {
+                    Log.e(TAG, "Mood analysis stopped: the ONNX Runtime library is unavailable", unavailable)
+                    break
+                }
             }
         } finally {
             synchronized(analysisLock) {
@@ -351,13 +365,14 @@ object LocalHomeAi {
             hasAnalysisFailure(request.context, it)
         }
         var lowMemory = false
+        var runtimeGone = false
         if (pendingSongs.isEmpty()) {
             if (isCurrentRequest(request.id)) {
                 _analysisProgress.value = AnalysisProgress(0, 0, failed, finished = true)
             }
             return
         }
-        while (completed < pendingSongs.size && !lowMemory && isCurrentRequest(request.id)) {
+        while (completed < pendingSongs.size && !lowMemory && !runtimeGone && isCurrentRequest(request.id)) {
             val batchEnd = min(completed + ANALYSIS_BATCH_SIZE, pendingSongs.size)
             while (completed < batchEnd && isCurrentRequest(request.id)) {
                 val song = pendingSongs[completed]
@@ -383,6 +398,11 @@ object LocalHomeAi {
                     failed++
                     lowMemory = true
                     markAnalysisFailure(request.context, song)
+                } catch (unavailable: OnnxRuntimeUnavailableException) {
+                    // The runtime itself is missing: not this track's fault,
+                    // so nothing is marked failed — the run simply stops.
+                    runtimeGone = true
+                    Log.e(TAG, "Mood analysis stopped: the ONNX Runtime library is unavailable", unavailable)
                 } catch (error: Exception) {
                     failed++
                     markAnalysisFailure(request.context, song)
@@ -400,9 +420,10 @@ object LocalHomeAi {
                     )
                 }
                 if (lowMemory) break
+                if (runtimeGone) break
                 if (completed < batchEnd) delay(150L)
             }
-            if (!lowMemory && completed < pendingSongs.size && isCurrentRequest(request.id)) {
+            if (!lowMemory && !runtimeGone && completed < pendingSongs.size && isCurrentRequest(request.id)) {
                 delay(ANALYSIS_BATCH_PAUSE_MS)
             }
         }
@@ -471,6 +492,7 @@ object LocalHomeAi {
     suspend fun classify(context: Context, song: Song): MoodScores? = classificationMutex.withLock {
       withContext(analysisDispatcher) {
        try {
+        if (onnxRuntimeBroken) throw OnnxRuntimeUnavailableException()
         cachedScore(context, song)?.let { return@withContext it }
         val audioUri = song.localUri?.takeIf(String::isNotBlank)?.let { runCatching { Uri.parse(it) }.getOrNull() }
             ?: song.localPath?.takeIf(String::isNotBlank)?.let { Uri.fromFile(File(it)) }
@@ -534,6 +556,10 @@ object LocalHomeAi {
             Log.e(TAG, "Mood analysis ran out of memory for ${song.title}; releasing ONNX sessions", memoryError)
             releaseRuntimeAfterMemoryPressure()
             throw memoryError
+       } catch (unavailable: OnnxRuntimeUnavailableException) {
+            // Not this track's fault: the runtime itself is missing, so the
+            // caller stops the run instead of failing track after track.
+            throw unavailable
        } catch (error: Exception) {
             Log.w(TAG, "Skipping mood analysis for ${song.title}", error)
             markAnalysisFailure(context, song)
@@ -715,6 +741,16 @@ object LocalHomeAi {
     @Volatile private var runtime: Runtime? = null
     private val runtimeLock = Any()
 
+    // Set the first time the ONNX Runtime native library fails to load: from
+    // then on, mood analysis turns itself off instead of retrying a load that
+    // cannot succeed. A load failure is an Error, not an Exception, so the
+    // per-track Exception handlers never saw it on their own.
+    @Volatile private var onnxRuntimeBroken = false
+
+    /** The ONNX Runtime native library could not be loaded on this device. */
+    private class OnnxRuntimeUnavailableException(cause: Throwable? = null) :
+        Exception("ONNX Runtime native library is unavailable", cause)
+
     private fun releaseRuntimeAfterMemoryPressure() {
         synchronized(runtimeLock) {
             runtime?.close()
@@ -723,38 +759,52 @@ object LocalHomeAi {
     }
 
     private suspend fun <T> withModels(context: Context, block: (Runtime) -> T): T = withContext(analysisDispatcher) {
+        if (onnxRuntimeBroken) throw OnnxRuntimeUnavailableException()
         check(isModelInstalled(context)) { "AI model files are missing or failed verification" }
         val active = runtime ?: synchronized(runtimeLock) {
-            runtime ?: run {
-                val directory = modelDirectory(context)
-                val options = OrtSession.SessionOptions().apply {
-                    // Keep background inference from multiplying native worker stacks on lower-memory phones.
-                    setIntraOpNumThreads(1)
-                    setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-                    setCPUArenaAllocator(false)
-                    setMemoryPatternOptimization(false)
-                }
-                val environment = OrtEnvironment.getEnvironment()
-                val opened = ArrayList<OrtSession>(models.size)
-                try {
-                    val mert = environment.createSession(File(directory, models[0].name).absolutePath, options).also(opened::add)
-                    val music2emo = environment.createSession(File(directory, models[1].name).absolutePath, options).also(opened::add)
-                    check(mert.inputNames.contains("input_values") && mert.outputNames.containsAll(listOf("layer_norm_13", "layer_norm_15"))) {
-                        "The downloaded MERT graph does not expose Music2Emo's required hidden layers"
-                    }
-                    check(music2emo.inputNames.containsAll(listOf("mert_embedding", "chord_root", "chord_attr", "key_mode")) && music2emo.outputNames.contains("valence_arousal")) {
-                        "The downloaded Music2Emo head has unexpected inputs or outputs"
-                    }
-                    Runtime(mert, music2emo).also { runtime = it }
-                } catch (error: Throwable) {
-                    opened.forEach { runCatching(it::close) }
-                    throw error
-                } finally {
-                    options.close()
-                }
+            runtime ?: try {
+                createRuntime(context)
+            } catch (error: LinkageError) {
+                // The native runtime is not there (or cannot be loaded). A
+                // LinkageError is an Error: left alone it escaped every
+                // Exception handler on this thread and killed the process, so
+                // it is remembered, logged once, and rethrown as an ordinary
+                // exception that the analysis can simply skip.
+                onnxRuntimeBroken = true
+                Log.e(TAG, "ONNX Runtime native library could not be loaded; mood analysis is disabled", error)
+                throw OnnxRuntimeUnavailableException(error)
             }
         }
         block(active)
+    }
+
+    private fun createRuntime(context: Context): Runtime {
+        val directory = modelDirectory(context)
+        val options = OrtSession.SessionOptions().apply {
+            // Keep background inference from multiplying native worker stacks on lower-memory phones.
+            setIntraOpNumThreads(1)
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            setCPUArenaAllocator(false)
+            setMemoryPatternOptimization(false)
+        }
+        val environment = OrtEnvironment.getEnvironment()
+        val opened = ArrayList<OrtSession>(models.size)
+        try {
+            val mert = environment.createSession(File(directory, models[0].name).absolutePath, options).also(opened::add)
+            val music2emo = environment.createSession(File(directory, models[1].name).absolutePath, options).also(opened::add)
+            check(mert.inputNames.contains("input_values") && mert.outputNames.containsAll(listOf("layer_norm_13", "layer_norm_15"))) {
+                "The downloaded MERT graph does not expose Music2Emo's required hidden layers"
+            }
+            check(music2emo.inputNames.containsAll(listOf("mert_embedding", "chord_root", "chord_attr", "key_mode")) && music2emo.outputNames.contains("valence_arousal")) {
+                "The downloaded Music2Emo head has unexpected inputs or outputs"
+            }
+            return Runtime(mert, music2emo).also { runtime = it }
+        } catch (error: Throwable) {
+            opened.forEach { runCatching(it::close) }
+            throw error
+        } finally {
+            options.close()
+        }
     }
 
     private fun resample(samples: FloatArray, sourceRate: Double): FloatArray {
