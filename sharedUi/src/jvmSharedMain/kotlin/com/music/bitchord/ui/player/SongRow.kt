@@ -24,12 +24,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -381,33 +385,37 @@ internal fun RowPage(
 }
 
 /**
- * A cover melted into the backdrop behind it at its own edges, whenever
- * its zoom is below 1 — the artwork zoom the settings ask for, the pause
- * letting the cover back, the banner not yet whole — and every point of
- * shrink opens backdrop around the cover, whose own edges then stand out
- * as a seam. A neighbour's cover showing as a thin sliver beside it is
- * all edge itself, and reads as more seam still. A page with no shrink
- * of its own (a release's framed sleeve) passes [alwaysMelt] and takes
- * the melt standing, at the settings' own depth.
+ * A cover kept whole against the backdrop behind it, whenever its zoom
+ * is below 1 — the artwork zoom the settings ask for, the pause letting
+ * the cover back, the banner not yet whole — and every point of shrink
+ * opens backdrop around the cover, whose own edges then stand out as a
+ * seam. A neighbour's cover showing as a thin sliver beside it is all
+ * edge itself, and reads as more seam still. A page with no shrink of
+ * its own (a release's framed sleeve) passes [alwaysMelt] and takes the
+ * melt standing, at the settings' own depth.
+ *
+ * The melt works outside the jacket, not on it: the artwork is the point
+ * of the screen, and a melt that ate the picture to reach the backdrop
+ * buried the thing it was dressing. So the recorded picture is drawn a
+ * second time grown past its own rectangle — by [meltWidth] of the drawn
+ * rect's short side, up to a quarter of it — blurred as hard as
+ * [meltBlurDp] asks, and clipped to outside the rectangle, so the
+ * jacket's own edge colours spill into the backdrop and fade away there:
+ * the backdrop comes up to the jacket carrying the jacket's colours, and
+ * the seam has nowhere left to stand. The jacket itself gives up only a
+ * hairline of fade at its very edge, a share of the melt's width and
+ * never more than a fiftieth of its short side. Where the picture fills
+ * its whole element the bleed has no room outside to land and is clipped
+ * away, and the hairline alone remains. At a zoom of 1 and above, and no
+ * [alwaysMelt], nothing is drawn over the picture: the cover fills its
+ * frame and its edges are the frame's own, as they always were.
  *
  * The melt is anchored to where the picture is actually drawn: the rect
  * [ContentScale.Fit] centres in the page when [fitted], worked out from
  * the cover's own [aspect], or the whole page when the cover is cropped
- * to fill it and overflows. Its width is the listener's own number —
- * [meltWidth], a fraction of the drawn rect's short side, up to a
- * quarter of it — not a formula of the zoom. Inside the melt the jacket
- * is drawn blurred as well as faded, [meltBlurDp] hard: a second pass of
- * the recorded picture, blurred, whose fade runs wider than the sharp
- * pass's by the blur's own reach, so the edge crumbles into the backdrop
- * instead of only thinning away. (The sharp pass's fade, drawn after,
- * multiplies the blurred pass too inside its own span; the melt reads
- * deeper there, which is the point of it.) At a zoom of 1 and above,
- * and no [alwaysMelt], nothing is drawn over the picture: the cover
- * fills its frame and its edges are the frame's own, as they always were.
- *
- * The offscreen layer is the mask's own: without it the destination-in
- * erasing would take everything drawn beneath the picture in the page's
- * layer along with the picture's edges.
+ * to fill it and overflows. The offscreen layer is the mask's own:
+ * without it the destination-in erasing would take everything drawn
+ * beneath the picture in the page's layer along with the picture's edges.
  */
 fun Modifier.featheredShrunkCover(
     zoom: () -> Float,
@@ -438,22 +446,37 @@ fun Modifier.featheredShrunkCover(
             } else {
                 Rect(Offset.Zero, size)
             }
-            val fade = min(bounds.width, bounds.height) *
-                meltWidth().coerceIn(0f, MAX_MELT_WIDTH)
-            if (fade <= 0.5f) {
+            val shortSide = min(bounds.width, bounds.height)
+            val reach = shortSide * meltWidth().coerceIn(0f, MAX_MELT_WIDTH)
+            if (reach <= 0.5f) {
                 drawContent()
                 return@onDrawWithContent
             }
+            // The jacket's own share of the melt: a hairline of the reach,
+            // and never more than a fiftieth of its short side.
+            val hairline = min(reach * MELT_HAIRLINE_SHARE, shortSide * MAX_MELT_HAIRLINE)
             val blurPx = meltBlurDp().coerceIn(0f, MAX_MELT_BLUR_DP).dp.toPx()
             layer.record { this@onDrawWithContent.drawContent() }
-            if (blurPx > 0.5f) {
-                layer.renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)
-                drawLayer(layer)
-                drawMeltFade(bounds, fade + blurPx * MELT_BLUR_REACH)
+            if (reach - hairline > 0.5f) {
+                if (blurPx > 0.5f) {
+                    layer.renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)
+                }
+                clipPath(Path().apply { addRect(bounds) }, ClipOp.Difference) {
+                    withTransform({
+                        scale(
+                            (bounds.width + reach * 2f) / bounds.width,
+                            (bounds.height + reach * 2f) / bounds.height,
+                            bounds.center,
+                        )
+                    }) {
+                        drawLayer(layer)
+                    }
+                }
                 layer.renderEffect = null
+                drawMeltOuterFade(bounds, reach)
             }
             drawLayer(layer)
-            drawMeltFade(bounds, fade)
+            if (hairline > 0.5f) drawMeltFade(bounds, hairline)
         }
     }
 
@@ -501,14 +524,61 @@ private fun DrawScope.drawMeltFade(bounds: Rect, fade: Float) {
     )
 }
 
-/** The widest melt the settings allow: a quarter of the cover's short side. */
+/** The bleed's four fades: each edge of [bounds] erased over [reach] px outside the jacket, into the backdrop. */
+private fun DrawScope.drawMeltOuterFade(bounds: Rect, reach: Float) {
+    drawRect(
+        brush = Brush.horizontalGradient(
+            listOf(Color.Transparent, Color.Black),
+            startX = bounds.left - reach,
+            endX = bounds.left,
+        ),
+        topLeft = Offset(bounds.left - reach, bounds.top),
+        size = Size(reach, bounds.height),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(
+            listOf(Color.Black, Color.Transparent),
+            startX = bounds.right,
+            endX = bounds.right + reach,
+        ),
+        topLeft = Offset(bounds.right, bounds.top),
+        size = Size(reach, bounds.height),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color.Transparent, Color.Black),
+            startY = bounds.top - reach,
+            endY = bounds.top,
+        ),
+        topLeft = Offset(bounds.left, bounds.top - reach),
+        size = Size(bounds.width, reach),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color.Black, Color.Transparent),
+            startY = bounds.bottom,
+            endY = bounds.bottom + reach,
+        ),
+        topLeft = Offset(bounds.left, bounds.bottom),
+        size = Size(bounds.width, reach),
+        blendMode = BlendMode.DstIn,
+    )
+}
+
+/** The widest melt the settings allow: a quarter of the cover's short side, of bleed outside it. */
 private const val MAX_MELT_WIDTH = 0.25f
 
-/** The hardest melt-edge blur the settings allow, in dp. */
+/** The hardest melt bleed blur the settings allow, in dp. */
 private const val MAX_MELT_BLUR_DP = 32f
 
-/** How far past the sharp fade the blurred pass reaches, per unit of blur. */
-private const val MELT_BLUR_REACH = 1.5f
+/** The share of the melt's width the jacket itself gives up as a hairline fade. */
+private const val MELT_HAIRLINE_SHARE = 0.25f
+
+/** The widest hairline the jacket ever gives up, as a fraction of its short side. */
+private const val MAX_MELT_HAIRLINE = 0.02f
 
 /** A neighbour's cover, loaded the way the playing one is so skipping onto it finds it already in memory. */
 @Composable
