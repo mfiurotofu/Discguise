@@ -311,6 +311,10 @@ interface PlayerSettingsSource {
     val fullBleedArtwork: StateFlow<Boolean>
     /** How far the full-screen artwork is zoomed in: 1 = as framed, up to 1.5. Multiplies the cover's own play-state zoom. */
     val artworkZoomScale: StateFlow<Float>
+    /** How far a shrunk cover's edges melt into the backdrop behind it, as a fraction of the cover's short side (0 to 0.25). */
+    val artworkMeltWidth: StateFlow<Float>
+    /** How hard a melting cover's edge itself blurs as it dissolves, in dp. */
+    val artworkMeltBlurDp: StateFlow<Float>
     /** Draws the player's cover at the artwork's own shape rather than filling its frame. */
     val keepOriginalArtworkAspectRatio: StateFlow<Boolean>
     val hideSongStatus: StateFlow<Boolean>

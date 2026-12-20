@@ -171,6 +171,8 @@ private fun coverCards(windowWidth: Dp): List<OptionCard> {
     val animatedCanvas by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
     val squareVideo by AppSettings.squareVideoThumbnails.collectAsStateWithLifecycle()
     val artworkZoom by AppSettings.artworkZoomScale.collectAsStateWithLifecycle()
+    val artworkMeltWidth by AppSettings.artworkMeltWidth.collectAsStateWithLifecycle()
+    val artworkMeltBlurDp by AppSettings.artworkMeltBlurDp.collectAsStateWithLifecycle()
     return buildList {
         // Left out where the player won't honour it — see [fullBleedArtworkAvailable].
         if (fullBleedArtworkAvailable(windowWidth)) {
@@ -204,6 +206,32 @@ private fun coverCards(windowWidth: Dp): List<OptionCard> {
                     value = ((artworkZoom - 0.5f) * 100).roundToInt(),
                     label = "${(artworkZoom * 100).roundToInt()}%",
                     onValue = { AppSettings.setArtworkZoomScale(0.5f + it / 100f) },
+                ),
+            ),
+        )
+        // The melt, beside the zoom it belongs with: how far a shrunk
+        // cover's edges dissolve into the backdrop, and how hard the
+        // dissolving edge itself blurs. The sliders run 0-100 onto the
+        // settings' own ranges, their labels the setting itself, as the
+        // zoom's does. A release page's framed sleeve answers to these
+        // too: the one melt, wherever a cover melts.
+        add(
+            OptionCard(
+                null, SfIcons.EdSliders, stringResource(R.string.artwork_melt_width), stringResource(R.string.artwork_melt_width_editor_subtitle),
+                slider = CardSlider(
+                    value = (artworkMeltWidth / 0.25f * 100).roundToInt(),
+                    label = "${(artworkMeltWidth * 100).roundToInt()}%",
+                    onValue = { AppSettings.setArtworkMeltWidth(it / 100f * 0.25f) },
+                ),
+            ),
+        )
+        add(
+            OptionCard(
+                null, SfIcons.EdSliders, stringResource(R.string.artwork_melt_blur), stringResource(R.string.artwork_melt_blur_editor_subtitle),
+                slider = CardSlider(
+                    value = (artworkMeltBlurDp / 32f * 100).roundToInt(),
+                    label = "${artworkMeltBlurDp.roundToInt()} dp",
+                    onValue = { AppSettings.setArtworkMeltBlurDp(it / 100f * 32f) },
                 ),
             ),
         )

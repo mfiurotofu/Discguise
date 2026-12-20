@@ -209,6 +209,7 @@ import com.music.bitchord.ui.graphics.FADE_CURVE_STOPS
 import com.music.bitchord.ui.graphics.smootherStep
 import com.music.bitchord.ui.player.CanvasArtworkPlayer
 import com.music.bitchord.ui.player.ArtworkMeshBackdrop
+import com.music.bitchord.ui.player.featheredShrunkCover
 import com.music.bitchord.ui.player.rememberArtworkMesh
 import com.music.bitchord.ui.theme.ArtworkPalette
 import com.music.bitchord.ui.theme.rememberArtworkPalette
@@ -230,6 +231,15 @@ private const val SLEEVE_MAX_HEIGHT = 0.5f
 
 private val SLEEVE_SHAPE = RoundedCornerShape(12.dp)
 private val SLEEVE_SHADOW = 18.dp
+
+/** How far below the framed sleeve its blurred ground reaches before dissolving. */
+private val SLEEVE_GROUND_BLEED = 44.dp
+
+/** The framed sleeve's ground blur: a wash of the cover, not the picture itself. */
+private val SLEEVE_GROUND_BLUR = 42.dp
+
+/** How strongly the framed sleeve's blurred ground stands over the page colour. */
+private const val SLEEVE_GROUND_ALPHA = 0.85f
 
 /**
  * The tallest a full-bleed sleeve may be, as a fraction of the page's height.
@@ -1144,6 +1154,8 @@ private fun ReleaseHeader(
     // own long-press "Open artist" already reads from.
     val artist = songs.firstOrNull()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val artworkMeltWidth by AppSettings.artworkMeltWidth.collectAsStateWithLifecycle()
+    val artworkMeltBlurDp by AppSettings.artworkMeltBlurDp.collectAsStateWithLifecycle()
     val liquidGlassButtons by AppSettings.playlistDetailLiquidGlassButtons.collectAsStateWithLifecycle()
     val matchButtonAccent by AppSettings.matchButtonAccentToArtwork.collectAsStateWithLifecycle()
     // The Play pill in the sleeve's accent rather than white, when asked —
@@ -1162,6 +1174,12 @@ private fun ReleaseHeader(
     // the pages the playlist-side detail settings speak to.
     val playlistPage = page.type == BrowseType.PLAYLIST || ownList
     var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
+    // The framed sleeve's melt is anchored to the drawn picture, so it
+    // wants the picture's own shape, as the player's cover hands it.
+    var artAspect by remember(page.thumbnailUrl) { mutableStateOf(1f) }
+    // The framed sleeve's blurred ground runs up under the bar by this
+    // much; read here, in composition, because a layout pass cannot.
+    val framedTopPad = topBarContentPadding()
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
     // A device folder has no picture but its generated cover, which runs the page's width the same way.
@@ -1287,52 +1305,120 @@ private fun ReleaseHeader(
                 }
             }
         } else Box(
-            Modifier
-                .coverSharedElement(page.browseId)
-                .size(sleeveSize)
-                .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
-                .background(palette.elevated)
-                .thumbnailBorder(SLEEVE_SHAPE),
+            Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            // A cover that isn't there, or wouldn't load — a device folder, a
-            // playlist with nothing on it yet, files with no picture — gets a
-            // placeholder sleeve rather than an empty square. Not shown while a
-            // real one is still on its way, so a loading cover doesn't flash
-            // a glyph first.
-            if (page.thumbnailUrl == null || artFailed) {
-                if (folderCoverStyle(page.browseId) != null) {
-                    // A device folder opens on the cover its card on the Library has.
-                    FolderCover(browseId = page.browseId, modifier = Modifier.matchParentSize())
-                } else {
-                    CoverPlaceholder(
-                        icon = page.placeholderIcon(),
-                        base = palette.elevated,
-                        tint = palette.onBackgroundVariant,
+            // The player's ground, for the framed sleeve: its own cover
+            // blurred wide behind the header, running up under the bar
+            // and dissolving where the page's continuation takes over, so
+            // the sleeve sits on a wash of itself the way the player's
+            // cover does, rather than on the page's one flat colour. It
+            // is laid out at the sleeve's own height and drawn taller, so
+            // it adds no height of its own to the header. Not under
+            // "reduce dynamic blur", and not where the runtime cannot
+            // blur: below S the blur is a no-op, and the sharp cover
+            // would stand behind the sleeve instead.
+            if (page.thumbnailUrl != null && !artFailed && mixKind == null && !reduceDynamicBlur &&
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+            ) {
+                AsyncImage(
+                    model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            layout(placeable.width, sleeveSize.roundToPx()) {
+                                placeable.place(0, -framedTopPad.roundToPx())
+                            }
+                        }
+                        .height(framedTopPad + sleeveSize + SLEEVE_GROUND_BLEED)
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    0.5f to Color.Black,
+                                    1f to Color.Transparent,
+                                    startY = size.height * 0.4f,
+                                    endY = size.height,
+                                ),
+                                blendMode = BlendMode.DstIn,
+                            )
+                        }
+                        .blur(SLEEVE_GROUND_BLUR, BlurredEdgeTreatment.Unbounded)
+                        .graphicsLayer { alpha = SLEEVE_GROUND_ALPHA },
+                )
+            }
+            Box(
+                Modifier
+                    .coverSharedElement(page.browseId)
+                    .size(sleeveSize)
+                    .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
+                    .then(if (artworkMeltWidth > 0f) Modifier else Modifier.background(palette.elevated))
+                    .then(if (artworkMeltWidth > 0f) Modifier else Modifier.thumbnailBorder(SLEEVE_SHAPE)),
+            ) {
+                // A cover that isn't there, or wouldn't load — a device folder, a
+                // playlist with nothing on it yet, files with no picture — gets a
+                // placeholder sleeve rather than an empty square. Not shown while a
+                // real one is still on its way, so a loading cover doesn't flash
+                // a glyph first.
+                if (page.thumbnailUrl == null || artFailed) {
+                    if (folderCoverStyle(page.browseId) != null) {
+                        // A device folder opens on the cover its card on the Library has.
+                        FolderCover(browseId = page.browseId, modifier = Modifier.matchParentSize())
+                    } else {
+                        CoverPlaceholder(
+                            icon = page.placeholderIcon(),
+                            base = palette.elevated,
+                            tint = palette.onBackgroundVariant,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    }
+                }
+                // A list Auden made draws its own cover below; its still picture under a turning one would show through.
+                if (mixKind == null) AsyncImage(
+                    model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
+                    contentDescription = null,
+                    contentScale = if (keepArtworkShape) ContentScale.Fit else ContentScale.Crop,
+                    onState = { state ->
+                        artFailed = state is AsyncImagePainter.State.Error
+                        if (state is AsyncImagePainter.State.Success) {
+                            val image = state.result.image
+                            if (image.width > 0 && image.height > 0) {
+                                artAspect = image.width.toFloat() / image.height.toFloat()
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .matchParentSize()
+                        // The player's melt, standing: a release page has no
+                        // shrink of its own, so the sleeve dissolves at the
+                        // settings' own depth, into the blurred ground behind it.
+                        .featheredShrunkCover(
+                            zoom = { 1f },
+                            aspect = { artAspect },
+                            fitted = { keepArtworkShape },
+                            meltWidth = { artworkMeltWidth },
+                            meltBlurDp = { artworkMeltBlurDp },
+                            alwaysMelt = true,
+                        ),
+                )
+                // One of the lists Auden makes each day: the same moving cover its card on Home has.
+                if (mixKind != null) {
+                    CapturedMixCover(mixKind, mix?.images.orEmpty(), mix?.title.orEmpty(), Modifier.matchParentSize(), onMixFrame)
+                }
+                // Animated cover art, inside the same frame. Always running:
+                // unlike the player's sleeve there is no transport here to follow,
+                // and the page is only up while it's being read.
+                canvas?.let { clip ->
+                    CanvasArtworkPlayer(
+                        canvas = clip,
+                        isPlaying = true,
                         modifier = Modifier.matchParentSize(),
                     )
                 }
-            }
-            // A list Auden made draws its own cover below; its still picture under a turning one would show through.
-            if (mixKind == null) AsyncImage(
-                model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
-                contentDescription = null,
-                contentScale = if (keepArtworkShape) ContentScale.Fit else ContentScale.Crop,
-                onState = { artFailed = it is AsyncImagePainter.State.Error },
-                modifier = Modifier.matchParentSize(),
-            )
-            // One of the lists Auden makes each day: the same moving cover its card on Home has.
-            if (mixKind != null) {
-                CapturedMixCover(mixKind, mix?.images.orEmpty(), mix?.title.orEmpty(), Modifier.matchParentSize(), onMixFrame)
-            }
-            // Animated cover art, inside the same frame. Always running:
-            // unlike the player's sleeve there is no transport here to follow,
-            // and the page is only up while it's being read.
-            canvas?.let { clip ->
-                CanvasArtworkPlayer(
-                    canvas = clip,
-                    isPlaying = true,
-                    modifier = Modifier.matchParentSize(),
-                )
             }
         }
 

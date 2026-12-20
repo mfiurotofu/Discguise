@@ -3134,6 +3134,10 @@
     <string name="stereo_width">ステレオ幅</string>
     <string name="stereo_width_subtitle">ステレオPCMのミッド/サイドの広がりを調整します。既定では無効です。ビットパーフェクト再生ではこの処理を通りません。</string>
     <string name="artwork_zoom_editor_subtitle">全画面アートワークの拡大率です。プレイヤーと詳細ページに効きます</string>
+    <string name="artwork_melt_width">カバーの溶け幅</string>
+    <string name="artwork_melt_width_editor_subtitle">縮小したカバーの縁が背景へ溶ける幅です。カバーの短辺に対する割合で効きます</string>
+    <string name="artwork_melt_blur">カバーの溶けぼかし</string>
+    <string name="artwork_melt_blur_editor_subtitle">溶けていく縁そのもののぼかし具合です</string>
     <string name="flow_feature">Flow機能</string>
     <string name="flow_feature_on">Flowカード・ページ・ミックスが使えます</string>
     <string name="flow_feature_off">オフの間、Flowカード・ページ・新しいミックスは一切出ません</string>

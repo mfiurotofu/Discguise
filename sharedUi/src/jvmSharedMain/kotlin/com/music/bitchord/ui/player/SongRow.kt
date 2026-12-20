@@ -16,18 +16,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.Song
 import kotlinx.coroutines.CoroutineScope
@@ -374,36 +381,51 @@ internal fun RowPage(
 }
 
 /**
- * The melt a shrunk cover's edges get, so the jacket dissolves into the
- * player's blurred backdrop instead of cutting against it along a hard
- * rectangle. A page's picture is shrunk inside its page whenever the row's
- * zoom is below 1 — the artwork zoom the settings ask for, the pause
+ * A cover melted into the backdrop behind it at its own edges, whenever
+ * its zoom is below 1 — the artwork zoom the settings ask for, the pause
  * letting the cover back, the banner not yet whole — and every point of
  * shrink opens backdrop around the cover, whose own edges then stand out
  * as a seam. A neighbour's cover showing as a thin sliver beside it is
- * all edge itself, and reads as more seam still.
+ * all edge itself, and reads as more seam still. A page with no shrink
+ * of its own (a release's framed sleeve) passes [alwaysMelt] and takes
+ * the melt standing, at the settings' own depth.
  *
- * The fade is anchored to where the picture is actually drawn: the rect
+ * The melt is anchored to where the picture is actually drawn: the rect
  * [ContentScale.Fit] centres in the page when [fitted], worked out from
  * the cover's own [aspect], or the whole page when the cover is cropped
- * to fill it and overflows. It deepens as the shrink deepens. At a zoom
- * of 1 and above nothing is drawn over the picture: the cover fills its
- * frame and its edges are the frame's own, as they always were.
+ * to fill it and overflows. Its width is the listener's own number —
+ * [meltWidth], a fraction of the drawn rect's short side, up to a
+ * quarter of it — not a formula of the zoom. Inside the melt the jacket
+ * is drawn blurred as well as faded, [meltBlurDp] hard: a second pass of
+ * the recorded picture, blurred, whose fade runs wider than the sharp
+ * pass's by the blur's own reach, so the edge crumbles into the backdrop
+ * instead of only thinning away. (The sharp pass's fade, drawn after,
+ * multiplies the blurred pass too inside its own span; the melt reads
+ * deeper there, which is the point of it.) At a zoom of 1 and above,
+ * and no [alwaysMelt], nothing is drawn over the picture: the cover
+ * fills its frame and its edges are the frame's own, as they always were.
  *
  * The offscreen layer is the mask's own: without it the destination-in
  * erasing would take everything drawn beneath the picture in the page's
  * layer along with the picture's edges.
  */
-internal fun Modifier.featheredShrunkCover(
+fun Modifier.featheredShrunkCover(
     zoom: () -> Float,
     aspect: () -> Float,
     fitted: () -> Boolean,
+    meltWidth: () -> Float,
+    meltBlurDp: () -> Float,
+    alwaysMelt: Boolean = false,
 ): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-        val z = zoom()
-        if (z < 1f) {
+    .drawWithCache {
+        val layer = obtainGraphicsLayer()
+        onDrawWithContent {
+            val z = zoom()
+            if (z >= 1f && !alwaysMelt) {
+                drawContent()
+                return@onDrawWithContent
+            }
             val bounds = if (fitted()) {
                 val a = aspect().coerceIn(0.1f, 10f)
                 if (size.width / size.height > a) {
@@ -417,51 +439,76 @@ internal fun Modifier.featheredShrunkCover(
                 Rect(Offset.Zero, size)
             }
             val fade = min(bounds.width, bounds.height) *
-                (0.03f + 0.10f * (1f - z)).coerceAtMost(0.10f)
-            if (fade > 0.5f) {
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.Black),
-                        startX = bounds.left,
-                        endX = bounds.left + fade,
-                    ),
-                    topLeft = Offset(bounds.left, bounds.top),
-                    size = Size(fade, bounds.height),
-                    blendMode = BlendMode.DstIn,
-                )
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color.Black, Color.Transparent),
-                        startX = bounds.right - fade,
-                        endX = bounds.right,
-                    ),
-                    topLeft = Offset(bounds.right - fade, bounds.top),
-                    size = Size(fade, bounds.height),
-                    blendMode = BlendMode.DstIn,
-                )
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        listOf(Color.Transparent, Color.Black),
-                        startY = bounds.top,
-                        endY = bounds.top + fade,
-                    ),
-                    topLeft = Offset(bounds.left, bounds.top),
-                    size = Size(bounds.width, fade),
-                    blendMode = BlendMode.DstIn,
-                )
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        listOf(Color.Black, Color.Transparent),
-                        startY = bounds.bottom - fade,
-                        endY = bounds.bottom,
-                    ),
-                    topLeft = Offset(bounds.left, bounds.bottom - fade),
-                    size = Size(bounds.width, fade),
-                    blendMode = BlendMode.DstIn,
-                )
+                meltWidth().coerceIn(0f, MAX_MELT_WIDTH)
+            if (fade <= 0.5f) {
+                drawContent()
+                return@onDrawWithContent
             }
+            val blurPx = meltBlurDp().coerceIn(0f, MAX_MELT_BLUR_DP).dp.toPx()
+            layer.record { this@onDrawWithContent.drawContent() }
+            if (blurPx > 0.5f) {
+                layer.renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)
+                drawLayer(layer)
+                drawMeltFade(bounds, fade + blurPx * MELT_BLUR_REACH)
+                layer.renderEffect = null
+            }
+            drawLayer(layer)
+            drawMeltFade(bounds, fade)
         }
     }
+
+/** The melt's four fades: each edge of [bounds] erased over [fade] px, into the backdrop. */
+private fun DrawScope.drawMeltFade(bounds: Rect, fade: Float) {
+    drawRect(
+        brush = Brush.horizontalGradient(
+            listOf(Color.Transparent, Color.Black),
+            startX = bounds.left,
+            endX = bounds.left + fade,
+        ),
+        topLeft = Offset(bounds.left, bounds.top),
+        size = Size(fade, bounds.height),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(
+            listOf(Color.Black, Color.Transparent),
+            startX = bounds.right - fade,
+            endX = bounds.right,
+        ),
+        topLeft = Offset(bounds.right - fade, bounds.top),
+        size = Size(fade, bounds.height),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color.Transparent, Color.Black),
+            startY = bounds.top,
+            endY = bounds.top + fade,
+        ),
+        topLeft = Offset(bounds.left, bounds.top),
+        size = Size(bounds.width, fade),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color.Black, Color.Transparent),
+            startY = bounds.bottom - fade,
+            endY = bounds.bottom,
+        ),
+        topLeft = Offset(bounds.left, bounds.bottom - fade),
+        size = Size(bounds.width, fade),
+        blendMode = BlendMode.DstIn,
+    )
+}
+
+/** The widest melt the settings allow: a quarter of the cover's short side. */
+private const val MAX_MELT_WIDTH = 0.25f
+
+/** The hardest melt-edge blur the settings allow, in dp. */
+private const val MAX_MELT_BLUR_DP = 32f
+
+/** How far past the sharp fade the blurred pass reaches, per unit of blur. */
+private const val MELT_BLUR_REACH = 1.5f
 
 /** A neighbour's cover, loaded the way the playing one is so skipping onto it finds it already in memory. */
 @Composable
@@ -473,6 +520,8 @@ internal fun RowNeighbourArt(
     zoom: () -> Float = { 1f },
 ) {
     val art = rememberPlayerArtwork(rememberRemoteArtworkUrl(song))
+    val meltWidth by PlayerSettings.artworkMeltWidth.collectAsStateWithLifecycle()
+    val meltBlurDp by PlayerSettings.artworkMeltBlurDp.collectAsStateWithLifecycle()
     AsyncImage(
         model = art.request,
         contentDescription = null,
@@ -482,6 +531,8 @@ internal fun RowNeighbourArt(
             zoom = zoom,
             aspect = { art.aspect },
             fitted = { contentScale == ContentScale.Fit },
+            meltWidth = { meltWidth },
+            meltBlurDp = { meltBlurDp },
         ),
     )
 }

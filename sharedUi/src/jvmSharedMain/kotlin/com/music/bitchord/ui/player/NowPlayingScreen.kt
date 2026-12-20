@@ -1617,6 +1617,8 @@ fun NowPlayingScreen(
     // full-bleed sleeve: it multiplies the cover's own play/pause zoom
     // rather than replacing it, so pausing still lets the cover back.
     val artworkZoom by PlayerSettings.artworkZoomScale.collectAsStateWithLifecycle()
+    val artworkMeltWidth by PlayerSettings.artworkMeltWidth.collectAsStateWithLifecycle()
+    val artworkMeltBlurDp by PlayerSettings.artworkMeltBlurDp.collectAsStateWithLifecycle()
     val keepOriginalAspect by PlayerSettings.keepOriginalArtworkAspectRatio.collectAsStateWithLifecycle()
     val artScale by animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0.94f,
@@ -3930,6 +3932,8 @@ fun NowPlayingScreen(
                                         zoom = songRow.zoom,
                                         aspect = { art.aspect },
                                         fitted = { keepOriginalAspect || artworkZoom < 1f },
+                                        meltWidth = { artworkMeltWidth },
+                                        meltBlurDp = { artworkMeltBlurDp },
                                     ),
                             )
 

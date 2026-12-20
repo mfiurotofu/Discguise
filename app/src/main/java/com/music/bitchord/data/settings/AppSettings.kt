@@ -973,6 +973,21 @@ object AppSettings {
      */
     val artworkZoomScale = MutableStateFlow(1f)
 
+    /**
+     * How far a shrunk cover's edges melt into the backdrop behind it, as
+     * a fraction of the cover's short side: 0 keeps the jacket's hard
+     * rectangle, up to a quarter of the side dissolved. The player's cover
+     * and a release page's framed sleeve share the one number.
+     */
+    val artworkMeltWidth = MutableStateFlow(0.15f)
+
+    /**
+     * How hard a melting cover's edge itself blurs as it dissolves, in
+     * dp: the band of the jacket inside the melt is drawn blurred, so the
+     * edge crumbles rather than only fading. 0 is a plain fade.
+     */
+    val artworkMeltBlurDp = MutableStateFlow(12f)
+
     // ---- Player fine measurements and switches (screen-settings port) ----
     // Defaults are this app's shipped values, not the reference app's: where
     // the two disagreed, the shipped look wins, so adding the setting changes
@@ -1975,6 +1990,8 @@ object AppSettings {
         homeLocalWeight.value = prefs.getInt(KEY_HOME_LOCAL_WEIGHT, dev.auden.home.HomeSettings.DEFAULT_WEIGHT).coerceIn(0, 100)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
         artworkZoomScale.value = prefs.getFloat(KEY_ARTWORK_ZOOM_SCALE, 1f).coerceIn(0.5f, 1.5f)
+        artworkMeltWidth.value = prefs.getFloat(KEY_ARTWORK_MELT_WIDTH, 0.15f).coerceIn(0f, 0.25f)
+        artworkMeltBlurDp.value = prefs.getFloat(KEY_ARTWORK_MELT_BLUR, 12f).coerceIn(0f, 32f)
         playerTitleFontSizeSp.value = prefs.getFloat(KEY_PLAYER_TITLE_FONT_SIZE, 20f).coerceIn(12f, 36f)
         playerArtistFontSizeSp.value = prefs.getFloat(KEY_PLAYER_ARTIST_FONT_SIZE, 20f).coerceIn(12f, 36f)
         playerPlayPauseIconSizeDp.value = prefs.getFloat(KEY_PLAYER_PLAY_PAUSE_ICON_SIZE, 74f).coerceIn(40f, 78f)
@@ -2815,6 +2832,18 @@ object AppSettings {
         val clamped = value.coerceIn(0.5f, 1.5f)
         artworkZoomScale.value = clamped
         prefs.edit().putFloat(KEY_ARTWORK_ZOOM_SCALE, clamped).apply()
+    }
+
+    fun setArtworkMeltWidth(value: Float) {
+        val clamped = value.coerceIn(0f, 0.25f)
+        artworkMeltWidth.value = clamped
+        prefs.edit().putFloat(KEY_ARTWORK_MELT_WIDTH, clamped).apply()
+    }
+
+    fun setArtworkMeltBlurDp(value: Float) {
+        val clamped = value.coerceIn(0f, 32f)
+        artworkMeltBlurDp.value = clamped
+        prefs.edit().putFloat(KEY_ARTWORK_MELT_BLUR, clamped).apply()
     }
 
     fun setPlayerTitleFontSizeSp(value: Float) {
@@ -4849,6 +4878,8 @@ object AppSettings {
     private const val KEY_DJ_BLOCK_SIZE = "dj_block_size"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_ARTWORK_ZOOM_SCALE = "artwork_zoom_scale"
+    private const val KEY_ARTWORK_MELT_WIDTH = "artwork_melt_width"
+    private const val KEY_ARTWORK_MELT_BLUR = "artwork_melt_blur"
     private const val KEY_PLAYER_TITLE_FONT_SIZE = "player_title_font_size"
     private const val KEY_PLAYER_ARTIST_FONT_SIZE = "player_artist_font_size"
     private const val KEY_PLAYER_PLAY_PAUSE_ICON_SIZE = "player_play_pause_icon_size"

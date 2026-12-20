@@ -577,13 +577,17 @@ internal fun TransportRow(
         //
         // With the repeat button on the row, though, the spread would strand
         // it out at the far end, apart from the three it belongs with: the
-        // four sit as one centred cluster instead, on the spacing setting
-        // when there is one, and on the cluster's own gap when there is not.
+        // four sit as one centred cluster on the cluster's own gap, and the
+        // spacing setting does not speak. The first cut of this let the
+        // setting go first, and on a phone whose saved spacing stood near
+        // the cluster's own width the old and new rows laid out identically
+        // — the repeat stranded still. The spacing setting still governs
+        // the three buttons on their own: no repeat here, or the DJ's row.
         horizontalArrangement = when {
-            transportSpacingDp > 0f ->
-                Arrangement.spacedBy(transportSpacingDp.dp, Alignment.CenterHorizontally)
             repeatShown ->
                 Arrangement.spacedBy(TRANSPORT_CLUSTER_GAP, Alignment.CenterHorizontally)
+            transportSpacingDp > 0f ->
+                Arrangement.spacedBy(transportSpacingDp.dp, Alignment.CenterHorizontally)
             else -> Arrangement.SpaceAround
         },
         verticalAlignment = Alignment.CenterVertically,
@@ -1043,12 +1047,11 @@ private val PLAYER_SKIP_TOUCH_SIZE = 53.dp
 
 /**
  * The one gap between the transport's buttons when they sit as a single
- * cluster — the repeat button beside next included — and no spacing
- * setting has been given. The spread row's gaps are wider, but they are
- * what is left of the width after three buttons; four in the same width
- * take a closer gap, evenly, which is what makes them one cluster.
+ * cluster, the repeat button beside next included. Kept close: the four
+ * touch targets are wide already, and at a wider gap the cluster spans
+ * so much of the row that it reads as the spread it replaced.
  */
-private val TRANSPORT_CLUSTER_GAP = 28.dp
+private val TRANSPORT_CLUSTER_GAP = 12.dp
 
 /**
  * The skip glyphs are drawn a little flatter than they are wide, so the pair

@@ -3007,6 +3007,10 @@
     <string name="stereo_width">Stereo width</string>
     <string name="stereo_width_subtitle">Adjust mid/side width for stereo PCM. Disabled by default; bit-perfect playback bypasses it.</string>
     <string name="artwork_zoom_editor_subtitle">How far the full-screen artwork is scaled, in the player and on detail pages</string>
+    <string name="artwork_melt_width">Cover melt width</string>
+    <string name="artwork_melt_width_editor_subtitle">How far the edges of a shrunk cover melt into the backdrop, as a share of the cover</string>
+    <string name="artwork_melt_blur">Cover melt blur</string>
+    <string name="artwork_melt_blur_editor_subtitle">How hard the melting edge itself blurs as it dissolves</string>
     <string name="flow_feature">Flow feature</string>
     <string name="flow_feature_on">The Flow card, page and mixes are available</string>
     <string name="flow_feature_off">Off: no Flow card, page or new mixes anywhere</string>
