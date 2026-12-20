@@ -109,8 +109,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.ui.components.LINE_FADE
@@ -127,6 +129,7 @@ import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.model.Song
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
@@ -577,15 +580,19 @@ internal fun TransportRow(
         //
         // With the repeat button on the row, though, the spread would strand
         // it out at the far end, apart from the three it belongs with: the
-        // four sit as one centred cluster on the cluster's own gap, and the
-        // spacing setting does not speak. The first cut of this let the
-        // setting go first, and on a phone whose saved spacing stood near
-        // the cluster's own width the old and new rows laid out identically
-        // — the repeat stranded still. The spacing setting still governs
-        // the three buttons on their own: no repeat here, or the DJ's row.
+        // four sit as one centred cluster, and the spacing setting does not
+        // speak. Two cuts of the cluster missed her eye before this one: the
+        // first let the setting go first, and on a phone whose saved spacing
+        // stood near the cluster's own width the old and new rows laid out
+        // identically — the repeat stranded still. The second gave the four
+        // an even gap box to box, which left the small repeat glyph's centre
+        // a shorter step from next than the other centres from each other,
+        // and the row still read as three and an afterthought. So the cluster
+        // is laid out on an even centre pitch instead — see
+        // [EqualPitchArrangement]. The spacing setting still governs the
+        // three buttons on their own: no repeat here, or the DJ's row.
         horizontalArrangement = when {
-            repeatShown ->
-                Arrangement.spacedBy(TRANSPORT_CLUSTER_GAP, Alignment.CenterHorizontally)
+            repeatShown -> EqualPitchArrangement(TRANSPORT_CLUSTER_GAP)
             transportSpacingDp > 0f ->
                 Arrangement.spacedBy(transportSpacingDp.dp, Alignment.CenterHorizontally)
             else -> Arrangement.SpaceAround
@@ -1046,10 +1053,59 @@ private val PLAYER_SKIP_ICON_SIZE = 53.dp
 private val PLAYER_SKIP_TOUCH_SIZE = 53.dp
 
 /**
- * The one gap between the transport's buttons when they sit as a single
- * cluster, the repeat button beside next included. Kept close: the four
- * touch targets are wide already, and at a wider gap the cluster spans
- * so much of the row that it reads as the spread it replaced.
+ * A row of buttons laid out on an even centre pitch: every button's centre
+ * the same distance from the next one's, whatever the buttons' own widths,
+ * the whole run centred in the row. An even gap between the boxes is not
+ * this — the play target is half again as wide as a skip's, and the repeat
+ * glyph sits small in a skip's box, so even box gaps put the centres at
+ * uneven steps and the row reads as a group and a straggler. The pitch is
+ * drawn from the widest pair of neighbours: their boxes keep [gap] between
+ * them, and every other pair takes the same pitch with more air inside its
+ * boxes instead. A row too narrow for that pitch draws the pitch in until
+ * the run fits, rather than pushing an end button out of the row.
+ */
+private class EqualPitchArrangement(private val gap: Dp) : Arrangement.Horizontal {
+    override fun Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        layoutDirection: LayoutDirection,
+        outPositions: IntArray,
+    ) {
+        if (sizes.isEmpty()) return
+        if (sizes.size == 1) {
+            outPositions[0] = (totalSize - sizes[0]) / 2
+            return
+        }
+        val gapPx = gap.roundToPx()
+        var pitch = 0
+        for (i in 0 until sizes.size - 1) {
+            pitch = max(pitch, (sizes[i] + sizes[i + 1]) / 2 + gapPx)
+        }
+        val firstHalf = sizes.first() / 2
+        val lastHalf = sizes.last() / 2
+        if (pitch * (sizes.size - 1) + firstHalf + lastHalf > totalSize) {
+            pitch = (totalSize - firstHalf - lastHalf) / (sizes.size - 1)
+        }
+        var centre = (totalSize - (pitch * (sizes.size - 1) + firstHalf + lastHalf)) / 2 + firstHalf
+        for (i in sizes.indices) {
+            outPositions[i] = centre - sizes[i] / 2
+            centre += pitch
+        }
+        if (layoutDirection == LayoutDirection.Rtl) {
+            for (i in sizes.indices) {
+                outPositions[i] = totalSize - outPositions[i] - sizes[i]
+            }
+        }
+    }
+}
+
+/**
+ * The closest touch-box gap in the transport's cluster, the repeat button
+ * beside next included: the even centre pitch [EqualPitchArrangement] lays
+ * the four out on is drawn so the widest neighbours keep this much air
+ * between their boxes. Kept close: the four touch targets are wide already,
+ * and at a wider gap the cluster spans so much of the row that it reads as
+ * the spread it replaced.
  */
 private val TRANSPORT_CLUSTER_GAP = 12.dp
 
