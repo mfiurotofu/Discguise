@@ -303,9 +303,12 @@ android {
             // Other x86 libraries bundle their own ONNX Runtime beside the Automix model's. Only
             // emulators run x86; the phones this app targets load the arm copies, which do not collide.
             pickFirsts += setOf("lib/x86/libonnxruntime.so")
-            // Automix's engine, fetched when Automix is switched on (see AutomixEngine). libonnxruntime4j_jni.so, 83 KB,
-            // stays: ONNX Runtime's Java side loads it by name, and it finds the library below already loaded.
-            excludes += setOf("**/libonnxruntime.so", "**/libbitchord_analysis.so", "**/libbitchord_loopmix.so")
+            // libonnxruntime.so is bundled after all: Automix's engine is fetched when Automix is
+            // switched on (see AutomixEngine), but the Home mood analysis (LocalHomeAi) loads ONNX
+            // Runtime directly and never passes through that download. With the library excluded,
+            // its first session died with an UnsatisfiedLinkError and took the process with it.
+            // What stays excluded is Automix's own native engines, which nothing else loads.
+            excludes += setOf("**/libbitchord_analysis.so", "**/libbitchord_loopmix.so")
         }
     }
     buildFeatures {
