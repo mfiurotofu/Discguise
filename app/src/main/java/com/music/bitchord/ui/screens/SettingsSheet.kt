@@ -2180,11 +2180,14 @@ fun SettingsScreen(
             val homeAiTitle = stringResource(R.string.home_ai_enable_analysis)
             row(homeAiTitle, "mood", "ai", "music2emo", "analysis", "local") {
                 val context = androidx.compose.ui.platform.LocalContext.current
-                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                val downloadState by com.music.bitchord.feature.homeai.LocalHomeAi.downloadState.collectAsStateWithLifecycle()
+                val downloadProgress by com.music.bitchord.feature.homeai.LocalHomeAi.downloadProgress.collectAsStateWithLifecycle()
+                val analysisProgress by com.music.bitchord.feature.homeai.LocalHomeAi.analysisProgress.collectAsStateWithLifecycle()
+                val runtimeBroken by com.music.bitchord.feature.homeai.LocalHomeAi.runtimeBroken.collectAsStateWithLifecycle()
                 var modelInstalled by androidx.compose.runtime.remember {
                     androidx.compose.runtime.mutableStateOf(false)
                 }
-                androidx.compose.runtime.LaunchedEffect(Unit) {
+                androidx.compose.runtime.LaunchedEffect(downloadState) {
                     modelInstalled = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         com.music.bitchord.feature.homeai.LocalHomeAi.isModelInstalled(context)
                     }
@@ -2200,26 +2203,101 @@ fun SettingsScreen(
                     },
                     onClick = { AppSettings.setHomeAnalysisEnabled(!homeAnalysisEnabled) },
                 )
+                val downloadActive = downloadState is com.music.bitchord.feature.homeai.LocalHomeAi.DownloadState.Downloading ||
+                    downloadState is com.music.bitchord.feature.homeai.LocalHomeAi.DownloadState.Verifying
                 SettingsRow(
                     title = stringResource(
                         if (modelInstalled) R.string.home_ai_delete_model else R.string.home_ai_download_action,
                     ),
-                    onClick = {
-                        scope.launch {
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            if (modelInstalled) {
-                                com.music.bitchord.feature.homeai.LocalHomeAi.deleteModels(context)
-                            } else {
-                                com.music.bitchord.feature.homeai.LocalHomeAi.setModelDecision(context, true)
-                                com.music.bitchord.feature.homeai.LocalHomeAi.downloadModels(context)
+                    subtitleContent = {
+                        when (val state = downloadState) {
+                            is com.music.bitchord.feature.homeai.LocalHomeAi.DownloadState.Downloading -> {
+                                val progress = downloadProgress
+                                Column {
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        progress = {
+                                            if (progress != null && progress.totalBytes > 0L) {
+                                                (progress.bytes.toFloat() / progress.totalBytes.toFloat()).coerceIn(0f, 1f)
+                                            } else {
+                                                0f
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                    )
+                                    Text(
+                                        text = if (progress != null && progress.totalBytes > 0L) {
+                                            stringResource(
+                                                R.string.home_ai_downloading,
+                                                (progress.bytes * 100L / progress.totalBytes).toInt(),
+                                            )
+                                        } else {
+                                            stringResource(R.string.home_ai_downloading_plain)
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                }
                             }
+                            is com.music.bitchord.feature.homeai.LocalHomeAi.DownloadState.Verifying -> {
+                                Column {
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.home_ai_verifying),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                }
+                            }
+                            is com.music.bitchord.feature.homeai.LocalHomeAi.DownloadState.Failed -> {
+                                Text(
+                                    text = if (state.message.isNullOrBlank()) {
+                                        stringResource(R.string.home_ai_download_failed_generic)
+                                    } else {
+                                        stringResource(R.string.home_ai_download_failed, state.message)
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                            com.music.bitchord.feature.homeai.LocalHomeAi.DownloadState.Idle -> Unit
                         }
-                            modelInstalled = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                com.music.bitchord.feature.homeai.LocalHomeAi.isModelInstalled(context)
+                    },
+                    onClick = {
+                        if (!downloadActive) {
+                            if (modelInstalled) {
+                                com.music.bitchord.feature.homeai.LocalHomeAi.startDeleteModels(context)
+                            } else {
+                                com.music.bitchord.feature.homeai.LocalHomeAi.startDownload(context)
                             }
                         }
                     },
                 )
+                if (modelInstalled) {
+                    analysisProgress?.takeIf { it.total > 0 }?.let { progress ->
+                        Text(
+                            text = if (progress.finished) {
+                                stringResource(R.string.home_ai_analysis_finished, progress.completed, progress.total)
+                            } else {
+                                stringResource(R.string.home_ai_analysis_running, progress.completed, progress.total)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = ROW_INSET, vertical = 4.dp),
+                        )
+                    }
+                }
+                if (runtimeBroken) {
+                    Text(
+                        text = stringResource(R.string.home_ai_runtime_broken),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = ROW_INSET, vertical = 4.dp),
+                    )
+                }
             }
             fold("home_shelves", stringResource(R.string.fold_home_shelves)) {
                 val homeShelvesTitle = stringResource(R.string.home_shelves_title)

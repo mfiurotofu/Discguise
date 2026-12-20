@@ -113,6 +113,23 @@ object LocalHomeAi {
 
     private val _downloadProgress = MutableStateFlow<DownloadProgress?>(null)
     val downloadProgress = _downloadProgress.asStateFlow()
+
+    /**
+     * UI-facing state of the optional model download. Until this existed the
+     * download published only its byte counts, and nothing at all on failure:
+     * the settings row could not say whether a tap had started, finished or
+     * quietly died, which is why an interrupted fetch looked exactly like a
+     * completed one.
+     */
+    sealed interface DownloadState {
+        data object Idle : DownloadState
+        data object Downloading : DownloadState
+        data object Verifying : DownloadState
+        data class Failed(val message: String?) : DownloadState
+    }
+
+    private val _downloadState = MutableStateFlow<DownloadState>(DownloadState.Idle)
+    val downloadState = _downloadState.asStateFlow()
     private const val ANALYSIS_BATCH_SIZE = 4
     private const val ANALYSIS_TRACK_TIMEOUT_MS = 30_000L
     private const val ANALYSIS_BATCH_PAUSE_MS = 500L
@@ -179,6 +196,7 @@ object LocalHomeAi {
     suspend fun downloadModels(context: Context) = modelOperationMutex.withLock {
       withContext(Dispatchers.IO) {
         val directory = modelDirectory(context).apply { mkdirs() }
+        _downloadState.value = DownloadState.Downloading
         val total = models.sumOf(ModelFile::bytes)
         var completed = 0L
         try {
@@ -242,6 +260,7 @@ object LocalHomeAi {
                     temporary.delete()
                 }
             }
+            _downloadState.value = DownloadState.Verifying
             check(isModelInstalled(context)) { "The model set is incomplete" }
             LEGACY_MODEL_VERSIONS.forEach { version ->
                 File(context.noBackupFilesDir, "home_ai_models/$version").deleteRecursively()
@@ -254,7 +273,10 @@ object LocalHomeAi {
                 .remove("essentia-yamnet-mood-v1_failed_tracks_v2")
                 .remove("essentia-deam-msd-musicnn-v1_failed_tracks_v2")
                 .apply()
+            _downloadState.value = DownloadState.Idle
         } catch (error: Throwable) {
+            _downloadState.value =
+                if (error is CancellationException) DownloadState.Idle else DownloadState.Failed(error.message)
             models.forEach { File(directory, "${it.name}.part").delete() }
             throw error
         } finally {
@@ -298,6 +320,53 @@ object LocalHomeAi {
         }
         _analysisProgress.value = null
         _downloadProgress.value = null
+        _downloadState.value = DownloadState.Idle
+    }
+
+    // Downloads and deletes run on this process-wide scope rather than the
+    // settings screen's composition: leaving Settings used to cancel a
+    // download silently and discard the partial file, so a listener who
+    // tapped Download and navigated away came back to no model and no
+    // explanation. Here the fetch finishes (or fails, on downloadState)
+    // whether or not anyone is watching.
+    private val modelScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val modelJobLock = Any()
+    private var modelJob: Job? = null
+
+    /** Starts the model download on the process scope; a no-op while a model operation is already running. */
+    fun startDownload(context: Context) {
+        val appContext = context.applicationContext
+        synchronized(modelJobLock) {
+            if (modelJob?.isActive == true) return
+            modelJob = modelScope.launch {
+                try {
+                    setModelDecision(appContext, true)
+                    downloadModels(appContext)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    // downloadModels has already published the failure on downloadState.
+                    Log.e(TAG, "Model download failed", error)
+                }
+            }
+        }
+    }
+
+    /** Removes the model on the process scope, cancelling any download still in flight first. */
+    fun startDeleteModels(context: Context) {
+        val appContext = context.applicationContext
+        synchronized(modelJobLock) {
+            modelJob?.cancel()
+            modelJob = modelScope.launch {
+                try {
+                    deleteModels(appContext)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    Log.e(TAG, "Model delete failed", error)
+                }
+            }
+        }
     }
 
     fun stopAnalysis() {
@@ -746,6 +815,10 @@ object LocalHomeAi {
     // cannot succeed. A load failure is an Error, not an Exception, so the
     // per-track Exception handlers never saw it on their own.
     @Volatile private var onnxRuntimeBroken = false
+    private val _runtimeBroken = MutableStateFlow(false)
+
+    /** True once the ONNX Runtime library has failed to load; mood analysis stays paused until the app restarts. */
+    val runtimeBroken = _runtimeBroken.asStateFlow()
 
     /** The ONNX Runtime native library could not be loaded on this device. */
     private class OnnxRuntimeUnavailableException(cause: Throwable? = null) :
@@ -771,6 +844,7 @@ object LocalHomeAi {
                 // it is remembered, logged once, and rethrown as an ordinary
                 // exception that the analysis can simply skip.
                 onnxRuntimeBroken = true
+                _runtimeBroken.value = true
                 Log.e(TAG, "ONNX Runtime native library could not be loaded; mood analysis is disabled", error)
                 throw OnnxRuntimeUnavailableException(error)
             }

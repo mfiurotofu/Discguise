@@ -3166,6 +3166,14 @@
     <string name="home_ai_enable_analysis">Home AI mood analysis</string>
     <string name="home_ai_download_action">Download model</string>
     <string name="home_ai_delete_model">Delete mood analysis model</string>
+    <string name="home_ai_downloading">Descargando el modelo… %1$d%%</string>
+    <string name="home_ai_downloading_plain">Descargando el modelo…</string>
+    <string name="home_ai_verifying">Verificando el modelo…</string>
+    <string name="home_ai_download_failed">La descarga del modelo falló (%1$s). Toca Descargar modelo para intentarlo de nuevo.</string>
+    <string name="home_ai_download_failed_generic">La descarga del modelo falló. Toca Descargar modelo para intentarlo de nuevo.</string>
+    <string name="home_ai_analysis_running">Análisis de ánimo: %1$d de %2$d pistas listas</string>
+    <string name="home_ai_analysis_finished">Análisis de ánimo terminado: %1$d de %2$d pistas</string>
+    <string name="home_ai_runtime_broken">No se pudo cargar el entorno ONNX, así que el análisis de ánimo está en pausa en este dispositivo.</string>
     <string name="home_reco_discover">Discover</string>
     <string name="home_reco_charts">Charts</string>
     <string name="surround_360">Enable 360\u00B0 Surround</string>

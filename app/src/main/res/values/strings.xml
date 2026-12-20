@@ -3043,6 +3043,14 @@
     <string name="home_ai_enable_analysis">Home AI mood analysis</string>
     <string name="home_ai_download_action">Download model</string>
     <string name="home_ai_delete_model">Delete mood analysis model</string>
+    <string name="home_ai_downloading">Downloading model… %1$d%%</string>
+    <string name="home_ai_downloading_plain">Downloading model…</string>
+    <string name="home_ai_verifying">Verifying model…</string>
+    <string name="home_ai_download_failed">The model download failed (%1$s). Tap Download model to try again.</string>
+    <string name="home_ai_download_failed_generic">The model download failed. Tap Download model to try again.</string>
+    <string name="home_ai_analysis_running">Mood analysis: %1$d of %2$d tracks done</string>
+    <string name="home_ai_analysis_finished">Mood analysis finished: %1$d of %2$d tracks</string>
+    <string name="home_ai_runtime_broken">The ONNX runtime could not be loaded, so mood analysis is paused on this device.</string>
     <string name="home_reco_discover">Discover</string>
     <string name="home_reco_charts">Charts</string>
     <string name="surround_360">Enable 360\u00B0 Surround</string>

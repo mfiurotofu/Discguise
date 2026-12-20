@@ -3170,6 +3170,14 @@
     <string name="home_ai_enable_analysis">ホームAIの気分分析</string>
     <string name="home_ai_download_action">モデルをダウンロード</string>
     <string name="home_ai_delete_model">気分分析モデルを削除</string>
+    <string name="home_ai_downloading">モデルをダウンロード中… %1$d%%</string>
+    <string name="home_ai_downloading_plain">モデルをダウンロード中…</string>
+    <string name="home_ai_verifying">モデルを照合中…</string>
+    <string name="home_ai_download_failed">モデルのダウンロードに失敗しました（%1$s）。「モデルをダウンロード」から再試行できます。</string>
+    <string name="home_ai_download_failed_generic">モデルのダウンロードに失敗しました。「モデルをダウンロード」から再試行できます。</string>
+    <string name="home_ai_analysis_running">気分分析: %2$d曲中 %1$d曲が完了</string>
+    <string name="home_ai_analysis_finished">気分分析が完了しました（%2$d曲中 %1$d曲）</string>
+    <string name="home_ai_runtime_broken">ONNXランタイムを読み込めなかったため、この端末では気分分析が停止しています。</string>
     <string name="home_reco_discover">ディスカバー</string>
     <string name="home_reco_charts">チャート</string>
     <string name="surround_360">360\u00B0サラウンドを有効化</string>
