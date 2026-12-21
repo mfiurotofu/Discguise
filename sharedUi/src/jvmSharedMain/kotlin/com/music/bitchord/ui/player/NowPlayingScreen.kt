@@ -3786,16 +3786,35 @@ fun NowPlayingScreen(
                                         // the fade remained at that height — a
                                         // straight line across the banner, the
                                         // backdrop showing through under it. So a
-                                        // fitted still's fade keeps its length and
-                                        // is measured to the jacket's own bottom
-                                        // edge instead: nothing of the sleeve is
-                                        // left at the edge itself, and below it the
-                                        // backdrop carries on unbroken. A picture
+                                        // fitted still's fade is measured to the
+                                        // jacket's own bottom edge instead: nothing
+                                        // of the sleeve is left at the edge itself,
+                                        // and below it the backdrop carries on
+                                        // unbroken. A picture
                                         // that fills its page — a crop, a clip's
                                         // still — keeps the sleeve's foot, where
                                         // its edge already is.
-                                        val fadeEnd = fittedCoverBottomPx(size)
-                                            .takeIf { it > 0f } ?: size.height
+                                        val fittedBottom = fittedCoverBottomPx(size)
+                                        val fadeEnd = fittedBottom.takeIf { it > 0f } ?: size.height
+                                        // And a fitted still's fade is short, where
+                                        // the banner's is long: the long dissolve
+                                        // belongs to a picture that filled the
+                                        // banner and ran out at its foot, and spent
+                                        // on a jacket that stands whole on the
+                                        // backdrop it dissolves the artwork itself.
+                                        // So the fitted fade takes only the seam's
+                                        // sliver of the jacket's own height — the
+                                        // foot being the page's centre plus half
+                                        // that height, the height is twice the
+                                        // foot less the page — and the jacket
+                                        // stands at full strength until just above
+                                        // its foot. A picture that fills its page
+                                        // keeps the banner's own length, as before.
+                                        val fadeLength = if (fittedBottom > 0f) {
+                                            (2f * fittedBottom - size.height) * HeroFade.FITTED_FRACTION
+                                        } else {
+                                            size.height * stillFadeFraction()
+                                        }
                                         drawRect(
                                             // Eased, and as long as [HeroFade] says; `shown`
                                             // pulls every stop back towards opaque as the
@@ -3806,7 +3825,7 @@ fun NowPlayingScreen(
                                                         alpha = 1f - shown * (1f - HeroFade.alphas[i]),
                                                     )
                                                 },
-                                                startY = fadeEnd - size.height * stillFadeFraction(),
+                                                startY = fadeEnd - fadeLength,
                                                 endY = fadeEnd,
                                             ),
                                             blendMode = BlendMode.DstIn,

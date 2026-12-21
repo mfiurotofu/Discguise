@@ -14,6 +14,20 @@ object HeroFade {
     /** Share of the banner's height the dissolve takes, from its bottom edge upwards. */
     const val FRACTION = 0.52f
 
+    /**
+     * Share of a fitted still's own height its seam-fade takes, from its bottom edge upwards.
+     *
+     * A still fitted whole into the banner stands on the backdrop instead of filling the
+     * banner, so the long dissolve above is not for it: that length was written for a picture
+     * that ran out at the banner's foot, and spent on a fitted jacket it dissolves the artwork
+     * itself — over half the jacket thinning away, the picture reading as hidden behind the
+     * blur and the empty band the fit leaves under it made wider by the melting. A fitted
+     * still keeps only this sliver of the curve, the least that leaves no line where the
+     * picture ends: the jacket stands at full strength until just above its foot, and only
+     * its last fraction settles into the ground under it.
+     */
+    const val FITTED_FRACTION = 0.07f
+
     // Many stops: between two the alpha is a straight ramp, and with few the creases at the stops read as lines
     // across the cover where it dissolves.
     private const val STEPS = 64
