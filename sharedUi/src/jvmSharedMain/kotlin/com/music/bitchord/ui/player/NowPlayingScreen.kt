@@ -2165,11 +2165,23 @@ fun NowPlayingScreen(
     // between the portrait and landscape players; only the cached bitmap
     // changes when the artwork preparation above completes for another song.
     val currentFullArtworkBlurImage = rememberUpdatedState(fullArtworkBlurImage)
+    // The lyrics and the queue read over the whole of the backdrop, where the
+    // main player reads only its foot: as a panel opens, the backdrop takes
+    // back as a flat shade the darkness its scrim no longer carries up its
+    // height — see FullArtworkBlurBackdrop's panelShade. On the same beat as
+    // the bars' own dim, below.
+    val backdropPanelShade by animateFloatAsState(
+        targetValue = if (lyricsOpen || queueOpen) 1f else 0f,
+        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+        label = "backdropPanelShade",
+    )
+    val currentBackdropPanelShade = rememberUpdatedState(backdropPanelShade)
     val fullArtworkBlurContent = remember {
         movableContentOf<Modifier> { backdropModifier ->
             FullArtworkBlurBackdrop(
                 image = currentFullArtworkBlurImage.value,
                 modifier = backdropModifier,
+                panelShade = { currentBackdropPanelShade.value },
             )
         }
     }

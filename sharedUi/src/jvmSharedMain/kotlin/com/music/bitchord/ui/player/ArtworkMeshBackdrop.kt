@@ -170,6 +170,14 @@ fun rememberFullArtworkBlurImage(
 fun FullArtworkBlurBackdrop(
     image: ImageBitmap?,
     modifier: Modifier = Modifier,
+    /**
+     * 0..1: how far a panel — the lyrics, the queue — has opened over this
+     * backdrop. A panel reads over the whole of the screen, where the main
+     * player reads only its foot, so a panel repays as a flat shade the
+     * darkness [FullArtworkScrim] no longer carries up its height. Read in
+     * the draw, so a panel opening costs no composition.
+     */
+    panelShade: () -> Float = { 0f },
 ) {
     Box(modifier = modifier.fillMaxSize().background(FallbackBackdrop)) {
         Crossfade(
@@ -191,7 +199,13 @@ fun FullArtworkBlurBackdrop(
         // Everything on this is white: the lyrics, the queue and the main
         // player's controls. Preserve the cover's colour and layout, but keep
         // bright sleeves from lowering contrast.
-        Canvas(Modifier.fillMaxSize()) { drawRect(brush = FullArtworkScrim) }
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(brush = FullArtworkScrim)
+            val shade = panelShade()
+            if (shade > 0f) {
+                drawRect(Color.Black.copy(alpha = shade * FULL_ARTWORK_PANEL_SHADE))
+            }
+        }
     }
 }
 
@@ -657,12 +671,31 @@ private const val FLOW_REACT_STRENGTH = 1.3f
 private const val FLOW_ATTACK = 0.45f
 private const val FLOW_RELEASE = 0.07f
 
-/** The shade over the blurred cover, deepening toward the controls at the foot. */
+/**
+ * The shade over the blurred cover, allocated rather than spread.
+ *
+ * The old ramp carried nearly half its black at the seam under the sleeve —
+ * 0.48 at 55% of the height, where nothing sits and the ground only has to be
+ * the picture going on. Halving a bright sleeve's light there did not read as
+ * shade but as a different, darker picture laid under it: a navy band rising
+ * under a bright cover, invisible on a dark one only because a dark cover's
+ * own foot is already that dark. The depth is now spent where the white work
+ * actually is: a fifth of black at the seam, a third at the title, half at
+ * the seek bar, and the foot as deep as it ever was. What the lyrics and the
+ * queue read over the upper screen is repaid separately, as a flat shade
+ * while a panel is open — see [FullArtworkBlurBackdrop]'s `panelShade`.
+ */
 private val FullArtworkScrim = Brush.verticalGradient(
-    0f to Color.Black.copy(alpha = 0.34f),
-    0.55f to Color.Black.copy(alpha = 0.48f),
-    1f to Color.Black.copy(alpha = 0.64f),
+    0f to Color.Black.copy(alpha = 0.14f),
+    0.40f to Color.Black.copy(alpha = 0.17f),
+    0.55f to Color.Black.copy(alpha = 0.26f),
+    0.70f to Color.Black.copy(alpha = 0.44f),
+    0.85f to Color.Black.copy(alpha = 0.58f),
+    1f to Color.Black.copy(alpha = 0.66f),
 )
+
+/** How much flat black a fully open panel lays back over the blurred cover. */
+private const val FULL_ARTWORK_PANEL_SHADE = 0.30f
 
 /** Drawn only until an artwork has been read — never a colour anyone chose. */
 private val FallbackBackdrop = Color(0xFF121212)
