@@ -118,7 +118,7 @@ internal class SongRow(private val scope: CoroutineScope) {
     /** Set by the player: how much colour the covers keep, less while paused. Read while drawing only. */
     var saturation: () -> Float = { 1f }
 
-    /** Set by the player: how far a full-bleed cover is zoomed inside its frame, less once paused. Read while drawing only. */
+    /** Set by the player: how far the cover is zoomed inside its frame — the setting itself, less once paused in the card. Read while drawing only. */
     var zoom: () -> Float = { 1f }
 
     /** Set by the player: how a committed swipe changes the song. */
@@ -387,7 +387,7 @@ internal fun RowPage(
 /**
  * A cover kept whole against the backdrop behind it, whenever its zoom
  * is below 1 — the artwork zoom the settings ask for, the pause letting
- * the card's cover back, the banner not yet whole — and every point of shrink
+ * the card's cover back — and every point of shrink
  * opens backdrop around the cover, whose own edges then stand out as a
  * seam. A neighbour's cover showing as a thin sliver beside it is all
  * edge itself, and reads as more seam still. A page with no shrink of

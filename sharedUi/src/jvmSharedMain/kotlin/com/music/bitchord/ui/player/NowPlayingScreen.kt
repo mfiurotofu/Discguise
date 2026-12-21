@@ -3840,14 +3840,22 @@ fun NowPlayingScreen(
                             // Each song's cover is a page of the row, side by side and
                             // clipped to the sleeve: the next one comes in as this one goes,
                             // each drifting a little slower than its page. Mochy Music's carousel.
+                            // The zoom is the setting itself, with the card's
+                            // pause let-back where that still lives - never
+                            // gated by the banner's share. That share used to
+                            // modulate upstream's +5% playing bump and nothing
+                            // else; when the setting took the bump's place the
+                            // gate came to swallow the whole zoom, so away
+                            // from the banner the cover's size collapsed
+                            // towards nothing and the setting's number meant
+                            // the seat's crop more than the setting.
                             SideEffect {
                                 songRow.zoom = {
-                                    val pauseZoom = if (keepArtworkFullSizeWhenPaused || heroMode) {
+                                    if (keepArtworkFullSizeWhenPaused || heroMode) {
                                         artworkZoom
                                     } else {
                                         artworkZoom * (1f - 0.05f * pauseT())
                                     }
-                                    pauseZoom * bannerShare()
                                 }
                             }
                             for (slot in songRow.slots) key(slot.step) {
@@ -3856,7 +3864,7 @@ fun NowPlayingScreen(
                                 RowNeighbourArt(
                                     slot.song,
                                     pictureModifier,
-                                    if (keepOriginalAspect || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                                    if (keepOriginalAspect || artworkZoom < 1f || !videoMode) ContentScale.Fit else ContentScale.Crop,
                                     zoom = songRow.zoom,
                                 )
                                 return@RowPage
@@ -3879,11 +3887,19 @@ fun NowPlayingScreen(
                                 model = art.request,
                                 contentDescription = null,
                                 // Video thumbnails are 16:9; letterboxing them inside
-                                // the square sleeve looks like a broken frame.
-                                // Below a zoom of 1 the cover is fitted whole into
-                                // its page instead: shrinking a cropped cover only
-                                // ever showed a smaller crop, never the jacket.
-                                contentScale = if (keepOriginalAspect || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
+                                // the square sleeve looks like a broken frame, so a
+                                // video's still keeps the crop - its seat is its own
+                                // shape. The cover itself is fitted whole into its
+                                // page at every zoom: shrinking a cropped cover only
+                                // ever showed a smaller crop, never the jacket, and
+                                // cropping into the banner - a seat taller than the
+                                // jacket is wide - drew it at the seat's height over
+                                // its width before the setting's scale was applied,
+                                // so the setting's 100% was never the size it named.
+                                // Fitted whole, 100% is the jacket at its seat
+                                // exactly, and past it the zoom's own scale does the
+                                // enlarging the number says.
+                                contentScale = if (keepOriginalAspect || artworkZoom < 1f || !videoMode) ContentScale.Fit else ContentScale.Crop,
                                 onState = art::onState,
                                 // TextureView-backed canvas frames can arrive
                                 // before Coil has decoded the sleeve. Alpha alone
@@ -3925,7 +3941,7 @@ fun NowPlayingScreen(
                                     .featheredShrunkCover(
                                         zoom = songRow.zoom,
                                         aspect = { art.aspect },
-                                        fitted = { keepOriginalAspect || artworkZoom < 1f },
+                                        fitted = { keepOriginalAspect || artworkZoom < 1f || !videoMode },
                                         meltWidth = { artworkMeltWidth },
                                         meltBlurDp = { artworkMeltBlurDp },
                                     ),
