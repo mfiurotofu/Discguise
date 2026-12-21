@@ -387,7 +387,7 @@ internal fun RowPage(
 /**
  * A cover kept whole against the backdrop behind it, whenever its zoom
  * is below 1 — the artwork zoom the settings ask for, the pause letting
- * the cover back, the banner not yet whole — and every point of shrink
+ * the card's cover back, the banner not yet whole — and every point of shrink
  * opens backdrop around the cover, whose own edges then stand out as a
  * seam. A neighbour's cover showing as a thin sliver beside it is all
  * edge itself, and reads as more seam still. A page with no shrink of

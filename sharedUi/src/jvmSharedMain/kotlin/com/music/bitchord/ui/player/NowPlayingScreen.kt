@@ -1614,8 +1614,9 @@ fun NowPlayingScreen(
     // Paused, the sleeve shrinks back a little and loses some of its colour, as
     // Mochy Music's cover does; the account sheet's critically damped spring.
     // The full-screen artwork zoom setting, shared with the detail page's
-    // full-bleed sleeve: it multiplies the cover's own play/pause zoom
-    // rather than replacing it, so pausing still lets the cover back.
+    // full-bleed sleeve. On the full-bleed side it is the cover's size as it
+    // says, playing or paused alike; in the card it still multiplies the
+    // cover's own play/pause zoom, so pausing lets the card's cover back.
     val artworkZoom by PlayerSettings.artworkZoomScale.collectAsStateWithLifecycle()
     val artworkMeltWidth by PlayerSettings.artworkMeltWidth.collectAsStateWithLifecycle()
     val artworkMeltBlurDp by PlayerSettings.artworkMeltBlurDp.collectAsStateWithLifecycle()
@@ -1632,12 +1633,14 @@ fun NowPlayingScreen(
     )
     SideEffect { songRow.saturation = { pauseSaturation } }
     SideEffect { songRow.animated = playerArtworkTransition }
-    // 0 playing, 1 paused: what a full-bleed cover's zoom follows. The setting's
-    // zoom is the playing size itself: at 100% the cover sits at its frame while
-    // it plays, and pausing lets it back 5% from there - Mochy Music's
-    // edge-to-edge move turned around, so the number in the settings means what
-    // it says. What the paused shrink opens at the edges is the backdrop's
-    // full-cover blur, which is laid over the whole player either way.
+    // 0 playing, 1 paused: how far the pause has let the cover back, where
+    // it still may. On the full-bleed side the setting's zoom is the size
+    // itself, playing or paused — the art is the screen there, and owes the
+    // pause no signal; she had the let-back abolished on that side alone.
+    // In the card it stays: at 100% the card's cover sits at its frame while
+    // it plays, and pausing lets it back 5% from there. What either shrink
+    // opens at the edges is the backdrop's full-cover blur, which is laid
+    // over the whole player either way.
     val pauseT = { ((1f - artScale) / 0.06f).coerceIn(0f, 1f) }
     val pauseColour = Modifier.graphicsLayer {
         colorFilter = if (pauseSaturation < 0.999f) {
@@ -1648,13 +1651,8 @@ fun NowPlayingScreen(
     }
     val pauseLook = Modifier
         .graphicsLayer {
-            val zoom = if (keepArtworkFullSizeWhenPaused) {
-                artworkZoom
-            } else {
-                artworkZoom * (1f - 0.05f * pauseT())
-            }
-            scaleX = zoom
-            scaleY = zoom
+            scaleX = artworkZoom
+            scaleY = artworkZoom
         }
         .then(pauseColour)
 
@@ -2046,8 +2044,6 @@ fun NowPlayingScreen(
             onToggleLyrics = toggleLyrics,
             onToggleQueue = toggleQueue,
             onOpenOutput = openAudioOutput,
-            repeatMode = repeatMode,
-            onCycleRepeat = onCycleRepeat,
             onOpenDj = onOpenDj,
             onDjSurprise = onDjSurprise,
         )
@@ -3846,7 +3842,7 @@ fun NowPlayingScreen(
                             // each drifting a little slower than its page. Mochy Music's carousel.
                             SideEffect {
                                 songRow.zoom = {
-                                    val pauseZoom = if (keepArtworkFullSizeWhenPaused) {
+                                    val pauseZoom = if (keepArtworkFullSizeWhenPaused || heroMode) {
                                         artworkZoom
                                     } else {
                                         artworkZoom * (1f - 0.05f * pauseT())

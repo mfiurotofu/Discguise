@@ -494,9 +494,8 @@ internal fun SleeveNerdStats(song: Song, modifier: Modifier = Modifier) {
 
 /**
  * Previous, play/pause, next — the transport proper, three buttons and no
- * more. The repeat button is not seated here: beside play it never sat
- * right, so it lives one row down in [PlayerActionRow], beside the queue
- * glyph, driving the same one repeat mode as the queue's own pill.
+ * more. No repeat button sits on the player any more: repeat lives only
+ * in the queue's own pill, which drives the one repeat mode.
  *
  * [compact] is the landscape player on a phone, where the portrait player's
  * 100dp play target is a third of the window's height on its own.
@@ -693,12 +692,7 @@ internal fun VolumeRow(
 }
 
 /**
- * Lyrics, the capsule, and the queue — the row both layouts end on. The
- * repeat button sits in this row too, beside the queue glyph: it never
- * sat right in the transport beside play, and one row down it keeps the
- * queue's company — the reference player's bottom row seats it in the
- * same family, beside its shuffle. It drives the one repeat mode the
- * queue's pill drives, and answers to the same visibility setting.
+ * Lyrics, the capsule, and the queue — the row both layouts end on.
  *
  * The capsule swaps: output and party normally, the three playback modes while
  * the queue is up, since that is when they are what you are about to reach for.
@@ -711,9 +705,6 @@ internal fun PlayerActionRow(
     onToggleLyrics: () -> Unit,
     onToggleQueue: () -> Unit,
     onOpenOutput: () -> Unit,
-    /** The player's one repeat mode, and the tap that cycles it — the queue pill's own state and wording. */
-    repeatMode: Int,
-    onCycleRepeat: () -> Unit,
     /**
      * Set only while the DJ is on: its button takes the queue's place, because the DJ has no queue to
      * open. A tap asks it for something ([onOpenDj]); a hold lets it choose ([onDjSurprise]).
@@ -724,7 +715,6 @@ internal fun PlayerActionRow(
     // Just the output glyph in the middle.
     val compact = true
     val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
-    val repeatReferenceIcon by PlayerSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
     val actionSpacingDp by PlayerSettings.playerActionButtonSpacingDp.collectAsStateWithLifecycle()
     val outerScale by PlayerSettings.playerOuterActionControlScale.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -777,13 +767,6 @@ internal fun PlayerActionRow(
                     .graphicsLayer { scaleX = outerScale; scaleY = outerScale },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (PlayerControlVis.REPEAT in visibleControls) {
-                        ActionRepeatGlyph(
-                            repeatMode = repeatMode,
-                            useReferenceIcon = repeatReferenceIcon,
-                            onClick = onCycleRepeat,
-                        )
-                    }
                     if (onOpenDj != null) {
                         BottomGlyph(
                             icon = Icons.Rounded.GraphicEq,
@@ -809,48 +792,6 @@ internal fun PlayerActionRow(
             }
         }
     }
-}
-
-/**
- * The repeat button in its new seat: a [BottomGlyph] like its neighbours,
- * in the queue glyph's company at the row's right end. The queue pill's
- * own wording and habits, as they were in the transport — repeat-one is
- * the figure "1" rather than the loop, a mode on is lit, and the glyph
- * follows the reference-icon setting. It drives the player's one repeat
- * mode, the pill's same state, so the two seats can never disagree.
- */
-@Composable
-private fun ActionRepeatGlyph(
-    repeatMode: Int,
-    useReferenceIcon: Boolean,
-    onClick: () -> Unit,
-) {
-    val one = repeatMode == RepeatModes.ONE
-    BottomGlyph(
-        icon = if (one) {
-            null
-        } else if (useReferenceIcon) {
-            BitChordIcons.RepeatTinque
-        } else {
-            BitChordIcons.Repeat
-        },
-        label = if (one) "1" else null,
-        contentDescription = stringResource(
-            when (repeatMode) {
-                RepeatModes.ONE -> Res.string.repeat_one
-                RepeatModes.ALL -> Res.string.repeat_all
-                else -> Res.string.repeat_off
-            },
-        ),
-        onClick = onClick,
-        highlighted = repeatMode != RepeatModes.OFF,
-        haptic = when (repeatMode) {
-            RepeatModes.OFF -> Haptic.ToggleOn
-            RepeatModes.ONE -> Haptic.ToggleOff
-            else -> Haptic.Select
-        },
-        vibrant = true,
-    )
 }
 
 /**
