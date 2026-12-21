@@ -109,10 +109,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.ui.components.LINE_FADE
@@ -129,7 +127,6 @@ import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.model.Song
 import java.util.Locale
 import java.util.concurrent.TimeUnit
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
@@ -496,10 +493,10 @@ internal fun SleeveNerdStats(song: Song, modifier: Modifier = Modifier) {
 }
 
 /**
- * Previous, play/pause, next — and, when [repeatMode] is given, the repeat
- * button beside next, in the one cluster with the three of them: the queue
- * pill's own glyph and state. At the row's far end, where a spread row
- * would strand it, it read as a stray thing apart from the transport.
+ * Previous, play/pause, next — the transport proper, three buttons and no
+ * more. The repeat button is not seated here: beside play it never sat
+ * right, so it lives one row down in [PlayerActionRow], beside the queue
+ * glyph, driving the same one repeat mode as the queue's own pill.
  *
  * [compact] is the landscape player on a phone, where the portrait player's
  * 100dp play target is a third of the window's height on its own.
@@ -519,15 +516,6 @@ internal fun TransportRow(
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
-    /**
-     * The player's repeat mode, when this transport carries the repeat
-     * button too. Null — the DJ's transport — leaves the row at its three
-     * buttons. The button follows the player-controls visibility setting
-     * like the queue's pill does, and drives the one shared mode, so the
-     * two seats can never disagree.
-     */
-    repeatMode: Int? = null,
-    onCycleRepeat: (() -> Unit)? = null,
     compact: Boolean = false,
     /** The glyphs' colour: white on the player's art, something dark on a pale page like the DJ's. */
     tint: Color = Color.White,
@@ -554,45 +542,13 @@ internal fun TransportRow(
         active = animationsActive && !isLoading && playVector.root.size > 0 && pauseVector.root.size > 0,
         reduceMotion = reduceAnimation || !playPauseAnimation,
     )
-    // Whether the repeat button is on this row at all, and which glyph it
-    // shows. Settled here rather than in the row's own content, because the
-    // arrangement below is chosen before the row is laid out: a repeat that
-    // is present joins the transport's cluster (see the arrangement), and
-    // one that is absent leaves the three buttons exactly as they were.
-    // The DJ's transport passes no repeat mode and reads neither setting.
-    val repeatShown: Boolean
-    val repeatReferenceIcon: Boolean
-    if (repeatMode != null && onCycleRepeat != null) {
-        val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
-        val referenceIcon by PlayerSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
-        repeatShown = PlayerControlVis.REPEAT in visibleControls
-        repeatReferenceIcon = referenceIcon
-    } else {
-        repeatShown = false
-        repeatReferenceIcon = false
-    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
         // the three buttons spread a little further apart from each other.
         // A spacing setting, once it is above zero, replaces the spread with
         // that fixed gap, centred.
-        //
-        // With the repeat button on the row, though, the spread would strand
-        // it out at the far end, apart from the three it belongs with: the
-        // four sit as one centred cluster, and the spacing setting does not
-        // speak. Two cuts of the cluster missed her eye before this one: the
-        // first let the setting go first, and on a phone whose saved spacing
-        // stood near the cluster's own width the old and new rows laid out
-        // identically — the repeat stranded still. The second gave the four
-        // an even gap box to box, which left the small repeat glyph's centre
-        // a shorter step from next than the other centres from each other,
-        // and the row still read as three and an afterthought. So the cluster
-        // is laid out on an even centre pitch instead — see
-        // [EqualPitchArrangement]. The spacing setting still governs the
-        // three buttons on their own: no repeat here, or the DJ's row.
         horizontalArrangement = when {
-            repeatShown -> EqualPitchArrangement(TRANSPORT_CLUSTER_GAP)
             transportSpacingDp > 0f ->
                 Arrangement.spacedBy(transportSpacingDp.dp, Alignment.CenterHorizontally)
             else -> Arrangement.SpaceAround
@@ -646,78 +602,6 @@ internal fun TransportRow(
             haptic = Haptic.SkipNext,
             skipMotion = nextMotion,
         )
-        if (repeatShown && repeatMode != null && onCycleRepeat != null) {
-            TransportRepeatGlyph(
-                repeatMode = repeatMode,
-                useReferenceIcon = repeatReferenceIcon,
-                tint = tint,
-                compact = compact,
-                onClick = onCycleRepeat,
-            )
-        }
-    }
-}
-
-/**
- * The transport's repeat button: the queue pill's own glyph, wording and
- * haptics, seated in the transport. Repeat-one shows as the figure "1"
- * rather than the loop, as it does on the pill; a mode on is lit at the
- * row's full ink, off rests at a dimmer share of it — the transport's own
- * way of marking a live control, where [TransportGlyph] fades what is
- * inert. It reads and drives the player's one repeat mode, the pill's
- * same state.
- */
-@Composable
-private fun TransportRepeatGlyph(
-    repeatMode: Int,
-    useReferenceIcon: Boolean,
-    tint: Color,
-    compact: Boolean,
-    onClick: () -> Unit,
-) {
-    val haptics = rememberHaptics()
-    val ink = if (repeatMode != RepeatModes.OFF) tint else tint.copy(alpha = 0.55f)
-    val description = stringResource(
-        when (repeatMode) {
-            RepeatModes.ONE -> Res.string.repeat_one
-            RepeatModes.ALL -> Res.string.repeat_all
-            else -> Res.string.repeat_off
-        },
-    )
-    Box(
-        modifier = Modifier
-            .size(PLAYER_SKIP_TOUCH_SIZE)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) {
-                haptics.play(
-                    when (repeatMode) {
-                        RepeatModes.OFF -> Haptic.ToggleOn
-                        RepeatModes.ONE -> Haptic.ToggleOff
-                        else -> Haptic.Select
-                    },
-                )
-                onClick()
-            }
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (repeatMode == RepeatModes.ONE) {
-            Text(
-                text = "1",
-                color = ink,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        } else {
-            Icon(
-                imageVector = if (useReferenceIcon) BitChordIcons.RepeatTinque else BitChordIcons.Repeat,
-                contentDescription = null,
-                tint = ink,
-                modifier = Modifier.size(if (compact) 24.dp else 26.dp),
-            )
-        }
     }
 }
 
@@ -809,7 +693,12 @@ internal fun VolumeRow(
 }
 
 /**
- * Lyrics, the capsule, and the queue — the row both layouts end on.
+ * Lyrics, the capsule, and the queue — the row both layouts end on. The
+ * repeat button sits in this row too, beside the queue glyph: it never
+ * sat right in the transport beside play, and one row down it keeps the
+ * queue's company — the reference player's bottom row seats it in the
+ * same family, beside its shuffle. It drives the one repeat mode the
+ * queue's pill drives, and answers to the same visibility setting.
  *
  * The capsule swaps: output and party normally, the three playback modes while
  * the queue is up, since that is when they are what you are about to reach for.
@@ -822,6 +711,9 @@ internal fun PlayerActionRow(
     onToggleLyrics: () -> Unit,
     onToggleQueue: () -> Unit,
     onOpenOutput: () -> Unit,
+    /** The player's one repeat mode, and the tap that cycles it — the queue pill's own state and wording. */
+    repeatMode: Int,
+    onCycleRepeat: () -> Unit,
     /**
      * Set only while the DJ is on: its button takes the queue's place, because the DJ has no queue to
      * open. A tap asks it for something ([onOpenDj]); a hold lets it choose ([onDjSurprise]).
@@ -832,6 +724,7 @@ internal fun PlayerActionRow(
     // Just the output glyph in the middle.
     val compact = true
     val visibleControls by PlayerSettings.visiblePlayerControls.collectAsStateWithLifecycle()
+    val repeatReferenceIcon by PlayerSettings.repeatButtonUsesReferenceIcon.collectAsStateWithLifecycle()
     val actionSpacingDp by PlayerSettings.playerActionButtonSpacingDp.collectAsStateWithLifecycle()
     val outerScale by PlayerSettings.playerOuterActionControlScale.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -883,30 +776,81 @@ internal fun PlayerActionRow(
                     .offset { IntOffset(-(closeIn.toPx() * compactness.value).roundToInt(), 0) }
                     .graphicsLayer { scaleX = outerScale; scaleY = outerScale },
             ) {
-                if (onOpenDj != null) {
-                    BottomGlyph(
-                        icon = Icons.Rounded.GraphicEq,
-                        contentDescription = stringResource(Res.string.dj_ask),
-                        onClick = onOpenDj,
-                        onLongClick = onDjSurprise,
-                        highlighted = false,
-                        haptic = Haptic.Expand,
-                        vibrant = true,
-                        modifier = Modifier.menuAnchor(),
-                    )
-                } else if (PlayerControlVis.QUEUE in visibleControls) {
-                    BottomGlyph(
-                        icon = BitChordIcons.Queue,
-                        contentDescription = stringResource(Res.string.up_next),
-                        onClick = onToggleQueue,
-                        highlighted = queueOpen,
-                        haptic = if (queueOpen) Haptic.Tap else Haptic.Expand,
-                        vibrant = true,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (PlayerControlVis.REPEAT in visibleControls) {
+                        ActionRepeatGlyph(
+                            repeatMode = repeatMode,
+                            useReferenceIcon = repeatReferenceIcon,
+                            onClick = onCycleRepeat,
+                        )
+                    }
+                    if (onOpenDj != null) {
+                        BottomGlyph(
+                            icon = Icons.Rounded.GraphicEq,
+                            contentDescription = stringResource(Res.string.dj_ask),
+                            onClick = onOpenDj,
+                            onLongClick = onDjSurprise,
+                            highlighted = false,
+                            haptic = Haptic.Expand,
+                            vibrant = true,
+                            modifier = Modifier.menuAnchor(),
+                        )
+                    } else if (PlayerControlVis.QUEUE in visibleControls) {
+                        BottomGlyph(
+                            icon = BitChordIcons.Queue,
+                            contentDescription = stringResource(Res.string.up_next),
+                            onClick = onToggleQueue,
+                            highlighted = queueOpen,
+                            haptic = if (queueOpen) Haptic.Tap else Haptic.Expand,
+                            vibrant = true,
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+/**
+ * The repeat button in its new seat: a [BottomGlyph] like its neighbours,
+ * in the queue glyph's company at the row's right end. The queue pill's
+ * own wording and habits, as they were in the transport — repeat-one is
+ * the figure "1" rather than the loop, a mode on is lit, and the glyph
+ * follows the reference-icon setting. It drives the player's one repeat
+ * mode, the pill's same state, so the two seats can never disagree.
+ */
+@Composable
+private fun ActionRepeatGlyph(
+    repeatMode: Int,
+    useReferenceIcon: Boolean,
+    onClick: () -> Unit,
+) {
+    val one = repeatMode == RepeatModes.ONE
+    BottomGlyph(
+        icon = if (one) {
+            null
+        } else if (useReferenceIcon) {
+            BitChordIcons.RepeatTinque
+        } else {
+            BitChordIcons.Repeat
+        },
+        label = if (one) "1" else null,
+        contentDescription = stringResource(
+            when (repeatMode) {
+                RepeatModes.ONE -> Res.string.repeat_one
+                RepeatModes.ALL -> Res.string.repeat_all
+                else -> Res.string.repeat_off
+            },
+        ),
+        onClick = onClick,
+        highlighted = repeatMode != RepeatModes.OFF,
+        haptic = when (repeatMode) {
+            RepeatModes.OFF -> Haptic.ToggleOn
+            RepeatModes.ONE -> Haptic.ToggleOff
+            else -> Haptic.Select
+        },
+        vibrant = true,
+    )
 }
 
 /**
@@ -1051,63 +995,6 @@ private val PLAYER_PRESS_CIRCLE_DIAMETER = 60.dp
 /** The skip glyphs' width, and their touch box, beside the larger play button. */
 private val PLAYER_SKIP_ICON_SIZE = 53.dp
 private val PLAYER_SKIP_TOUCH_SIZE = 53.dp
-
-/**
- * A row of buttons laid out on an even centre pitch: every button's centre
- * the same distance from the next one's, whatever the buttons' own widths,
- * the whole run centred in the row. An even gap between the boxes is not
- * this — the play target is half again as wide as a skip's, and the repeat
- * glyph sits small in a skip's box, so even box gaps put the centres at
- * uneven steps and the row reads as a group and a straggler. The pitch is
- * drawn from the widest pair of neighbours: their boxes keep [gap] between
- * them, and every other pair takes the same pitch with more air inside its
- * boxes instead. A row too narrow for that pitch draws the pitch in until
- * the run fits, rather than pushing an end button out of the row.
- */
-private class EqualPitchArrangement(private val gap: Dp) : Arrangement.Horizontal {
-    override fun Density.arrange(
-        totalSize: Int,
-        sizes: IntArray,
-        layoutDirection: LayoutDirection,
-        outPositions: IntArray,
-    ) {
-        if (sizes.isEmpty()) return
-        if (sizes.size == 1) {
-            outPositions[0] = (totalSize - sizes[0]) / 2
-            return
-        }
-        val gapPx = gap.roundToPx()
-        var pitch = 0
-        for (i in 0 until sizes.size - 1) {
-            pitch = max(pitch, (sizes[i] + sizes[i + 1]) / 2 + gapPx)
-        }
-        val firstHalf = sizes.first() / 2
-        val lastHalf = sizes.last() / 2
-        if (pitch * (sizes.size - 1) + firstHalf + lastHalf > totalSize) {
-            pitch = (totalSize - firstHalf - lastHalf) / (sizes.size - 1)
-        }
-        var centre = (totalSize - (pitch * (sizes.size - 1) + firstHalf + lastHalf)) / 2 + firstHalf
-        for (i in sizes.indices) {
-            outPositions[i] = centre - sizes[i] / 2
-            centre += pitch
-        }
-        if (layoutDirection == LayoutDirection.Rtl) {
-            for (i in sizes.indices) {
-                outPositions[i] = totalSize - outPositions[i] - sizes[i]
-            }
-        }
-    }
-}
-
-/**
- * The closest touch-box gap in the transport's cluster, the repeat button
- * beside next included: the even centre pitch [EqualPitchArrangement] lays
- * the four out on is drawn so the widest neighbours keep this much air
- * between their boxes. Kept close: the four touch targets are wide already,
- * and at a wider gap the cluster spans so much of the row that it reads as
- * the spread it replaced.
- */
-private val TRANSPORT_CLUSTER_GAP = 12.dp
 
 /**
  * The skip glyphs are drawn a little flatter than they are wide, so the pair

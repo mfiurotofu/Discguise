@@ -222,7 +222,7 @@ internal class OptionCard(
     val control: @Composable () -> Unit = {},
 )
 
-internal class CardSlider(val value: Int, val label: String? = null, val onValue: (Int) -> Unit)
+internal class CardSlider(val value: Int, val label: String? = null, val onValue: (Int) -> Unit, val step: Int = 5)
 
 @Composable
 private fun mainCards(): List<OptionCard> {
@@ -537,7 +537,7 @@ private fun OptionCardView(card: OptionCard, reduce: Boolean, plain: Boolean = f
                 if (card.slider != null) Text(card.slider.label ?: "${card.slider.value}%", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
             }
             Spacer(Modifier.height(if (card.choice != null) 10.dp else 4.dp))
-            if (card.slider != null) CompactSlider(card.slider.value, card.slider.onValue, reduce) else card.choice?.invoke()
+            if (card.slider != null) CompactSlider(card.slider.value, card.slider.onValue, reduce, card.slider.step) else card.choice?.invoke()
         }
     } else {
         Row(
@@ -567,11 +567,11 @@ private fun OptionCardView(card: OptionCard, reduce: Boolean, plain: Boolean = f
     }
 }
 
-/** A 0-100 track in steps of five, short enough for a card: drag or tap anywhere along it. */
+/** A 0-100 track in steps of [step] — five as shipped, one where a setting wants the finer grain — short enough for a card: drag or tap anywhere along it. */
 @Composable
-private fun CompactSlider(value: Int, onValue: (Int) -> Unit, reduce: Boolean) {
+private fun CompactSlider(value: Int, onValue: (Int) -> Unit, reduce: Boolean, step: Int = 5) {
     val fraction by animateFloatAsState(value / 100f, motion(reduce), label = "compactSlider")
-    fun at(x: Float, width: Float) = ((x / width).coerceIn(0f, 1f) * 20).roundToInt() * 5
+    fun at(x: Float, width: Float) = ((x / width).coerceIn(0f, 1f) * (100f / step)).roundToInt() * step
     Box(
         Modifier
             .fillMaxWidth()

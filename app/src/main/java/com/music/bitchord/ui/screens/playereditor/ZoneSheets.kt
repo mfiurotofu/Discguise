@@ -196,7 +196,7 @@ private fun coverCards(windowWidth: Dp): List<OptionCard> {
             ) { EditorSwitch(squareVideo, AppSettings::setSquareVideoThumbnails) },
         )
         // The artwork zoom lives here, with the player's other cover
-        // options: the editor's slider runs 0-100 in steps of five, mapped
+        // options: the editor's slider runs 0-100 in steps of one, mapped
         // onto the setting's 0.5-1.5 range, and its label shows the zoom
         // itself rather than the slider's position.
         add(
@@ -206,6 +206,7 @@ private fun coverCards(windowWidth: Dp): List<OptionCard> {
                     value = ((artworkZoom - 0.5f) * 100).roundToInt(),
                     label = "${(artworkZoom * 100).roundToInt()}%",
                     onValue = { AppSettings.setArtworkZoomScale(0.5f + it / 100f) },
+                    step = 1,
                 ),
             ),
         )
