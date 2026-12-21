@@ -2280,6 +2280,24 @@ fun NowPlayingScreen(
         if (bottom <= 0f) return HERO_FADE_FRACTION
         return (with(density) { heroHeight.toPx() } * HERO_FADE_FRACTION / bottom).coerceIn(0f, 1f)
     }
+    // The fitted still cover's bottom edge inside the sleeve, in the sleeve's
+    // own pixels — or zero when the picture fills its page, when its foot is
+    // the page's own and there is nothing to find. A still fitted whole is
+    // centred in its page and the row's zoom scales it about the page's
+    // centre, so its foot sits at the page's centre plus half its drawn
+    // height. A clip's still stands in cropped to fill, as the clip does, so
+    // it keeps the page's foot. Read where it is drawn, like everything else
+    // about the still.
+    fun fittedCoverBottomPx(page: Size): Float {
+        if (still() != null) return 0f
+        val fitted = keepOriginalAspect || artworkZoom < 1f || !videoMode
+        if (!fitted) return 0f
+        val a = art.aspect
+        if (a <= 0f) return 0f
+        val drawnHeight = minOf(page.height, page.width / a) * songRow.zoom()
+        val bottom = (page.height + drawnHeight) / 2f
+        return if (bottom < page.height - 0.5f) bottom else 0f
+    }
     // Where a clip starts, read once as it mounts — see each — from its still,
     // so the first frame it paints is the one already on screen.
     fun stillAtMount(): CanvasStill? = Snapshot.withoutReadObservation { still() }
@@ -3755,6 +3773,29 @@ fun NowPlayingScreen(
                                     drawContent()
                                     val shown = sleeveShown()
                                     if (shown > 0f) {
+                                        // The fade ends where the picture does, not
+                                        // where the sleeve does. It was written when
+                                        // the cover filled the banner — cropped to
+                                        // the banner's height, the jacket's bottom
+                                        // edge WAS the sleeve's foot, and a fade
+                                        // ending there ended on the picture's edge.
+                                        // Fitted whole, the jacket's foot sits above
+                                        // the sleeve's by the band the fit leaves,
+                                        // and a fade still ending at the foot left
+                                        // the jacket's edge standing at whatever of
+                                        // the fade remained at that height — a
+                                        // straight line across the banner, the
+                                        // backdrop showing through under it. So a
+                                        // fitted still's fade keeps its length and
+                                        // is measured to the jacket's own bottom
+                                        // edge instead: nothing of the sleeve is
+                                        // left at the edge itself, and below it the
+                                        // backdrop carries on unbroken. A picture
+                                        // that fills its page — a crop, a clip's
+                                        // still — keeps the sleeve's foot, where
+                                        // its edge already is.
+                                        val fadeEnd = fittedCoverBottomPx(size)
+                                            .takeIf { it > 0f } ?: size.height
                                         drawRect(
                                             // Eased, and as long as [HeroFade] says; `shown`
                                             // pulls every stop back towards opaque as the
@@ -3765,8 +3806,8 @@ fun NowPlayingScreen(
                                                         alpha = 1f - shown * (1f - HeroFade.alphas[i]),
                                                     )
                                                 },
-                                                startY = size.height * (1f - stillFadeFraction()),
-                                                endY = size.height,
+                                                startY = fadeEnd - size.height * stillFadeFraction(),
+                                                endY = fadeEnd,
                                             ),
                                             blendMode = BlendMode.DstIn,
                                         )
