@@ -1618,8 +1618,6 @@ fun NowPlayingScreen(
     // says, playing or paused alike; in the card it still multiplies the
     // cover's own play/pause zoom, so pausing lets the card's cover back.
     val artworkZoom by PlayerSettings.artworkZoomScale.collectAsStateWithLifecycle()
-    val artworkMeltWidth by PlayerSettings.artworkMeltWidth.collectAsStateWithLifecycle()
-    val artworkMeltBlurDp by PlayerSettings.artworkMeltBlurDp.collectAsStateWithLifecycle()
     val keepOriginalAspect by PlayerSettings.keepOriginalArtworkAspectRatio.collectAsStateWithLifecycle()
     val artScale by animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0.94f,
@@ -2165,23 +2163,11 @@ fun NowPlayingScreen(
     // between the portrait and landscape players; only the cached bitmap
     // changes when the artwork preparation above completes for another song.
     val currentFullArtworkBlurImage = rememberUpdatedState(fullArtworkBlurImage)
-    // The lyrics and the queue read over the whole of the backdrop, where the
-    // main player reads only its foot: as a panel opens, the backdrop takes
-    // back as a flat shade the darkness its scrim no longer carries up its
-    // height — see FullArtworkBlurBackdrop's panelShade. On the same beat as
-    // the bars' own dim, below.
-    val backdropPanelShade by animateFloatAsState(
-        targetValue = if (lyricsOpen || queueOpen) 1f else 0f,
-        animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-        label = "backdropPanelShade",
-    )
-    val currentBackdropPanelShade = rememberUpdatedState(backdropPanelShade)
     val fullArtworkBlurContent = remember {
         movableContentOf<Modifier> { backdropModifier ->
             FullArtworkBlurBackdrop(
                 image = currentFullArtworkBlurImage.value,
                 modifier = backdropModifier,
-                panelShade = { currentBackdropPanelShade.value },
             )
         }
     }
@@ -2291,24 +2277,6 @@ fun NowPlayingScreen(
         val bottom = stillBottomPx()
         if (bottom <= 0f) return HERO_FADE_FRACTION
         return (with(density) { heroHeight.toPx() } * HERO_FADE_FRACTION / bottom).coerceIn(0f, 1f)
-    }
-    // The fitted still cover's bottom edge inside the sleeve, in the sleeve's
-    // own pixels — or zero when the picture fills its page, when its foot is
-    // the page's own and there is nothing to find. A still fitted whole is
-    // centred in its page and the row's zoom scales it about the page's
-    // centre, so its foot sits at the page's centre plus half its drawn
-    // height. A clip's still stands in cropped to fill, as the clip does, so
-    // it keeps the page's foot. Read where it is drawn, like everything else
-    // about the still.
-    fun fittedCoverBottomPx(page: Size): Float {
-        if (still() != null) return 0f
-        val fitted = keepOriginalAspect || artworkZoom < 1f || !videoMode
-        if (!fitted) return 0f
-        val a = art.aspect
-        if (a <= 0f) return 0f
-        val drawnHeight = minOf(page.height, page.width / a) * songRow.zoom()
-        val bottom = (page.height + drawnHeight) / 2f
-        return if (bottom < page.height - 0.5f) bottom else 0f
     }
     // Where a clip starts, read once as it mounts — see each — from its still,
     // so the first frame it paints is the one already on screen.
@@ -3785,48 +3753,6 @@ fun NowPlayingScreen(
                                     drawContent()
                                     val shown = sleeveShown()
                                     if (shown > 0f) {
-                                        // The fade ends where the picture does, not
-                                        // where the sleeve does. It was written when
-                                        // the cover filled the banner — cropped to
-                                        // the banner's height, the jacket's bottom
-                                        // edge WAS the sleeve's foot, and a fade
-                                        // ending there ended on the picture's edge.
-                                        // Fitted whole, the jacket's foot sits above
-                                        // the sleeve's by the band the fit leaves,
-                                        // and a fade still ending at the foot left
-                                        // the jacket's edge standing at whatever of
-                                        // the fade remained at that height — a
-                                        // straight line across the banner, the
-                                        // backdrop showing through under it. So a
-                                        // fitted still's fade is measured to the
-                                        // jacket's own bottom edge instead: nothing
-                                        // of the sleeve is left at the edge itself,
-                                        // and below it the backdrop carries on
-                                        // unbroken. A picture
-                                        // that fills its page — a crop, a clip's
-                                        // still — keeps the sleeve's foot, where
-                                        // its edge already is.
-                                        val fittedBottom = fittedCoverBottomPx(size)
-                                        val fadeEnd = fittedBottom.takeIf { it > 0f } ?: size.height
-                                        // And a fitted still's fade is short, where
-                                        // the banner's is long: the long dissolve
-                                        // belongs to a picture that filled the
-                                        // banner and ran out at its foot, and spent
-                                        // on a jacket that stands whole on the
-                                        // backdrop it dissolves the artwork itself.
-                                        // So the fitted fade takes only the seam's
-                                        // sliver of the jacket's own height — the
-                                        // foot being the page's centre plus half
-                                        // that height, the height is twice the
-                                        // foot less the page — and the jacket
-                                        // stands at full strength until just above
-                                        // its foot. A picture that fills its page
-                                        // keeps the banner's own length, as before.
-                                        val fadeLength = if (fittedBottom > 0f) {
-                                            (2f * fittedBottom - size.height) * HeroFade.FITTED_FRACTION
-                                        } else {
-                                            size.height * stillFadeFraction()
-                                        }
                                         drawRect(
                                             // Eased, and as long as [HeroFade] says; `shown`
                                             // pulls every stop back towards opaque as the
@@ -3837,8 +3763,8 @@ fun NowPlayingScreen(
                                                         alpha = 1f - shown * (1f - HeroFade.alphas[i]),
                                                     )
                                                 },
-                                                startY = fadeEnd - fadeLength,
-                                                endY = fadeEnd,
+                                                startY = size.height * (1f - stillFadeFraction()),
+                                                endY = size.height,
                                             ),
                                             blendMode = BlendMode.DstIn,
                                         )
@@ -3912,22 +3838,14 @@ fun NowPlayingScreen(
                             // Each song's cover is a page of the row, side by side and
                             // clipped to the sleeve: the next one comes in as this one goes,
                             // each drifting a little slower than its page. Mochy Music's carousel.
-                            // The zoom is the setting itself, with the card's
-                            // pause let-back where that still lives - never
-                            // gated by the banner's share. That share used to
-                            // modulate upstream's +5% playing bump and nothing
-                            // else; when the setting took the bump's place the
-                            // gate came to swallow the whole zoom, so away
-                            // from the banner the cover's size collapsed
-                            // towards nothing and the setting's number meant
-                            // the seat's crop more than the setting.
                             SideEffect {
                                 songRow.zoom = {
-                                    if (keepArtworkFullSizeWhenPaused || heroMode) {
+                                    val pauseZoom = if (keepArtworkFullSizeWhenPaused || heroMode) {
                                         artworkZoom
                                     } else {
                                         artworkZoom * (1f - 0.05f * pauseT())
                                     }
+                                    pauseZoom * bannerShare()
                                 }
                             }
                             for (slot in songRow.slots) key(slot.step) {
@@ -3936,8 +3854,7 @@ fun NowPlayingScreen(
                                 RowNeighbourArt(
                                     slot.song,
                                     pictureModifier,
-                                    if (keepOriginalAspect || artworkZoom < 1f || !videoMode) ContentScale.Fit else ContentScale.Crop,
-                                    zoom = songRow.zoom,
+                                    if (keepOriginalAspect || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                                 )
                                 return@RowPage
                             }
@@ -3959,19 +3876,11 @@ fun NowPlayingScreen(
                                 model = art.request,
                                 contentDescription = null,
                                 // Video thumbnails are 16:9; letterboxing them inside
-                                // the square sleeve looks like a broken frame, so a
-                                // video's still keeps the crop - its seat is its own
-                                // shape. The cover itself is fitted whole into its
-                                // page at every zoom: shrinking a cropped cover only
-                                // ever showed a smaller crop, never the jacket, and
-                                // cropping into the banner - a seat taller than the
-                                // jacket is wide - drew it at the seat's height over
-                                // its width before the setting's scale was applied,
-                                // so the setting's 100% was never the size it named.
-                                // Fitted whole, 100% is the jacket at its seat
-                                // exactly, and past it the zoom's own scale does the
-                                // enlarging the number says.
-                                contentScale = if (keepOriginalAspect || artworkZoom < 1f || !videoMode) ContentScale.Fit else ContentScale.Crop,
+                                // the square sleeve looks like a broken frame.
+                                // Below a zoom of 1 the cover is fitted whole into
+                                // its page instead: shrinking a cropped cover only
+                                // ever showed a smaller crop, never the jacket.
+                                contentScale = if (keepOriginalAspect || artworkZoom < 1f) ContentScale.Fit else ContentScale.Crop,
                                 onState = art::onState,
                                 // TextureView-backed canvas frames can arrive
                                 // before Coil has decoded the sleeve. Alpha alone
@@ -4005,18 +3914,7 @@ fun NowPlayingScreen(
                                             if (keep < 1f) drawContent()
                                             if (keep > 0f) drawCropped(frame.image, keep)
                                         }
-                                    }
-                                    // Melted into the backdrop at its own edges
-                                    // whenever it sits shrunk in its page, rather
-                                    // than cut against the blur along the jacket's
-                                    // rectangle — see [featheredShrunkCover].
-                                    .featheredShrunkCover(
-                                        zoom = songRow.zoom,
-                                        aspect = { art.aspect },
-                                        fitted = { keepOriginalAspect || artworkZoom < 1f || !videoMode },
-                                        meltWidth = { artworkMeltWidth },
-                                        meltBlurDp = { artworkMeltBlurDp },
-                                    ),
+                                    },
                             )
 
                             }
