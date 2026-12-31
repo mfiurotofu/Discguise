@@ -3489,4 +3489,15 @@
     <string name="ps_vibrancy_medium">Medium</string>
     <string name="ps_vibrancy_vivid">Vivid</string>
     <string name="ps_vibrancy_more_vivid">Most vivid</string>
+    <string name="play_your_replay">Reproduce tu Replay</string>
+    <string name="counted_on_device_with_bitchord">Contado en este dispositivo con Discguise</string>
+    <string name="connect_enabled_subtitle">Muestra los demás dispositivos Discguise de esta cuenta en el menú de salida de audio, para que la reproducción pueda pasar de uno a otro y controlarse desde cualquiera. Con una cuenta de Spotify se encuentran a través de ella; sin cuenta, por el mismo nombre de fiesta en la misma red</string>
+    <string name="setup_music_title">Trae tu música</string>
+    <string name="setup_phone_music_sub">Permite que Discguise encuentre archivos de audio en tu dispositivo</string>
+    <string name="setup_import_service">Conéctate para elegir qué traer</string>
+    <string name="setup_reduce_blur">Reducir el desenfoque dinámico</string>
+    <string name="replay_playlist_title">Discguise Stats %1$s</string>
+    <string name="lyrics_share_apple_canvas">Apple</string>
+    <string name="lyrics_share_show_logo">Mostrar el logotipo de Discguise</string>
+    <string name="lyrics_share_spotify_canvas">Spotify</string>
 </resources>
