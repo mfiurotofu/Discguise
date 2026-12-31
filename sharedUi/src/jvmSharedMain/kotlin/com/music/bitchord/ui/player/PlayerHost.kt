@@ -213,7 +213,21 @@ interface PlayerHost {
     fun VideoQuality(hazeState: HazeState, onDismiss: () -> Unit) = VideoQualitySheet(hazeState = hazeState, onDismiss = onDismiss)
 
     @Composable
-    fun LyricsOffset(hazeState: HazeState, onDismiss: () -> Unit) = LyricsOffsetSheet(hazeState = hazeState, onDismiss = onDismiss)
+    fun LyricsOffset(
+        hazeState: HazeState,
+        onDismiss: () -> Unit,
+        songId: String = "",
+        lyrics: List<LyricLine> = emptyList(),
+        isPlaying: Boolean = false,
+        currentPositionMs: () -> Long = { 0L },
+    ) = LyricsOffsetSheet(
+        hazeState = hazeState,
+        onDismiss = onDismiss,
+        songId = songId,
+        lyrics = lyrics,
+        isPlaying = isPlaying,
+        currentPositionMs = currentPositionMs,
+    )
 
     @Composable
     fun PartyMembers(hazeState: HazeState, onDismiss: () -> Unit, onManage: () -> Unit) =

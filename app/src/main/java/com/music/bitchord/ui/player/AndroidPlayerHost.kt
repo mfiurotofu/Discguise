@@ -417,9 +417,6 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     override fun VideoQuality(hazeState: HazeState, onDismiss: () -> Unit) = VideoQualityAlert(hazeState, this, onDismiss)
 
     @Composable
-    override fun LyricsOffset(hazeState: HazeState, onDismiss: () -> Unit) = LyricsOffsetAlert(hazeState, settings, onDismiss)
-
-    @Composable
     override fun PartyMembers(hazeState: HazeState, onDismiss: () -> Unit, onManage: () -> Unit) =
         PartyMembersAlert(hazeState, this, onDismiss, onManage)
 
