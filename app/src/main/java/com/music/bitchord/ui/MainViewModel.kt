@@ -823,7 +823,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     showLyricsResult(kept.result)
                     return@launch
                 }
-                if (!dev.auden.offline.OfflineMode.isOffline) {
+                run {
                     if (durationMs > 0L) {
                         selectedLyricsSource = favorite
                         val result = LyricsRepository.lyrics(

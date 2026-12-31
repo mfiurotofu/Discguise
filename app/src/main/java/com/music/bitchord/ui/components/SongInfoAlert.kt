@@ -89,7 +89,6 @@ fun SongInfoAlert(hazeState: HazeState) {
         hazeState = hazeState,
         onDismiss = SongInfoRequest::close,
         width = 300.dp,
-        frosted = frosted,
     ) {
         val close = animatedExit(SongInfoRequest::close)
         Box(Modifier.fillMaxWidth()) {

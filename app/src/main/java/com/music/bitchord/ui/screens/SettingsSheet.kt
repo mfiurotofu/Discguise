@@ -163,6 +163,7 @@ import androidx.compose.material3.SwitchDefaults
 import com.music.bitchord.ui.components.IosSwitch
 import com.music.bitchord.ui.components.LiquidSlider
 import androidx.compose.material3.Text
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

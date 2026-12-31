@@ -108,6 +108,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.draw.clip
@@ -952,7 +953,7 @@ fun DetailScreen(
                     item {
                         val top = state.data.take(MAX_ARTIST_SONGS)
                         val isCurrentRow = playingRowMatcher(top, currentSong)
-                        EnteringRow("songs", 4) { SectionHeading(
+                        EnteringRow("songs", 4) {
                         SectionHeading(
                             title = stringResource(
                                 when {
@@ -1392,7 +1393,7 @@ private fun ReleaseHeader(
             )
             // One of the lists Auden makes each day: the same moving cover its card on Home has.
             if (mixKind != null) {
-                CapturedMixCover(mixKind, mix?.images.orEmpty(), mix?.title.orEmpty(), Modifier.matchParentSize(), onMixFrame)
+                CapturedMixCover(page.browseId, mixKind, mix?.images.orEmpty(), mix?.title.orEmpty(), Modifier.matchParentSize(), onMixFrame)
             }
             // Animated cover art, inside the same frame. Always running:
             // unlike the player's sleeve there is no transport here to follow,

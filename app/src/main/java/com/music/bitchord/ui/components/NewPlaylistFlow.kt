@@ -118,7 +118,7 @@ fun NewPlaylistFlow(
     }
 
     val frostedMenu by AppSettings.frostedLibraryNewPlaylistMenu.collectAsStateWithLifecycle()
-    AlertScaffold(hazeState = hazeState, onDismiss = onDismiss, width = 320.dp, frosted = frostedMenu) {
+    AlertScaffold(hazeState = hazeState, onDismiss = onDismiss, width = 320.dp) {
         AnimatedContent(
             targetState = step,
             transitionSpec = { fadeIn() togetherWith fadeOut() },

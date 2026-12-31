@@ -4,7 +4,6 @@ import android.content.Context
 import com.music.bitchord.data.lyrics.LyricsRepository
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.settings.AppSettings
-import dev.auden.offline.OfflineMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.MapSerializer
@@ -55,7 +54,6 @@ object LyricsFavorites {
             null
         }
         if (kept != null) return kept.result
-        if (OfflineMode.isOffline) return null
         return withTimeoutOrNull(TIMEOUT_MS) {
             try {
                 LyricsRepository.lyrics(
