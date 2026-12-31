@@ -114,10 +114,10 @@
     <string name="dolby_atmos_open_failed">Не удалось открыть настройки Dolby Atmos</string>
     <string name="update_available">Доступно обновление: v%1$s</string>
     <string name="software_update">Обновление ПО</string>
-    <string name="update_available_body">Auden %1$s доступен для загрузки.</string>
-    <string name="update_downloading_body">Загрузка Auden %1$s…</string>
-    <string name="update_ready_body">Auden %1$s готов к установке.</string>
-    <string name="update_failed_body">Не удалось загрузить Auden %1$s.</string>
+    <string name="update_available_body">Discguise %1$s доступен для загрузки.</string>
+    <string name="update_downloading_body">Загрузка Discguise %1$s…</string>
+    <string name="update_ready_body">Discguise %1$s готов к установке.</string>
+    <string name="update_failed_body">Не удалось загрузить Discguise %1$s.</string>
     <string name="download_now">Загрузить сейчас</string>
     <string name="install_now">Установить сейчас</string>
     <string name="later">Позже</string>
@@ -145,7 +145,7 @@
     <string name="widget_previous">Назад</string>
     <string name="widget_artwork">Обложка альбома</string>
     <string name="widget_nothing_played">Пока ничего не воспроизводилось</string>
-    <string name="widget_open_bitchord">Открыть Auden</string>
+    <string name="widget_open_bitchord">Открыть Discguise</string>
     <string name="widget_preview_title">Название песни</string>
     <string name="widget_preview_artist">Исполнитель</string>
     <string name="widget_pill_label">Сейчас играет 4×1</string>
@@ -171,7 +171,7 @@
     <string name="cancel_all">Отменить всё</string>
     <string name="language">Язык</string>
     <string name="app_language">Язык приложения</string>
-    <string name="app_language_description">Выберите язык, используемый в Auden.</string>
+    <string name="app_language_description">Выберите язык, используемый в Discguise.</string>
     <string name="english">Английский</string>
     <string name="spanish">Испанский</string>
     <string name="french">Французский</string>
@@ -265,10 +265,10 @@
     <string name="beta">Бета</string>
     <string name="refresh_rate">Частота обновления</string>
     <string name="high_performance_before_enabling">Перед включением</string>
-    <string name="high_performance_battery_warning">Сначала установите для использования батареи Auden значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство.</string>
+    <string name="high_performance_battery_warning">Сначала установите для использования батареи Discguise значение «Без ограничений». Более высокая частота обновления расходует больше заряда батареи, ресурсов процессора и графического процессора и может нагревать устройство.</string>
     <string name="open_battery_settings">Открыть настройки батареи</string>
     <string name="enable_high_performance_title">Включить режим высокой производительности?</string>
-    <string name="enable_high_performance_confirmation">Включайте только если для использования батареи Auden установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий.</string>
+    <string name="enable_high_performance_confirmation">Включайте только если для использования батареи Discguise установлено значение «Без ограничений». Android всё равно может ограничивать частоту обновления, если устройство нагревается или заряд низкий.</string>
     <string name="enable">Включить</string>
     <string name="not_yet">Не сейчас</string>
     <string name="activity">Активность</string>
@@ -303,7 +303,7 @@
     <string name="discord_presence_footer">Карточка обновляется при изменении трека, позиции воспроизведения или его состояния. Она исчезает, когда воспроизведение останавливается.</string>
     <string name="discord_show_audio_quality">Показывать качество звука</string>
     <string name="discord_show_audio_quality_subtitle">Характеристики Hi-Res, lossless и Dolby в карточке статуса</string>
-    <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В Auden ничего не вводится.</string>
+    <string name="discord_sign_in_footer">Вход открывает страницу входа Discord. В Discguise ничего не вводится.</string>
     <string name="discord_token">Токен Discord</string>
     <string name="discord_token_description">Вставьте токен своего аккаунта Discord. Он хранится в зашифрованном виде на этом устройстве и отправляется только в Discord.</string>
     <string name="discord_token_rejected">Discord отклонил этот токен.</string>
@@ -338,7 +338,7 @@
     <string name="downloads_finished">Загрузки · завершено</string>
     <string name="downloading_progress">Загрузка · %1$d%%</string>
     <string name="starting">Начало</string>
-    <string name="saved_to_bitchord_folder">Сохранено в Музыка/Auden</string>
+    <string name="saved_to_bitchord_folder">Сохранено в Музыка/Discguise</string>
     <string name="nothing_downloading">Ничего не загружается</string>
     <string name="nothing_to_explore">Сейчас нечего смотреть в обзоре</string>
     <string name="no_youtube_music_results">Нет результатов из YouTube Music</string>
@@ -484,7 +484,7 @@
     <string name="sleep_timer_custom">Свой</string>
     <string name="start_sleep_timer">Запустить таймер</string>
     <string name="sources_no_lossless">Ни один включённый источник не может предоставить аудио без потерь. Добавьте пользовательский модуль, чтобы воспроизводить доступные файлы без потерь без перекодирования.</string>
-    <string name="sources_order_footer">Если у источника нет трека или он недоступен, Auden пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
+    <string name="sources_order_footer">Если у источника нет трека или он недоступен, Discguise пробует следующий. Источники выше YouTube могут заменить его запись, если предоставляют более качественную версию.</string>
     <string name="sources_order_header">Источники, пробуются в этом порядке</string>
     <string name="sources_quality_capped">Это соединение установлено ниже высокого качества, поэтому потоки перекодируются под это ограничение. На загрузки это не влияет.</string>
     <string name="jiosaavn_mismatch_warning">Может подобрать не ту версию песни. Включайте на свой страх и риск.</string>
@@ -530,10 +530,10 @@
         <item quantity="other">%1$d минуты</item>
     </plurals>
     <string name="biggest_day_note">Ваш самый насыщенный день был %1$s — %2$s прослушивания.</string>
-    <string name="close_stats">Закрыть Auden Stats</string>
-    <string name="close_rewind">Закрыть Auden Rewind</string>
+    <string name="close_stats">Закрыть Discguise Stats</string>
+    <string name="close_rewind">Закрыть Discguise Rewind</string>
     <string name="couldnt_draw_picture">Не удалось создать изображение</string>
-    <string name="default_replay_holder">Слушатель Auden</string>
+    <string name="default_replay_holder">Слушатель Discguise</string>
     <string name="different_albums">Разные альбомы</string>
     <string name="genres_pending">Жанры появятся по мере роста вашей истории прослушивания</string>
     <string name="hour_am">%1$d утра</string>
@@ -551,7 +551,7 @@
     <string name="minutes_listened">Минут прослушано</string>
     <string name="minutes_short">%1$d мин</string>
     <string name="not_enough_listening">Пока недостаточно данных о прослушивании</string>
-    <string name="not_enough_this_month">Прослушайте ещё немного песен в этом месяце, чтобы открыть Auden Stats.</string>
+    <string name="not_enough_this_month">Прослушайте ещё немного песен в этом месяце, чтобы открыть Discguise Stats.</string>
     <string name="pinned">Закреплено</string>
     <string name="replay_across"> в </string>
     <string name="replay_album_end"> приковал ваше внимание.</string>
@@ -560,7 +560,7 @@
     <string name="replay_artist_end"> не отпускал вас.</string>
     <string name="replay_artist_focus">Один исполнитель</string>
     <string name="replay_artist_start">Весь месяц </string>
-    <string name="replay_empty_description">Послушайте ещё немного, и ваша история появится в Auden Stats.</string>
+    <string name="replay_empty_description">Послушайте ещё немного, и ваша история появится в Discguise Stats.</string>
     <string name="replay_genre_end"> определили ваше звучание.</string>
     <string name="replay_genre_focus">Ваши жанры</string>
     <string name="replay_genre_start">Вместе </string>
@@ -585,11 +585,11 @@
     <string name="replay_summary_start">В центре вашего прослушивания был </string>
     <string name="saved">Сохранено</string>
     <string name="saved_bang">Сохранено!</string>
-    <string name="share_my_stats">Поделиться моими Auden Stats</string>
-    <string name="share_my_rewind">Поделиться моим Auden Rewind</string>
+    <string name="share_my_stats">Поделиться моими Discguise Stats</string>
+    <string name="share_my_rewind">Поделиться моим Discguise Rewind</string>
     <string name="share_your_lyrics">Отправить карточку с текстом</string>
-    <string name="share_your_stats">Поделиться своими Auden Stats</string>
-    <string name="share_your_rewind">Поделиться своим Auden Rewind</string>
+    <string name="share_your_stats">Поделиться своими Discguise Stats</string>
+    <string name="share_your_rewind">Поделиться своим Discguise Rewind</string>
     <string name="tap_share_for_picture">Нажмите «Поделиться», чтобы создать изображение</string>
     <string name="top_album">Топ-альбом</string>
     <string name="top_artist">Топ-исполнитель</string>
@@ -599,8 +599,8 @@
     <string name="your_biggest_day">Ваш самый насыщенный день: %1$s</string>
     <string name="your_listening_experience">Ваш опыт прослушивания</string>
     <string name="your_lyrics_card">Ваша карточка с текстом</string>
-    <string name="your_stats">Ваши Auden Stats</string>
-    <string name="your_rewind">Ваш Auden Rewind</string>
+    <string name="your_stats">Ваши Discguise Stats</string>
+    <string name="your_rewind">Ваш Discguise Rewind</string>
     <plurals name="replay_artist_count">
         <item quantity="one">%1$s исполнитель</item>
         <item quantity="few">%1$s исполнителя</item>
@@ -635,7 +635,7 @@
     <string name="webdav_subtitle">Музыка на вашем сервере</string>
     <string name="webdav_not_configured">Подключите сервер в разделе «Источники»</string>
     <string name="webdav_empty">На сервере WebDAV не найдено аудиофайлов. Проверьте URL в настройках.</string>
-    <string name="webdav_description">Укажите Auden музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV.</string>
+    <string name="webdav_description">Укажите Discguise музыкальную папку WebDAV — каталог «Музыка» в Nextcloud или любой сервер с поддержкой WebDAV.</string>
     <string name="webdav_server_url">URL сервера</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Отключить</string>
@@ -652,7 +652,7 @@
     <string name="smb_subtitle">Музыка в общей папке</string>
     <string name="smb_not_configured">Подключите общую папку в разделе «Источники»</string>
     <string name="smb_empty">В общей папке SMB не найдено аудиофайлов. Проверьте сервер в разделе «Источники».</string>
-    <string name="smb_description">Укажите Auden общую музыкальную папку — NAS или общую папку Windows по SMB.</string>
+    <string name="smb_description">Укажите Discguise общую музыкальную папку — NAS или общую папку Windows по SMB.</string>
     <string name="smb_server_hint">nas.local или 192.168.1.10:4445</string>
     <string name="smb_share_hint">Имя ресурса, например Music</string>
     <string name="smb_folder_hint">Папка (необязательно)</string>
@@ -683,7 +683,7 @@
     <string name="song_cache_large_subtitle">Хранит на диске до %1$s загруженного аудио. Это может занять заметную часть свободного места.</string>
     <string name="song_cache_limit_subtitle">Хранит загруженное аудио на диске для мгновенной перемотки и повторного прослушивания</string>
     <string name="replay_genres_enabled_subtitle">Запрашивает у Last.fm жанры исполнителя. Отправляется только имя исполнителя.</string>
-    <string name="replay_genres_disabled_subtitle">Пока это отключено, график жанров в Auden Stats остаётся скрытым</string>
+    <string name="replay_genres_disabled_subtitle">Пока это отключено, график жанров в Discguise Stats остаётся скрытым</string>
     <string name="swipe_plays_next">Свайп песни ставит её следующей</string>
     <string name="swipe_adds_to_queue">Если отключено, свайп добавляет песню в конец очереди</string>
     <string name="import_backup_warning">Настройки, история прослушивания, плейлисты и локальная медиатека на устройстве будут заменены содержимым файла. Если хотите сохранить текущие данные, сначала экспортируйте их.</string>
@@ -752,7 +752,7 @@
     <string name="listen_together_code">Код вечеринки</string>
     <string name="listen_together_code_footer">Продиктуйте или отправьте его. Буквы O и I не используются, поэтому «о» — это всегда ноль.</string>
     <string name="copy_code">Копировать код</string>
-    <string name="listen_together_share_text">Слушай со мной в Auden — код вечеринки %1$s</string>
+    <string name="listen_together_share_text">Слушай со мной в Discguise — код вечеринки %1$s</string>
     <string name="listen_together_now_playing">Сейчас играет</string>
     <string name="listen_together_nothing_playing">Пока ничего не играет</string>
     <string name="listen_together_listening">Слушают · %1$d из %2$d</string>
@@ -830,9 +830,9 @@
 
     <string name="add_addon">Добавить плагин</string>
 
-    <string name="add_addon_detail">Подключите Auden к серверу плагина</string>
+    <string name="add_addon_detail">Подключите Discguise к серверу плагина</string>
 
-    <string name="addon_url_description">Вставьте URL плагина — корень или manifest.json. Auden считает доступные треки.</string>
+    <string name="addon_url_description">Вставьте URL плагина — корень или manifest.json. Discguise считает доступные треки.</string>
 
 
     <string name="automix_mode_balanced">Сбалансированный</string>
@@ -1044,7 +1044,7 @@
 
     <string name="source_skipped_by_quality">Не используется на %1$s · качество установлено на %2$s</string>
 
-    <string name="source_unrecognised">Auden не удалось распознать ссылку</string>
+    <string name="source_unrecognised">Discguise не удалось распознать ссылку</string>
 
     <string name="start_radio">Запустить радио</string>
 
@@ -1079,7 +1079,7 @@
 
     <string name="auto_login_title">Войдите в YouTube на телефоне</string>
 
-    <string name="auto_login_subtitle">Откройте Auden на телефоне, чтобы войти</string>
+    <string name="auto_login_subtitle">Откройте Discguise на телефоне, чтобы войти</string>
 
     <string name="auto_empty_recents_title">Недавно прослушанных песен нет</string>
 
@@ -1123,7 +1123,7 @@
     <string name="smart_version_alignment">Умное выравнивание аудио</string>
     <string name="smart_version_alignment_subtitle">Анализирует звуковые волны, чтобы найти точно соответствующий момент воспроизведения</string>
 
-    <string name="equalizer_footer">Настраивает звук внутри Auden до передачи в систему.</string>
+    <string name="equalizer_footer">Настраивает звук внутри Discguise до передачи в систему.</string>
 
     <string name="equalizer_dynamic">Динамический</string>
 
@@ -1166,7 +1166,7 @@
 
     <string name="system_equalizer_subtitle">Панель вашего устройства</string>
 
-    <string name="system_equalizer_footer">Работает после эквалайзера Auden для всей аудиосессии. При включении обоих эффекты суммируются.</string>
+    <string name="system_equalizer_footer">Работает после эквалайзера Discguise для всей аудиосессии. При включении обоих эффекты суммируются.</string>
 
     <string name="eq_preset_flat">Ровный</string>
 
@@ -1375,7 +1375,7 @@
     <string name="app_icon_default">По умолчанию</string>
     <string name="show_queue_history">Показывать историю очереди</string>
     <string name="show_queue_history_subtitle">Показывать в очереди до 25 ранее прослушанных треков над текущим</string>
-    <string name="not_enough_this_week">Послушайте на этой неделе ещё несколько треков, чтобы открыть Auden Stats.</string>
+    <string name="not_enough_this_week">Послушайте на этой неделе ещё несколько треков, чтобы открыть Discguise Stats.</string>
     <string name="replay_artist_start_week">Всю неделю </string>
     <string name="replay_songs_end_week"> заполнили вашу неделю.</string>
     <string name="replay_summary_end_week">неделя</string>
@@ -1384,7 +1384,7 @@
     <string name="replay_period_monthly">Месяц</string>
     <string name="replay_period_yearly">Год</string>
     <string name="replay_period_lifetime">Всё время</string>
-    <string name="onboarding_title">Миллионы треков в Auden</string>
+    <string name="onboarding_title">Миллионы треков в Discguise</string>
     <string name="onboarding_name_prompt">Как к вам обращаться?</string>
     <string name="onboarding_name_hint">Ваше имя</string>
     <string name="onboarding_name_footer">Друзья увидят его в режиме «Слушать вместе». Позже вы сможете изменить его в Настройках.</string>
@@ -1393,7 +1393,7 @@
     <string name="onboarding_sign_in_google">Войти через Google</string>
     <string name="onboarding_skip_sign_in">Пропустить вход</string>
     <string name="onboarding_back">Назад</string>
-    <string name="wear_os_section">Auden для Wear OS</string>
+    <string name="wear_os_section">Discguise для Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">Ваши часы</string>
     <string name="wear_os_value_none">Нет часов</string>
@@ -1403,7 +1403,7 @@
     <string name="wear_os_no_watch">Часы не подключены</string>
     <string name="wear_os_no_watch_subtitle">Сначала подключите часы Wear OS к этому телефону в их приложении-компаньоне.</string>
     <string name="wear_os_checking">Проверка…</string>
-    <string name="wear_os_not_installed">Auden не установлен на этих часах</string>
+    <string name="wear_os_not_installed">Discguise не установлен на этих часах</string>
     <string name="wear_os_up_to_date">Актуальная версия · %1$s</string>
     <string name="wear_os_update_available">Доступно обновление</string>
     <string name="wear_os_unknown">Установлено · не удалось проверить версию</string>
@@ -1420,7 +1420,7 @@
     <string name="wear_os_searching">Поиск часов в сети Wi-Fi…</string>
     <string name="wear_os_found">Часы найдены</string>
     <string name="wear_os_pairing">Подключение…</string>
-    <string name="wear_os_installing">Установка Auden на часы…</string>
+    <string name="wear_os_installing">Установка Discguise на часы…</string>
     <string name="wear_os_installed">Установлено. Отладку по Wi-Fi можно снова выключить.</string>
     <string name="wear_os_failed">Не получилось (%1$s). Проверьте код и повторите попытку.</string>
     <string name="wear_os_unsupported">Для установки на часы на этом телефоне нужен Android 11 или новее.</string>
@@ -1444,7 +1444,7 @@
     <string name="export_playlist">Экспортировать плейлист…</string>
     <string name="export_as_m3u8">M3U8 (другие плееры)</string>
     <string name="export_as_xspf">XSPF</string>
-    <string name="export_as_auden">Auden (сохраняет потоковые треки)</string>
+    <string name="export_as_auden">Discguise (сохраняет потоковые треки)</string>
     <string name="playlist_exported">Плейлист экспортирован</string>
     <string name="playlist_export_failed">Не удалось экспортировать плейлист</string>
     <string name="playlist_import_failed">Не удалось импортировать файл</string>
@@ -1475,7 +1475,7 @@
     <string name="copy_now_playing">Воспроизводится</string>
     <string name="copy_in_app_storage">Хранилище приложения</string>
     <string name="copy_found_on_device">Найдено на устройстве</string>
-    <string name="copy_downloaded_by_app">Скачано через Auden</string>
+    <string name="copy_downloaded_by_app">Скачано через Discguise</string>
     <string name="identifying_title">Распознавание музыки</string>
     <string name="identifying_starting">Поиск ваших песен…</string>
     <string name="identifying_progress">%1$d из %2$d</string>
@@ -1580,7 +1580,7 @@
     <string name="dj_theme_energy">Энергия</string>
     <string name="dj_theme_acoustic">Акустика</string>
     <string name="dj_theme_favorites">Избранное</string>
-    <string name="dj_title">Auden DJ</string>
+    <string name="dj_title">Discguise DJ</string>
     <string name="dj_subtitle">Тематические сеты из вашей музыки с голосовыми вставками</string>
     <string name="dj_start">Запустить диджея</string>
     <string name="dj_stop">Остановить диджея</string>
@@ -1629,8 +1629,8 @@
     <string name="font">Шрифт</string>
     <string name="bit_perfect_output">Вывод bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Вывод bit-perfect готов, поэтому затенённые настройки не применяются, а версии Dolby Atmos не запрашиваются. Они снова заработают, когда ЦАП будет отключён или режим выключен.</string>
-    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость Auden не применяются.</string>
-    <string name="bit_perfect_mode_off_subtitle">Звук проходит через микшер Android и эффекты Auden.</string>
+    <string name="bit_perfect_sheet_warning">Отправляет трек на ЦАП без изменений. Эквалайзер, нормализация громкости, кроссфейд, автомикс, скорость воспроизведения и громкость Discguise не применяются.</string>
+    <string name="bit_perfect_mode_off_subtitle">Звук проходит через микшер Android и эффекты Discguise.</string>
     <string name="bit_perfect_mode_usb_android">USB-ЦАП</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 открывает ЦАП с частотой и разрядностью каждого трека, без микширования и передискретизации.</string>
     <string name="bit_perfect_requires_android_14">Требуется Android 14 или новее</string>
@@ -1638,13 +1638,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Для музыкальных плееров с собственным ЦАП. Открывает выход на наушники или линейный выход эксклюзивно с частотой каждого трека. Эксклюзивный режим доступен не на всех устройствах.</string>
     <string name="bit_perfect_requires_android_8_1">Требуется Android 8.1 или новее</string>
     <string name="bit_perfect_mode_usb_direct">USB-ЦАП (прямой драйвер)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">Auden сам управляет ЦАП в любой версии Android и задаёт громкость на ЦАП. Запрашивает разрешение USB. Звук может быть намного громче обычного вывода.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Discguise сам управляет ЦАП в любой версии Android и задаёт громкость на ЦАП. Запрашивает разрешение USB. Звук может быть намного громче обычного вывода.</string>
     <string name="dac_volume">Громкость ЦАП</string>
     <string name="dac_volume_subtitle">Задаётся на самом ЦАП; музыка не масштабируется</string>
     <string name="usb_allow_fixed_volume">Разрешить ЦАП без регулировки громкости</string>
     <string name="usb_allow_fixed_volume_subtitle">Иначе такой ЦАП играет через обычный вывод</string>
     <string name="usb_allow_fixed_volume_confirm_title">Воспроизводить на полной шкале?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Auden не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Discguise не может задать громкость такого ЦАП, поэтому он играет на полной шкале, а уровень регулирует только его собственная ручка, если она есть. С чувствительными наушниками это может быть опасно громко.</string>
     <string name="convert_for_limited_dac">Преобразование для слабых ЦАП</string>
     <string name="convert_for_limited_dac_subtitle">Преобразует треки сверх предела вашего ЦАП в его наивысший формат. Треки могут запускаться дольше и не будут bit-perfect относительно оригинала.</string>
     <string name="bit_perfect_confirm_title">Включить вывод bit-perfect?</string>
@@ -2053,7 +2053,7 @@
     <string name="cover_bg_dots">Точки</string>
     <string name="cover_bg_ripple">Рябь</string>
     <string name="cover_palette">Палитра</string>
-    <string name="cover_stickers_auden">Auden</string>
+    <string name="cover_stickers_auden">Discguise</string>
     <string name="cover_stickers_vintage">Винтаж</string>
     <string name="cover_stickers_future">Будущее</string>
     <string name="cover_stickers_y2k">Y2K</string>
@@ -2063,7 +2063,7 @@
     <string name="dj_nav_setting">Диджей на панели навигации</string>
     <string name="dj_nav_setting_subtitle">Кнопка диджея в центре панели</string>
     <string name="dj_theme_mix">Понемногу всего</string>
-    <string name="dj_home_title">Диджей Auden</string>
+    <string name="dj_home_title">Диджей Discguise</string>
     <string name="dj_home_subtitle">Подборки диджея из того, что вы слушаете, сохраняете и оставили позади</string>
     <string name="dj_home_loading">Диджей изучает вашу музыку…</string>
     <string name="dj_home_empty">Добавьте музыку в библиотеку, и диджей подготовит подборки.</string>
@@ -2129,7 +2129,7 @@
     <string name="dj_top_decade_reason">Десятилетие, чью музыку вы слушаете чаще всего</string>
     <string name="dj_session_to_playlist">Сохранить как плейлист</string>
     <string name="dj_session_playlist_saved">Сохранено в плейлист «%1$s»</string>
-    <string name="welcome_title_1">Новый Auden.</string>
+    <string name="welcome_title_1">Новый Discguise.</string>
     <string name="welcome_body_1">Свежий образ, та же музыка. Всё, что вы любите, в новом стеклянном оформлении.</string>
     <string name="welcome_title_2">Свет и стекло.</string>
     <string name="welcome_body_2">Новый логотип преломляет свет; светлая и тёмная версии подстраиваются под тему.</string>
@@ -2139,8 +2139,8 @@
     <string name="welcome_body_4">Выберите акцентный цвет: он появится на переключателях, баннерах и плеере. А ещё добавлена новая анимация запуска.</string>
     <string name="welcome_next">Продолжить</string>
     <string name="welcome_start">Начать слушать</string>
-    <string name="setup_welcome_title">Добро пожаловать в Auden</string>
-    <string name="setup_welcome_body">Ваша музыка — по-вашему. Давайте настроим Auden.</string>
+    <string name="setup_welcome_title">Добро пожаловать в Discguise</string>
+    <string name="setup_welcome_body">Ваша музыка — по-вашему. Давайте настроим Discguise.</string>
     <string name="setup_music_body">Перенесите библиотеку из другого сервиса или файла либо начните с чистого листа. Импортировать можно и позже.</string>
     <string name="setup_bring_music">Перенести мою музыку</string>
     <string name="setup_bring_music_sub">Spotify, YouTube Music, резервная копия, файл плейлиста или этот телефон</string>
@@ -2158,14 +2158,14 @@
     <string name="setup_phone_music">Музыка на этом телефоне</string>
     <string name="setup_spotify">Spotify</string>
     <string name="setup_youtube">YouTube Music</string>
-    <string name="setup_backup">Резервная копия Auden</string>
+    <string name="setup_backup">Резервная копия Discguise</string>
     <string name="setup_backup_sub">Восстановить настройки, библиотеку, плейлисты и историю из JSON</string>
     <string name="setup_playlist_file">Файл плейлиста</string>
-    <string name="setup_playlist_sub">M3U, M3U8, XSPF или JSON-плейлист Auden</string>
+    <string name="setup_playlist_sub">M3U, M3U8, XSPF или JSON-плейлист Discguise</string>
     <string name="setup_transfer_ready">Выберите, что перенести</string>
     <string name="setup_transfer_likes">Понравившиеся песни</string>
     <string name="setup_transfer_import">Импортировать выбранное</string>
-    <string name="setup_profile_title">Ваш профиль Auden</string>
+    <string name="setup_profile_title">Ваш профиль Discguise</string>
     <string name="setup_profile_body">Выберите имя, которое увидят друзья. Фото добавлять необязательно.</string>
     <string name="setup_photo_optional">Добавить фото профиля (необязательно)</string>
     <string name="setup_greeting">Добро пожаловать, %1$s</string>
@@ -2173,13 +2173,13 @@
     <string name="setup_preferences_title">Настройте приложение</string>
     <string name="setup_preferences_body">Эти параметры можно будет изменить позже.</string>
     <string name="setup_automix">AutoMix</string>
-    <string name="setup_enter_auden">Войти в Auden</string>
+    <string name="setup_enter_auden">Войти в Discguise</string>
     <string name="setup_photo_failed">Не удалось сохранить фото. Выберите другое изображение.</string>
-    <string name="setup_transfer_wait">Перенос может занять некоторое время. Не закрывайте Auden до завершения.</string>
-    <string name="setup_transfer_done_body">Выбранная музыка теперь доступна в Auden.</string>
-    <string name="setup_done_title">Auden готов, %1$s</string>
+    <string name="setup_transfer_wait">Перенос может занять некоторое время. Не закрывайте Discguise до завершения.</string>
+    <string name="setup_transfer_done_body">Выбранная музыка теперь доступна в Discguise.</string>
+    <string name="setup_done_title">Discguise готов, %1$s</string>
     <string name="setup_done_body">Музыка и профиль настроены. Можете начинать слушать.</string>
-    <string name="setup_permission_declined">Доступ к музыке можно разрешить позже в настройках Android. Auden также можно запустить с пустой библиотекой.</string>
+    <string name="setup_permission_declined">Доступ к музыке можно разрешить позже в настройках Android. Discguise также можно запустить с пустой библиотекой.</string>
     <string name="settings_developer">Для разработчиков</string>
     <string name="settings_credit_services">YouTube Music и сервер Listen Together</string>
     <string name="settings_block_output">Вывод звука</string>
@@ -2257,7 +2257,7 @@
     <string name="flow_import">Импортировать плейлист</string>
     <string name="flow_import_sub">Импортировать из файла, YouTube Music или Spotify</string>
     <string name="flow_save_to">Сохранить в</string>
-    <string name="flow_dest_device_sub">Хранится в Auden и работает офлайн</string>
+    <string name="flow_dest_device_sub">Хранится в Discguise и работает офлайн</string>
     <string name="flow_dest_yt">YouTube Music</string>
     <string name="flow_dest_yt_sub">Сохраняется в вашем аккаунте</string>
     <string name="flow_sign_in_needed">Войдите в YouTube Music, чтобы воспользоваться этой функцией</string>
@@ -2277,18 +2277,18 @@
     <string name="flow_or_yours">Или выберите свой плейлист</string>
     <string name="transfer_title">Перенос музыки</string>
     <string name="transfer_sources_header">Источник</string>
-    <string name="transfer_footer">Auden только читает данные из других сервисов и хранит собственную копию. Данные не отправляются обратно и не синхронизируются, если вы сами не включите обновление плейлиста.</string>
+    <string name="transfer_footer">Discguise только читает данные из других сервисов и хранит собственную копию. Данные не отправляются обратно и не синхронизируются, если вы сами не включите обновление плейлиста.</string>
     <string name="transfer_connect">Подключить</string>
     <string name="transfer_yt_music">YouTube Music</string>
     <string name="transfer_more_header">Другие способы</string>
     <string name="transfer_file_or_link">Из файла или по ссылке</string>
-    <string name="transfer_file_or_link_sub">Файл M3U, XSPF или Auden либо ссылка YouTube Music</string>
+    <string name="transfer_file_or_link_sub">Файл M3U, XSPF или Discguise либо ссылка YouTube Music</string>
     <string name="transfer_likes_running">Копируем отметки «Нравится» из YouTube Music…</string>
     <string name="transfer_likes_incomplete">Не удалось полностью скопировать отметки «Нравится» из YouTube Music. Выберите «Нравится» и повторите перенос.</string>
     <string name="transfer_loading">Чтение библиотеки…</string>
     <string name="transfer_failed">Не удалось прочитать библиотеку. Проверьте подключение и повторите попытку.</string>
     <string name="transfer_choose_header">Перенести из %1$s</string>
-    <string name="transfer_likes_sub">Песни, отмеченные там, появятся среди понравившихся в Auden.</string>
+    <string name="transfer_likes_sub">Песни, отмеченные там, появятся среди понравившихся в Discguise.</string>
     <string name="transfer_unreadable">Не удалось прочитать.</string>
     <string name="transfer_none">Здесь ничего нет.</string>
     <string name="transfer_select_none">Снять выделение</string>
@@ -2300,8 +2300,8 @@
     <string name="transfer_done_title">Перенос завершён</string>
     <string name="transfer_done_tally">Добавлено: %1$d, уже есть: %2$d, без совпадения: %3$d</string>
     <string name="transfer_done_incomplete">Не удалось прочитать некоторые элементы: %1$d. Перенос можно повторить.</string>
-    <string name="transfer_notice_title">Теперь ваша библиотека в Auden</string>
-    <string name="transfer_notice_body">Auden больше не показывает библиотеку YouTube Music в реальном времени, а понравившиеся песни скопированы. Чтобы перенести плейлисты, альбомы и исполнителей, выберите «Перенести музыку».</string>
+    <string name="transfer_notice_title">Теперь ваша библиотека в Discguise</string>
+    <string name="transfer_notice_body">Discguise больше не показывает библиотеку YouTube Music в реальном времени, а понравившиеся песни скопированы. Чтобы перенести плейлисты, альбомы и исполнителей, выберите «Перенести музыку».</string>
     <string name="transfer_start_count">Перенести (%1$d)</string>
     <string name="transfer_running_percent">Перенос %1$d%%</string>
     <string name="transfer_unit_of">%1$d из %2$d</string>
@@ -2313,7 +2313,7 @@
     <string name="replay_when_last_week">на прошлой неделе</string>
     <string name="replay_when_week_of">за неделю с %1$s</string>
     <string name="replay_when_in">в %1$s</string>
-    <string name="replay_when_all_time">с тех пор, как вы начали пользоваться Auden</string>
+    <string name="replay_when_all_time">с тех пор, как вы начали пользоваться Discguise</string>
     <string name="replay_you_listened">Вы слушали</string>
     <string name="replay_your_top_artists">Ваши любимые исполнители</string>
     <string name="replay_your_top_songs">Ваши популярные песни</string>
@@ -2434,8 +2434,8 @@
     <string name="export_format_m3u8_detail">Для других плееров и приложений. Потоковые песни сохраняются как ссылки YouTube Music.</string>
     <string name="export_format_xspf">XSPF</string>
     <string name="export_format_xspf_detail">Открытый формат XML с названиями, исполнителями и альбомами, который поддерживают плееры вроде VLC.</string>
-    <string name="export_format_auden">Auden</string>
-    <string name="export_format_auden_detail">Собственный формат Auden. Точно сохраняет потоковые песни, поэтому при обратном импорте ничего не теряется.</string>
+    <string name="export_format_auden">Discguise</string>
+    <string name="export_format_auden_detail">Собственный формат Discguise. Точно сохраняет потоковые песни, поэтому при обратном импорте ничего не теряется.</string>
     <string name="whats_new_update">Что нового в этом обновлении</string>
     <string name="whats_new_none">Для этой версии нет заметок.</string>
     <string name="music_backup">Резервная копия музыки</string>
@@ -2479,10 +2479,10 @@
     <string name="playlist_description_hint">Для чего он, для кого…</string>
     <string name="about_playlist">О плейлисте</string>
     <string name="storage_overall">Всего</string>
-    <string name="storage_legend_auden">Auden</string>
+    <string name="storage_legend_auden">Discguise</string>
     <string name="storage_legend_other">Всё остальное</string>
     <string name="storage_free">Свободно: %1$s</string>
-    <string name="storage_uses">Auden использует %1$s · %2$s</string>
+    <string name="storage_uses">Discguise использует %1$s · %2$s</string>
     <string name="storage_legend_database">База данных</string>
     <string name="storage_legend_app_data">Данные приложения</string>
     <string name="storage_hint_cache">Кэш песен и изображений занимает %1$s. Очистка кэша — самый быстрый способ освободить место.</string>
@@ -2524,21 +2524,21 @@
     <string name="apple_music">Apple Music</string>
     <string name="tidal">Tidal</string>
     <string name="sign_in_to">Войти в %1$s</string>
-    <string name="sign_in_to_import_hint">Войдите так же, как на сайте сервиса. Auden прочитает оттуда вашу библиотеку.</string>
+    <string name="sign_in_to_import_hint">Войдите так же, как на сайте сервиса. Discguise прочитает оттуда вашу библиотеку.</string>
     <string name="disconnect_service">Отключить %1$s</string>
     <string name="connections">Подключения</string>
     <string name="connected_as">Подключено как %1$s</string>
-    <string name="auden_account">Аккаунт Auden</string>
+    <string name="auden_account">Аккаунт Discguise</string>
     <string name="account_sheet_account_sub">Данные аккаунта, интеграции и настройки</string>
     <string name="playback_statistics">Статистика воспроизведения</string>
-    <string name="auden_settings">Настройки Auden</string>
+    <string name="auden_settings">Настройки Discguise</string>
     <string name="about_this_version">О версии</string>
     <string name="show_library_stats">Баннер статистики в библиотеке</string>
     <string name="edit_pinned">Изменить закреплённое</string>
     <string name="edit_sections">Изменить разделы</string>
     <string name="profile_default_name">Я</string>
     <string name="profile_header">Ваш профиль</string>
-    <string name="profile_name_footer">Имя, которое увидят участники вечеринок и подключения. Это имя профиля Auden; вход в другие сервисы его не меняет.</string>
+    <string name="profile_name_footer">Имя, которое увидят участники вечеринок и подключения. Это имя профиля Discguise; вход в другие сервисы его не меняет.</string>
     <string name="profile_name_footer_room">Имя, которое увидят участники вечеринок и подключения. При его изменении также изменится комната, в которой ваши устройства находят друг друга в сети.</string>
     <string name="profile_photo">Фото</string>
     <string name="profile_photo_none">Выберите фото из галереи. Оно останется на этом устройстве.</string>
@@ -2547,7 +2547,7 @@
     <string name="refresh_from_origin">Обновить из источника</string>
     <string name="refresh_reading">Чтение источника…</string>
     <string name="refresh_error_gone">Этот плейлист больше не существует.</string>
-    <string name="refresh_error_no_origin">Плейлист создан в Auden, у него нет источника для обновления.</string>
+    <string name="refresh_error_no_origin">Плейлист создан в Discguise, у него нет источника для обновления.</string>
     <string name="refresh_error_likes_list">Это копия понравившихся песен. Перенесите их как отметки «Нравится» с помощью функции переноса музыки.</string>
     <string name="refresh_error_no_listing">Spotify не предоставляет список песен альбома, поэтому обновить этот альбом нельзя.</string>
     <string name="refresh_error_not_connected">Подключите %1$s в разделе переноса музыки, чтобы обновить этот плейлист.</string>
@@ -2571,7 +2571,7 @@
     <string name="refresh_error_generic">Не удалось обновить плейлист. Повторите попытку позже.</string>
     <string name="refresh_mark_synced">Отметить как актуальный</string>
     <string name="home_empty_title">Пока нечего показать</string>
-    <string name="home_empty_body">Главная страница формируется на основе прослушиваний в Auden. Послушайте несколько песен или перенесите музыку из YouTube Music или Spotify.</string>
+    <string name="home_empty_body">Главная страница формируется на основе прослушиваний в Discguise. Послушайте несколько песен или перенесите музыку из YouTube Music или Spotify.</string>
     <string name="liked_music">Понравившаяся музыка</string>
     <string name="library_section_empty">Здесь пока пусто. Перенесите музыку из YouTube Music или Spotify через раздел переноса в меню аккаунта.</string>
     <string name="home_recents_title">Недавно воспроизведено</string>
@@ -2645,17 +2645,17 @@
     <string name="drive_device_synced">Синхронизировано %1$s</string>
     <string name="drive_devices_checking">Поиск устройств…</string>
     <string name="drive_devices_failed">Не удалось загрузить устройства: %1$s</string>
-    <string name="drive_devices_footer">Прослушивания со всех устройств суммируются в Auden Stats. Нажмите на устройство, чтобы удалить его резервную копию.</string>
+    <string name="drive_devices_footer">Прослушивания со всех устройств суммируются в Discguise Stats. Нажмите на устройство, чтобы удалить его резервную копию.</string>
     <string name="drive_devices_header">Устройства</string>
     <string name="drive_devices_none">В этом аккаунте пока нет устройств</string>
     <string name="drive_devices_none_other">В этом аккаунте пока нет других устройств</string>
     <string name="drive_devices_title">Копировать или восстановить как</string>
     <string name="drive_forked_notice">Другой телефон был восстановлен как это устройство, поэтому этот телефон теперь синхронизируется как %1$s.</string>
     <string name="drive_new_device">Копировать как новое устройство</string>
-    <string name="drive_new_device_footer">Прослушивания на этом телефоне остаются отдельным устройством. Прослушивания других ваших устройств добавляются к ним в Auden Stats.</string>
+    <string name="drive_new_device_footer">Прослушивания на этом телефоне остаются отдельным устройством. Прослушивания других ваших устройств добавляются к ним в Discguise Stats.</string>
     <string name="drive_remove_confirm_title">Удалить резервную копию %1$s?</string>
-    <string name="drive_remove_confirm_body">Его копия будет удалена из Google Диска, а его прослушивания исчезнут из Auden Stats на всех ваших устройствах. Это нельзя отменить.</string>
-    <string name="drive_delete_mine_body">Резервная копия этого телефона будет удалена из Google Диска, а автосинхронизация отключена. Auden Stats на этом телефоне сохранят всё, а «Синхронизировать» создаст новую копию.</string>
+    <string name="drive_remove_confirm_body">Его копия будет удалена из Google Диска, а его прослушивания исчезнут из Discguise Stats на всех ваших устройствах. Это нельзя отменить.</string>
+    <string name="drive_delete_mine_body">Резервная копия этого телефона будет удалена из Google Диска, а автосинхронизация отключена. Discguise Stats на этом телефоне сохранят всё, а «Синхронизировать» создаст новую копию.</string>
     <string name="drive_rename">Переименовать</string>
     <string name="drive_rename_title">Переименовать этот телефон</string>
     <string name="drive_rename_message">Другие ваши устройства будут показывать этот телефон под этим именем.</string>
@@ -2676,8 +2676,8 @@
     <string name="drive_this_phone_subtitle">Устройство, как которое этот телефон создаёт копию</string>
     <string name="drive_restore_confirm_title">Восстановить как %1$s?</string>
     <string name="drive_restore_confirm_body">Этот телефон станет %1$s. Его история прослушивания и настройки заменят данные этого телефона, и теперь он будет синхронизироваться как %1$s. Данные входа не включены.</string>
-    <string name="drive_disconnect_confirm_body">Синхронизация остановится. Всё на Диске сохранится, а прослушивания других устройств исчезнут из Auden Stats на этом телефоне до повторного подключения.</string>
-    <string name="drive_backup_row_subtitle">Копирование и синхронизация Auden Stats между устройствами</string>
+    <string name="drive_disconnect_confirm_body">Синхронизация остановится. Всё на Диске сохранится, а прослушивания других устройств исчезнут из Discguise Stats на этом телефоне до повторного подключения.</string>
+    <string name="drive_backup_row_subtitle">Копирование и синхронизация Discguise Stats между устройствами</string>
     <string name="drive_over_cellular">Синхронизировать по мобильной сети</string>
     <string name="drive_over_cellular_subtitle">Если выключено, автосинхронизация ждёт Wi-Fi</string>
     <string name="automix_art_transition">Переход обложек</string>
@@ -2686,10 +2686,10 @@
     <string name="automix_mini_art_transition_subtitle">Показывает переходы обложек в мини-плеере во время AutoMix.</string>
     <string name="show_best_part">Кнопка «Лучший момент»</string>
     <string name="show_best_part_subtitle">Кнопка на обложке, которая переходит к самому переслушиваемому моменту песни</string>
-    <string name="replay_year_open">Открыть Auden Rewind %1$s</string>
+    <string name="replay_year_open">Открыть Discguise Rewind %1$s</string>
     <string name="replay_year_building">Собираем ваш год…</string>
     <string name="replay_year_opener_start">Ваш</string>
-    <string name="replay_year_opener_end">в Auden</string>
+    <string name="replay_year_opener_end">в Discguise</string>
     <string name="replay_year_opener_detail">Давайте вспомним, что вы слушали.</string>
     <string name="replay_year_minutes_start">В этом году вы слушали музыку</string>
     <plurals name="replay_year_minutes_word">
@@ -2803,7 +2803,7 @@
     <string name="library_notice_separate">Вернуть раздельные папки</string>
     <string name="library_notice_title">Теперь «Загрузки» объединяют всё</string>
     <string name="library_notice_h1">Создано для офлайн-режима</string>
-    <string name="library_notice_t1">Без интернета Auden — локальный плеер: всё, что играет, под рукой.</string>
+    <string name="library_notice_t1">Без интернета Discguise — локальный плеер: всё, что играет, под рукой.</string>
     <string name="library_notice_h2">Исполнители и альбомы — на своём месте</string>
     <string name="library_notice_t2">Переключателя исполнителей и альбомов в «Загрузках» больше нет: офлайн-режим сам сохраняет их в соответствующих разделах медиатеки.</string>
     <string name="library_notice_h3">Вы решаете, что показывать</string>
@@ -2851,7 +2851,7 @@
     <string name="proxy_auth_failed">Прокси отклонил имя пользователя или пароль.</string>
     <string name="proxy_credentials_hint">Только если прокси их запрашивает. Пароль хранится на этом устройстве в зашифрованном виде.</string>
     <string name="proxy_enable">Использовать прокси</string>
-    <string name="proxy_enable_subtitle">Отправлять сетевые запросы Auden через указанный ниже прокси.</string>
+    <string name="proxy_enable_subtitle">Отправлять сетевые запросы Discguise через указанный ниже прокси.</string>
     <string name="proxy_host">Хост</string>
     <string name="proxy_host_hint">proxy.example.com или 192.0.2.10</string>
     <string name="proxy_host_required">Введите хост прокси.</string>
@@ -2872,7 +2872,7 @@
     <string name="proxy_protocol_socks5">SOCKS5</string>
     <string name="proxy_reset">Сбросить</string>
     <string name="proxy_save">Сохранить</string>
-    <string name="proxy_subtitle">Направлять Auden через прокси HTTP, HTTPS или SOCKS5.</string>
+    <string name="proxy_subtitle">Направлять Discguise через прокси HTTP, HTTPS или SOCKS5.</string>
     <string name="proxy_test">Проверить подключение</string>
     <string name="proxy_test_failed">Не удалось подключиться: %1$s</string>
     <string name="proxy_test_ok">Подключено.</string>
@@ -2934,7 +2934,7 @@
     <string name="integration_use">Use %1$s</string>
     <string name="integration_change_token">Change the token</string>
     <string name="ytmusic_listens">Sync what you listen to</string>
-    <string name="ytmusic_listens_subtitle">The songs you play in Auden count in your YouTube Music history</string>
+    <string name="ytmusic_listens_subtitle">The songs you play in Discguise count in your YouTube Music history</string>
     <string name="ytmusic_options_footer">It counts from when you turn it on. Local files that YouTube Music doesn\'t have are left out.</string>
     <string name="profile_edit">Edit profile</string>
     <string name="glass_style">Тип стекла</string>

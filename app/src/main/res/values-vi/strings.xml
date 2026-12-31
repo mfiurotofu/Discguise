@@ -112,10 +112,10 @@
     <string name="dolby_atmos_open_failed">Không thể mở cài đặt Dolby Atmos</string>
     <string name="update_available">Có bản cập nhật mới: v%1$s</string>
     <string name="software_update">Cập nhật phần mềm</string>
-    <string name="update_available_body">Auden %1$s đã sẵn sàng để tải xuống.</string>
-    <string name="update_downloading_body">Đang tải xuống Auden %1$s…</string>
-    <string name="update_ready_body">Auden %1$s đã sẵn sàng để cài đặt.</string>
-    <string name="update_failed_body">Không thể tải xuống Auden %1$s.</string>
+    <string name="update_available_body">Discguise %1$s đã sẵn sàng để tải xuống.</string>
+    <string name="update_downloading_body">Đang tải xuống Discguise %1$s…</string>
+    <string name="update_ready_body">Discguise %1$s đã sẵn sàng để cài đặt.</string>
+    <string name="update_failed_body">Không thể tải xuống Discguise %1$s.</string>
     <string name="download_now">Tải ngay</string>
     <string name="install_now">Cài đặt ngay</string>
     <string name="later">Để sau</string>
@@ -133,7 +133,7 @@
     <string name="personalized_recommendations">Nhận các đề xuất dành riêng cho bạn</string>
     <string name="play_next">Phát tiếp theo</string>
     <string name="queue">Hàng đợi</string>
-    <string name="source_unrecognised">Auden không nhận dạng được liên kết đó</string>
+    <string name="source_unrecognised">Discguise không nhận dạng được liên kết đó</string>
     <string name="source_already_added">Đã được thêm dưới tên %1$s</string>
     <string name="source_setup_required">Nhấn để hoàn tất thiết lập</string>
     <string name="source_skipped_by_quality">Không dùng trên %1$s · chất lượng được đặt thành %2$s</string>
@@ -150,7 +150,7 @@
     <string name="widget_previous">Trước</string>
     <string name="widget_artwork">Ảnh bìa album</string>
     <string name="widget_nothing_played">Chưa phát bài nào</string>
-    <string name="widget_open_bitchord">Mở Auden</string>
+    <string name="widget_open_bitchord">Mở Discguise</string>
     <string name="widget_preview_title">Tên bài hát</string>
     <string name="widget_preview_artist">Nghệ sĩ</string>
     <string name="widget_pill_label">Đang phát 4×1</string>
@@ -184,7 +184,7 @@
     <string name="cancel_all">Hủy tất cả</string>
     <string name="language">Ngôn ngữ</string>
     <string name="app_language">Ngôn ngữ ứng dụng</string>
-    <string name="app_language_description">Chọn ngôn ngữ sử dụng trong Auden.</string>
+    <string name="app_language_description">Chọn ngôn ngữ sử dụng trong Discguise.</string>
     <string name="english">Tiếng Anh</string>
     <string name="spanish">Tiếng Tây Ban Nha</string>
     <string name="french">Tiếng Pháp</string>
@@ -293,10 +293,10 @@
     <string name="beta">Bản thử nghiệm</string>
     <string name="refresh_rate">Tần số quét</string>
     <string name="high_performance_before_enabling">Trước khi bật</string>
-    <string name="high_performance_battery_warning">Trước tiên hãy đặt mức sử dụng pin của Auden thành Không hạn chế. Tần số quét cao hơn sử dụng nhiều pin, CPU và GPU hơn, đồng thời có thể làm thiết bị ấm lên.</string>
+    <string name="high_performance_battery_warning">Trước tiên hãy đặt mức sử dụng pin của Discguise thành Không hạn chế. Tần số quét cao hơn sử dụng nhiều pin, CPU và GPU hơn, đồng thời có thể làm thiết bị ấm lên.</string>
     <string name="open_battery_settings">Mở cài đặt pin</string>
     <string name="enable_high_performance_title">Bật chế độ hiệu năng cao?</string>
-    <string name="enable_high_performance_confirmation">Chỉ bật nếu mức sử dụng pin của Auden được đặt thành Không hạn chế. Android vẫn có thể giới hạn tần số quét khi thiết bị nóng hoặc pin yếu.</string>
+    <string name="enable_high_performance_confirmation">Chỉ bật nếu mức sử dụng pin của Discguise được đặt thành Không hạn chế. Android vẫn có thể giới hạn tần số quét khi thiết bị nóng hoặc pin yếu.</string>
     <string name="enable">Bật</string>
     <string name="not_yet">Chưa bật</string>
     <string name="activity">Hoạt động</string>
@@ -307,7 +307,7 @@
     <string name="activity_playing">Đang phát</string>
     <string name="activity_watching">Đang xem</string>
     <string name="add_addon">Thêm tiện ích mở rộng</string>
-    <string name="add_addon_detail">Trỏ Auden tới máy chủ tiện ích bạn tự lưu trữ hoặc được chia sẻ liên kết</string>
+    <string name="add_addon_detail">Trỏ Discguise tới máy chủ tiện ích bạn tự lưu trữ hoặc được chia sẻ liên kết</string>
     <string name="add_to_queue">Thêm vào hàng đợi</string>
     <string name="after_this_song">Sau bài hát này</string>
     <string name="always_on">Luôn bật</string>
@@ -333,7 +333,7 @@
     <string name="discord_presence_footer">Thẻ sẽ cập nhật khi bài hát, vị trí phát hoặc trạng thái phát thay đổi. Thẻ sẽ biến mất khi dừng phát.</string>
     <string name="discord_show_audio_quality">Hiển thị chất lượng âm thanh</string>
     <string name="discord_show_audio_quality_subtitle">Thông số Hi-Res, lossless và Dolby trên thẻ trạng thái</string>
-    <string name="discord_sign_in_footer">Đăng nhập sẽ mở trang đăng nhập của Discord. Không có thông tin nào được nhập vào Auden.</string>
+    <string name="discord_sign_in_footer">Đăng nhập sẽ mở trang đăng nhập của Discord. Không có thông tin nào được nhập vào Discguise.</string>
     <string name="discord_token">Token Discord</string>
     <string name="discord_token_description">Dán mã token tài khoản Discord của bạn. Token được mã hóa an toàn trên thiết bị này và chỉ được gửi đến Discord.</string>
     <string name="discord_token_rejected">Discord đã từ chối token đó.</string>
@@ -447,7 +447,7 @@
     <string name="max_delay_subtitle">Độ trễ scrobble tối đa tính bằng giây</string>
     <string name="min_song_duration">Thời lượng bài hát tối thiểu</string>
     <string name="min_song_duration_subtitle">Các bài hát ngắn hơn sẽ không được scrobble</string>
-    <string name="addon_url_description">Dán URL của tiện ích mở rộng — đường dẫn gốc hoặc manifest.json. Auden sẽ đọc các mục có thể tìm kiếm và phát, sau đó yêu cầu bản nhạc qua giao thức HTTP tiêu chuẩn.</string>
+    <string name="addon_url_description">Dán URL của tiện ích mở rộng — đường dẫn gốc hoặc manifest.json. Discguise sẽ đọc các mục có thể tìm kiếm và phát, sau đó yêu cầu bản nhạc qua giao thức HTTP tiêu chuẩn.</string>
     <string name="monthly_listeners">%1$s người nghe hàng tháng</string>
     <string name="name">Tên</string>
     <string name="no_playlists_yet">Chưa có danh sách phát nào. Dùng hàng bên trên để tạo danh sách phát.</string>
@@ -501,7 +501,7 @@
     <string name="sleep_timer_custom">Tùy chỉnh</string>
     <string name="start_sleep_timer">Bắt đầu hẹn giờ</string>
     <string name="sources_no_lossless">Không có nguồn nào được bật có thể cung cấp âm thanh Lossless. Hãy thêm tiện ích mở rộng để phát các tệp Lossless mà không cần chuyển mã.</string>
-    <string name="sources_order_footer">Nếu một nguồn không có bản nhạc hoặc không thể kết nối, Auden sẽ thử nguồn tiếp theo. Các nguồn nằm trên YouTube có thể thay thế bản ghi âm của YouTube khi tìm được phiên bản tốt hơn.</string>
+    <string name="sources_order_footer">Nếu một nguồn không có bản nhạc hoặc không thể kết nối, Discguise sẽ thử nguồn tiếp theo. Các nguồn nằm trên YouTube có thể thay thế bản ghi âm của YouTube khi tìm được phiên bản tốt hơn.</string>
     <string name="sources_order_header">Các nguồn nhạc, được thử theo thứ tự này</string>
     <string name="sources_quality_capped">Kết nối này được đặt dưới chất lượng Cao, vì vậy luồng phát sẽ được chuyển mã để phù hợp giới hạn đó. Việc tải xuống không bị ảnh hưởng.</string>
     <string name="sources_subtitle">Nguồn cung cấp âm thanh và thứ tự ưu tiên</string>
@@ -538,10 +538,10 @@
         <item quantity="other">%1$d phút</item>
     </plurals>
     <string name="biggest_day_note">Ngày bạn nghe nhiều nhất là %1$s với %2$s thời gian nghe.</string>
-    <string name="close_stats">Đóng Auden Stats</string>
-    <string name="close_rewind">Đóng Auden Rewind</string>
+    <string name="close_stats">Đóng Discguise Stats</string>
+    <string name="close_rewind">Đóng Discguise Rewind</string>
     <string name="couldnt_draw_picture">Không thể tạo hình ảnh</string>
-    <string name="default_replay_holder">Người nghe Auden</string>
+    <string name="default_replay_holder">Người nghe Discguise</string>
     <string name="different_albums">Album khác nhau</string>
     <string name="genres_pending">Các thể loại sẽ xuất hiện khi lịch sử nghe nhạc của bạn nhiều hơn</string>
     <string name="hour_am">%1$d SA</string>
@@ -559,7 +559,7 @@
     <string name="minutes_listened">Số phút đã nghe</string>
     <string name="minutes_short">%1$d phút</string>
     <string name="not_enough_listening">Chưa có đủ dữ liệu nghe nhạc</string>
-    <string name="not_enough_this_month">Hãy nghe thêm vài bài hát trong tháng này để mở khóa Auden Stats.</string>
+    <string name="not_enough_this_month">Hãy nghe thêm vài bài hát trong tháng này để mở khóa Discguise Stats.</string>
     <string name="pinned">Đã ghim</string>
     <string name="replay_across"> trên </string>
     <string name="replay_album_end"> đã thu hút sự chú ý của bạn.</string>
@@ -568,7 +568,7 @@
     <string name="replay_artist_end"> liên tục quay trở lại.</string>
     <string name="replay_artist_focus">Một nghệ sĩ</string>
     <string name="replay_artist_start">Suốt cả tháng, </string>
-    <string name="replay_empty_description">Hãy nghe thêm một chút và lịch sử nghe của bạn sẽ xuất hiện trong Auden Stats.</string>
+    <string name="replay_empty_description">Hãy nghe thêm một chút và lịch sử nghe của bạn sẽ xuất hiện trong Discguise Stats.</string>
     <string name="replay_genre_end"> đã định hình gu âm nhạc của bạn.</string>
     <string name="replay_genre_focus">Thể loại của bạn</string>
     <string name="replay_genre_start">Cùng nhau, </string>
@@ -591,11 +591,11 @@
     <string name="replay_summary_start">Gu âm nhạc của bạn mang phong cách </string>
     <string name="saved">Đã lưu</string>
     <string name="saved_bang">Đã lưu!</string>
-    <string name="share_my_stats">Chia sẻ Auden Stats của tôi</string>
-    <string name="share_my_rewind">Chia sẻ Auden Rewind của tôi</string>
+    <string name="share_my_stats">Chia sẻ Discguise Stats của tôi</string>
+    <string name="share_my_rewind">Chia sẻ Discguise Rewind của tôi</string>
     <string name="share_your_lyrics">Gửi thẻ lời bài hát</string>
-    <string name="share_your_stats">Chia sẻ Auden Stats của bạn</string>
-    <string name="share_your_rewind">Chia sẻ Auden Rewind của bạn</string>
+    <string name="share_your_stats">Chia sẻ Discguise Stats của bạn</string>
+    <string name="share_your_rewind">Chia sẻ Discguise Rewind của bạn</string>
     <string name="tap_share_for_picture">Nhấn Chia sẻ để tạo hình ảnh</string>
     <string name="top_album">Album hàng đầu</string>
     <string name="top_artist">Nghệ sĩ hàng đầu</string>
@@ -605,8 +605,8 @@
     <string name="your_biggest_day">Ngày nghe nhiều nhất: %1$s</string>
     <string name="your_listening_experience">Trải nghiệm nghe nhạc của bạn</string>
     <string name="your_lyrics_card">Thẻ lời bài hát của bạn</string>
-    <string name="your_stats">Auden Stats của bạn</string>
-    <string name="your_rewind">Auden Rewind của bạn</string>
+    <string name="your_stats">Discguise Stats của bạn</string>
+    <string name="your_rewind">Discguise Rewind của bạn</string>
     <plurals name="replay_artist_count">
         <item quantity="one">%1$s nghệ sĩ</item>
         <item quantity="other">%1$s nghệ sĩ</item>
@@ -640,7 +640,7 @@
     <string name="webdav_subtitle">Nhạc trên máy chủ của bạn</string>
     <string name="webdav_not_configured">Kết nối máy chủ trong mục Nguồn</string>
     <string name="webdav_empty">Không tìm thấy tệp âm thanh nào trên máy chủ WebDAV. Kiểm tra URL trong Cài đặt.</string>
-    <string name="webdav_description">Trỏ Auden tới thư mục nhạc WebDAV — thư mục Music trên Nextcloud của bạn hoặc bất kỳ máy chủ nào hỗ trợ WebDAV.</string>
+    <string name="webdav_description">Trỏ Discguise tới thư mục nhạc WebDAV — thư mục Music trên Nextcloud của bạn hoặc bất kỳ máy chủ nào hỗ trợ WebDAV.</string>
     <string name="webdav_server_url">URL máy chủ</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Ngắt kết nối</string>
@@ -657,7 +657,7 @@
     <string name="smb_subtitle">Nhạc trên thư mục chia sẻ</string>
     <string name="smb_not_configured">Kết nối thư mục chia sẻ trong mục Nguồn</string>
     <string name="smb_empty">Không tìm thấy tệp âm thanh nào trên thư mục chia sẻ SMB. Kiểm tra máy chủ trong mục Nguồn.</string>
-    <string name="smb_description">Trỏ Auden tới thư mục nhạc chia sẻ — NAS hoặc máy Windows hỗ trợ SMB.</string>
+    <string name="smb_description">Trỏ Discguise tới thư mục nhạc chia sẻ — NAS hoặc máy Windows hỗ trợ SMB.</string>
     <string name="smb_server_hint">nas.local hoặc 192.168.1.10:4445</string>
     <string name="smb_share_hint">Tên share, ví dụ Music</string>
     <string name="smb_folder_hint">Thư mục trong share, ví dụ media/music (không bắt buộc)</string>
@@ -689,7 +689,7 @@
     <string name="song_cache_large_subtitle">Lưu tối đa %1$s âm thanh đã tải trên ổ đĩa. Tùy chọn này có thể chiếm dung lượng đáng kể trong bộ nhớ trống của bạn.</string>
     <string name="song_cache_limit_subtitle">Lưu trữ âm thanh đã tải trên đĩa để tua nhanh và phát lại tức thì</string>
     <string name="replay_genres_enabled_subtitle">Hỏi Last.fm về thể loại của nghệ sĩ. Chỉ tên nghệ sĩ được gửi đi.</string>
-    <string name="replay_genres_disabled_subtitle">Biểu đồ thể loại Auden Stats sẽ ẩn khi tắt tùy chọn này</string>
+    <string name="replay_genres_disabled_subtitle">Biểu đồ thể loại Discguise Stats sẽ ẩn khi tắt tùy chọn này</string>
     <string name="swipe_plays_next">Vuốt bài hát để phát tiếp theo</string>
     <string name="swipe_adds_to_queue">Khi tắt, vuốt sẽ thêm bài hát vào cuối hàng đợi</string>
     <string name="import_backup_warning">Thao tác này sẽ thay thế cài đặt, lịch sử nghe, danh sách phát và thư viện nhạc cục bộ trên thiết bị bằng nội dung của tệp. Hãy xuất dữ liệu hiện tại trước nếu bạn muốn giữ lại.</string>
@@ -804,7 +804,7 @@
 
     <string name="auto_login_title">Đăng nhập YouTube trên điện thoại</string>
 
-    <string name="auto_login_subtitle">Mở Auden trên điện thoại để đăng nhập</string>
+    <string name="auto_login_subtitle">Mở Discguise trên điện thoại để đăng nhập</string>
 
     <string name="auto_empty_recents_title">Chưa phát bài nào gần đây</string>
 
@@ -852,7 +852,7 @@
 
     <string name="smart_version_alignment_subtitle">Phân tích dạng sóng để khớp chính xác thời điểm phát tương ứng</string>
 
-    <string name="equalizer_footer">Auden điều chỉnh âm thanh trước khi gửi đến hệ thống.</string>
+    <string name="equalizer_footer">Discguise điều chỉnh âm thanh trước khi gửi đến hệ thống.</string>
 
     <string name="equalizer_dynamic">Động</string>
 
@@ -895,7 +895,7 @@
 
     <string name="system_equalizer_subtitle">Bảng điều khiển riêng của thiết bị</string>
 
-    <string name="system_equalizer_footer">Chạy sau bộ chỉnh âm Auden và áp dụng cho toàn bộ phiên âm thanh. Bật cả hai sẽ dùng cả hai.</string>
+    <string name="system_equalizer_footer">Chạy sau bộ chỉnh âm Discguise và áp dụng cho toàn bộ phiên âm thanh. Bật cả hai sẽ dùng cả hai.</string>
 
     <string name="eq_preset_flat">Phẳng</string>
 
@@ -1077,7 +1077,7 @@
 
     <string name="copy_code">Sao chép mã</string>
 
-    <string name="listen_together_share_text">Nghe nhạc cùng tôi trên Auden — mã phòng %1$s</string>
+    <string name="listen_together_share_text">Nghe nhạc cùng tôi trên Discguise — mã phòng %1$s</string>
 
     <string name="listen_together_now_playing">Đang phát</string>
 
@@ -1269,7 +1269,7 @@
     <string name="app_icon_default">Mặc định</string>
     <string name="show_queue_history">Hiện lịch sử hàng đợi</string>
     <string name="show_queue_history_subtitle">Hiện tối đa 25 bài đã phát phía trên “Đang phát” trong hàng đợi</string>
-    <string name="not_enough_this_week">Hãy nghe thêm vài bài trong tuần này để mở khóa Auden Stats.</string>
+    <string name="not_enough_this_week">Hãy nghe thêm vài bài trong tuần này để mở khóa Discguise Stats.</string>
     <string name="replay_artist_start_week">Suốt cả tuần, </string>
     <string name="replay_songs_end_week"> đã lấp đầy tuần của bạn.</string>
     <string name="replay_summary_end_week">tuần</string>
@@ -1278,7 +1278,7 @@
     <string name="replay_period_monthly">Tháng</string>
     <string name="replay_period_yearly">Năm</string>
     <string name="replay_period_lifetime">Mọi lúc</string>
-    <string name="onboarding_title">Hàng triệu bài hát, phát trực tuyến trên Auden</string>
+    <string name="onboarding_title">Hàng triệu bài hát, phát trực tuyến trên Discguise</string>
     <string name="onboarding_name_prompt">Chúng tôi nên gọi bạn là gì?</string>
     <string name="onboarding_name_hint">Tên của bạn</string>
     <string name="onboarding_name_footer">Bạn bè sẽ thấy tên này khi bạn dùng Nghe cùng nhau. Bạn có thể đổi sau trong Cài đặt.</string>
@@ -1287,7 +1287,7 @@
     <string name="onboarding_sign_in_google">Đăng nhập bằng Google</string>
     <string name="onboarding_skip_sign_in">Bỏ qua đăng nhập</string>
     <string name="onboarding_back">Quay lại</string>
-    <string name="wear_os_section">Auden cho Wear OS</string>
+    <string name="wear_os_section">Discguise cho Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">Đồng hồ của bạn</string>
     <string name="wear_os_value_none">Không có đồng hồ</string>
@@ -1297,7 +1297,7 @@
     <string name="wear_os_no_watch">Chưa kết nối đồng hồ nào</string>
     <string name="wear_os_no_watch_subtitle">Trước tiên hãy ghép nối đồng hồ Wear OS với điện thoại này trong ứng dụng đồng hành của đồng hồ.</string>
     <string name="wear_os_checking">Đang kiểm tra…</string>
-    <string name="wear_os_not_installed">Auden chưa có trên đồng hồ này</string>
+    <string name="wear_os_not_installed">Discguise chưa có trên đồng hồ này</string>
     <string name="wear_os_up_to_date">Mới nhất · %1$s</string>
     <string name="wear_os_update_available">Có bản cập nhật</string>
     <string name="wear_os_unknown">Đã cài đặt · không thể kiểm tra phiên bản</string>
@@ -1314,7 +1314,7 @@
     <string name="wear_os_searching">Đang tìm đồng hồ của bạn trên Wi-Fi…</string>
     <string name="wear_os_found">Đã tìm thấy đồng hồ của bạn</string>
     <string name="wear_os_pairing">Đang ghép nối…</string>
-    <string name="wear_os_installing">Đang cài Auden lên đồng hồ của bạn…</string>
+    <string name="wear_os_installing">Đang cài Discguise lên đồng hồ của bạn…</string>
     <string name="wear_os_installed">Đã cài đặt. Bạn có thể tắt lại Gỡ lỗi không dây.</string>
     <string name="wear_os_failed">Không thành công (%1$s). Hãy kiểm tra mã và thử lại.</string>
     <string name="wear_os_unsupported">Cài đặt trên đồng hồ cần điện thoại này chạy Android 11 trở lên.</string>
@@ -1338,7 +1338,7 @@
     <string name="export_playlist">Xuất danh sách phát…</string>
     <string name="export_as_m3u8">M3U8 (trình phát khác)</string>
     <string name="export_as_xspf">XSPF</string>
-    <string name="export_as_auden">Auden (giữ nguyên bài phát trực tuyến)</string>
+    <string name="export_as_auden">Discguise (giữ nguyên bài phát trực tuyến)</string>
     <string name="playlist_exported">Đã xuất danh sách phát</string>
     <string name="playlist_export_failed">Không thể xuất danh sách phát</string>
     <string name="playlist_import_failed">Không thể nhập tệp đó</string>
@@ -1369,7 +1369,7 @@
     <string name="copy_now_playing">Đang phát</string>
     <string name="copy_in_app_storage">Bộ nhớ ứng dụng</string>
     <string name="copy_found_on_device">Tìm thấy trên thiết bị này</string>
-    <string name="copy_downloaded_by_app">Được Auden tải xuống</string>
+    <string name="copy_downloaded_by_app">Được Discguise tải xuống</string>
     <string name="identifying_title">Nhận diện nhạc</string>
     <string name="identifying_starting">Đang tìm bài hát của bạn…</string>
     <string name="identifying_progress">%1$d trên %2$d</string>
@@ -1474,7 +1474,7 @@
     <string name="dj_theme_energy">Năng lượng</string>
     <string name="dj_theme_acoustic">Acoustic</string>
     <string name="dj_theme_favorites">Nhạc yêu thích của bạn</string>
-    <string name="dj_title">Auden DJ</string>
+    <string name="dj_title">Discguise DJ</string>
     <string name="dj_subtitle">Những set nhạc theo chủ đề từ thư viện của bạn, có lời dẫn giữa các set</string>
     <string name="dj_start">Bật DJ</string>
     <string name="dj_stop">Dừng DJ</string>
@@ -1523,8 +1523,8 @@
     <string name="font">Phông chữ</string>
     <string name="bit_perfect_output">Đầu ra bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Đầu ra bit-perfect đã sẵn sàng nên các cài đặt bị làm mờ sẽ được bỏ qua và các phiên bản Dolby Atmos không được yêu cầu. Chúng hoạt động lại khi ngắt kết nối DAC hoặc tắt chế độ này.</string>
-    <string name="bit_perfect_sheet_warning">Gửi bản nhạc đến DAC mà không thay đổi. Bộ chỉnh âm, chuẩn hóa âm lượng, chuyển bài mượt, Automix, tốc độ phát và âm lượng của Auden được bỏ qua.</string>
-    <string name="bit_perfect_mode_off_subtitle">Âm thanh đi qua bộ trộn của Android và các hiệu ứng của Auden.</string>
+    <string name="bit_perfect_sheet_warning">Gửi bản nhạc đến DAC mà không thay đổi. Bộ chỉnh âm, chuẩn hóa âm lượng, chuyển bài mượt, Automix, tốc độ phát và âm lượng của Discguise được bỏ qua.</string>
+    <string name="bit_perfect_mode_off_subtitle">Âm thanh đi qua bộ trộn của Android và các hiệu ứng của Discguise.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 mở DAC ở tần số và độ sâu bit của từng bản nhạc, không trộn và không lấy mẫu lại.</string>
     <string name="bit_perfect_requires_android_14">Yêu cầu Android 14 trở lên</string>
@@ -1532,13 +1532,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Dành cho máy nghe nhạc có DAC riêng. Mở đầu ra tai nghe hoặc line độc quyền ở tần số của từng bản nhạc. Không phải thiết bị nào cũng cho phép chế độ độc quyền.</string>
     <string name="bit_perfect_requires_android_8_1">Yêu cầu Android 8.1 trở lên</string>
     <string name="bit_perfect_mode_usb_direct">DAC USB (trình điều khiển trực tiếp)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">Auden tự điều khiển DAC trên mọi phiên bản Android và đặt âm lượng ngay trên DAC. Cần quyền USB. Có thể to hơn nhiều so với đầu ra thông thường.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Discguise tự điều khiển DAC trên mọi phiên bản Android và đặt âm lượng ngay trên DAC. Cần quyền USB. Có thể to hơn nhiều so với đầu ra thông thường.</string>
     <string name="dac_volume">Âm lượng DAC</string>
     <string name="dac_volume_subtitle">Đặt trên chính DAC; nhạc không bị co giãn mức tín hiệu</string>
     <string name="usb_allow_fixed_volume">Cho phép DAC không có điều khiển âm lượng</string>
     <string name="usb_allow_fixed_volume_subtitle">Nếu không, DAC như vậy sẽ phát qua đầu ra thông thường</string>
     <string name="usb_allow_fixed_volume_confirm_title">Phát ở mức tối đa?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Auden không thể đặt âm lượng cho loại DAC này, nên nó phát ở mức tối đa và chỉ núm vặn của chính DAC, nếu có, mới điều chỉnh độ to. Âm thanh có thể to đến mức nguy hiểm với tai nghe nhạy.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Discguise không thể đặt âm lượng cho loại DAC này, nên nó phát ở mức tối đa và chỉ núm vặn của chính DAC, nếu có, mới điều chỉnh độ to. Âm thanh có thể to đến mức nguy hiểm với tai nghe nhạy.</string>
     <string name="convert_for_limited_dac">Chuyển đổi cho DAC cấu hình thấp</string>
     <string name="convert_for_limited_dac_subtitle">Chuyển đổi các bản nhạc vượt giới hạn của DAC sang định dạng cao nhất của nó. Bản nhạc có thể mất nhiều thời gian hơn để bắt đầu và sẽ không bit-perfect so với bản gốc.</string>
     <string name="bit_perfect_confirm_title">Bật đầu ra bit-perfect?</string>
@@ -1649,8 +1649,8 @@
     <string name="export_format_m3u8_detail">Dành cho trình phát và ứng dụng khác. Bài hát phát trực tuyến sẽ được ghi thành liên kết YouTube Music.</string>
     <string name="export_format_xspf">XSPF</string>
     <string name="export_format_xspf_detail">Định dạng XML mở gồm tên, nghệ sĩ và album, được trình phát như VLC hỗ trợ.</string>
-    <string name="export_format_auden">Auden</string>
-    <string name="export_format_auden_detail">Tệp riêng của Auden. Giữ nguyên bài hát phát trực tuyến để khi nhập lại không mất dữ liệu.</string>
+    <string name="export_format_auden">Discguise</string>
+    <string name="export_format_auden_detail">Tệp riêng của Discguise. Giữ nguyên bài hát phát trực tuyến để khi nhập lại không mất dữ liệu.</string>
     <string name="dj_nav_tab">DJ</string>
     <string name="dj_nav_setting">DJ trên thanh điều hướng</string>
     <string name="dj_nav_setting_subtitle">Nút DJ ở giữa thanh điều hướng</string>
@@ -1687,7 +1687,7 @@
     <string name="metadata_repair_not_now">Để sau</string>
     <string name="metadata_repair_why_unsupported">Định dạng này không hỗ trợ ghi lại thẻ</string>
     <string name="metadata_repair_nothing">Không có tệp đã tải xuống nào cần sửa</string>
-    <string name="dj_home_title">Auden DJ</string>
+    <string name="dj_home_title">Discguise DJ</string>
     <string name="dj_home_subtitle">Các danh sách nhạc DJ tạo từ bài bạn nghe, lưu lại và bỏ quên</string>
     <string name="dj_home_loading">DJ đang xem qua bộ sưu tập nhạc của bạn…</string>
     <string name="dj_home_empty">Thêm nhạc vào thư viện để DJ tạo danh sách dành cho bạn.</string>
@@ -1985,8 +1985,8 @@
     <string name="tv_latest_release">Bản phát hành mới nhất</string>
     <string name="tv_top_songs">Bài hát nổi bật</string>
     <string name="tv_songs">Bài hát</string>
-    <string name="setup_welcome_title">Chào mừng đến với Auden</string>
-    <string name="setup_welcome_body">Âm nhạc theo cách của bạn. Hãy cá nhân hóa Auden.</string>
+    <string name="setup_welcome_title">Chào mừng đến với Discguise</string>
+    <string name="setup_welcome_body">Âm nhạc theo cách của bạn. Hãy cá nhân hóa Discguise.</string>
     <string name="setup_music_body">Nhập thư viện từ dịch vụ hoặc tệp khác, hoặc bắt đầu với thư viện mới. Bạn luôn có thể nhập sau.</string>
     <string name="setup_bring_music">Nhập nhạc của tôi</string>
     <string name="setup_bring_music_sub">Spotify, YouTube Music, bản sao lưu, tệp danh sách phát hoặc điện thoại này</string>
@@ -2004,30 +2004,30 @@
     <string name="setup_phone_music">Nhạc trên điện thoại này</string>
     <string name="setup_spotify">Spotify</string>
     <string name="setup_youtube">YouTube Music</string>
-    <string name="setup_backup">Bản sao lưu Auden</string>
+    <string name="setup_backup">Bản sao lưu Discguise</string>
     <string name="setup_backup_sub">Khôi phục cài đặt, thư viện, danh sách phát và lịch sử từ JSON</string>
     <string name="setup_playlist_file">Tệp danh sách phát</string>
-    <string name="setup_playlist_sub">M3U, M3U8, XSPF hoặc JSON danh sách phát của Auden</string>
+    <string name="setup_playlist_sub">M3U, M3U8, XSPF hoặc JSON danh sách phát của Discguise</string>
     <string name="setup_transfer_ready">Chọn nội dung muốn nhập</string>
     <string name="setup_transfer_likes">Bài hát đã thích</string>
     <string name="setup_transfer_import">Nhập mục đã chọn</string>
     <string name="setup_transfer_done">Xong</string>
-    <string name="setup_profile_title">Hồ sơ Auden của bạn</string>
+    <string name="setup_profile_title">Hồ sơ Discguise của bạn</string>
     <string name="setup_profile_body">Chọn tên bạn bè sẽ nhìn thấy. Ảnh đại diện không bắt buộc.</string>
     <string name="setup_photo_optional">Thêm ảnh đại diện (không bắt buộc)</string>
     <string name="setup_name_hint">Tên của bạn</string>
     <string name="setup_greeting">Chào mừng, %1$s</string>
     <string name="setup_greeting_body">Hồ sơ đã sẵn sàng. Bạn có thể đổi bất cứ lúc nào trong phần cài đặt.</string>
-    <string name="setup_preferences_title">Cá nhân hóa Auden</string>
+    <string name="setup_preferences_title">Cá nhân hóa Discguise</string>
     <string name="setup_preferences_body">Bạn có thể thay đổi các tùy chọn này sau.</string>
     <string name="setup_automix">Phối nhạc tự động</string>
-    <string name="setup_enter_auden">Vào Auden</string>
+    <string name="setup_enter_auden">Vào Discguise</string>
     <string name="setup_photo_failed">Không thể lưu ảnh đó. Hãy chọn ảnh khác.</string>
-    <string name="setup_transfer_wait">Quá trình chuyển có thể mất một lúc. Hãy để Auden mở cho đến khi hoàn tất.</string>
-    <string name="setup_transfer_done_body">Nhạc đã chọn đã sẵn sàng trong Auden.</string>
-    <string name="setup_done_title">Auden đã sẵn sàng, %1$s</string>
+    <string name="setup_transfer_wait">Quá trình chuyển có thể mất một lúc. Hãy để Discguise mở cho đến khi hoàn tất.</string>
+    <string name="setup_transfer_done_body">Nhạc đã chọn đã sẵn sàng trong Discguise.</string>
+    <string name="setup_done_title">Discguise đã sẵn sàng, %1$s</string>
     <string name="setup_done_body">Nhạc và hồ sơ của bạn đã được thiết lập. Hãy bắt đầu nghe khi sẵn sàng.</string>
-    <string name="setup_permission_declined">Bạn có thể cho phép truy cập nhạc sau trong phần cài đặt Android. Auden vẫn có thể bắt đầu với thư viện mới.</string>
+    <string name="setup_permission_declined">Bạn có thể cho phép truy cập nhạc sau trong phần cài đặt Android. Discguise vẫn có thể bắt đầu với thư viện mới.</string>
     <string name="cover_crop_title">Điều chỉnh ảnh bìa</string>
     <string name="cover_crop_hint">Kéo để đặt ảnh và chụm để thu phóng.</string>
     <string name="cover_updated">Đã cập nhật ảnh bìa</string>
@@ -2129,7 +2129,7 @@
     <string name="cover_bg_ripple">Gợn tròn</string>
     <string name="cover_palette">Bảng màu</string>
     <string name="cover_custom">Tùy chỉnh</string>
-    <string name="cover_stickers_auden">Auden</string>
+    <string name="cover_stickers_auden">Discguise</string>
     <string name="cover_stickers_vintage">Cổ điển</string>
     <string name="cover_stickers_future">Tương lai</string>
     <string name="cover_stickers_y2k">Y2K</string>
@@ -2141,7 +2141,7 @@
     <string name="flow_import_sub">Nhập từ tệp, YouTube Music hoặc Spotify</string>
     <string name="flow_save_to">Lưu vào</string>
     <string name="flow_dest_device">Thiết bị này</string>
-    <string name="flow_dest_device_sub">Lưu trong Auden, dùng được khi ngoại tuyến</string>
+    <string name="flow_dest_device_sub">Lưu trong Discguise, dùng được khi ngoại tuyến</string>
     <string name="flow_dest_yt">YouTube Music</string>
     <string name="flow_dest_yt_sub">Lưu vào tài khoản của bạn</string>
     <string name="flow_sign_in_needed">Đăng nhập YouTube Music để dùng tính năng này</string>
@@ -2208,13 +2208,13 @@
     <string name="settings_block_aq_downloads">Tải xuống</string>
     <string name="transfer_title">Chuyển nhạc của bạn</string>
     <string name="transfer_sources_header">Từ</string>
-    <string name="transfer_footer">Auden chỉ đọc dữ liệu từ dịch vụ khác và tạo bản sao riêng. Không có dữ liệu nào được gửi ngược lại hay đồng bộ, trừ khi bạn yêu cầu cập nhật danh sách phát.</string>
+    <string name="transfer_footer">Discguise chỉ đọc dữ liệu từ dịch vụ khác và tạo bản sao riêng. Không có dữ liệu nào được gửi ngược lại hay đồng bộ, trừ khi bạn yêu cầu cập nhật danh sách phát.</string>
     <string name="transfer_connect">Kết nối</string>
     <string name="transfer_connected">Đã kết nối</string>
     <string name="transfer_yt_music">YouTube Music</string>
     <string name="transfer_more_header">Cách khác</string>
     <string name="transfer_file_or_link">Từ tệp hoặc liên kết</string>
-    <string name="transfer_file_or_link_sub">Tệp M3U, XSPF hoặc Auden, hay liên kết YouTube Music</string>
+    <string name="transfer_file_or_link_sub">Tệp M3U, XSPF hoặc Discguise, hay liên kết YouTube Music</string>
     <string name="transfer_likes_running">Đang sao chép bài đã thích trên YouTube Music…</string>
     <string name="transfer_likes_incomplete">Sao chép bài đã thích trên YouTube Music chưa hoàn tất. Chọn mục Bài đã thích và chuyển lại.</string>
     <string name="transfer_loading">Đang đọc thư viện…</string>
@@ -2222,7 +2222,7 @@
     <string name="transfer_retry">Thử lại</string>
     <string name="transfer_choose_header">Nhập từ %1$s</string>
     <string name="transfer_likes">Bài đã thích</string>
-    <string name="transfer_likes_sub">Các bài bạn thích ở đó sẽ được thêm vào danh sách bài đã thích của Auden.</string>
+    <string name="transfer_likes_sub">Các bài bạn thích ở đó sẽ được thêm vào danh sách bài đã thích của Discguise.</string>
     <string name="transfer_playlists">Danh sách phát</string>
     <string name="transfer_albums">Album</string>
     <string name="transfer_artists">Nghệ sĩ</string>
@@ -2241,18 +2241,18 @@
     <string name="transfer_done_tally">Đã thêm %1$d, đã có %2$d, không tìm thấy %3$d</string>
     <string name="transfer_done_incomplete">Không thể đọc một số mục: %1$d. Bạn có thể chuyển lại sau.</string>
     <string name="transfer_done_button">Xong</string>
-    <string name="transfer_notice_title">Thư viện của bạn ở Auden</string>
-    <string name="transfer_notice_body">Auden không còn hiển thị thư viện YouTube Music trực tiếp và đã sao chép các bài bạn thích. Để nhập danh sách phát, album và nghệ sĩ, hãy chọn Chuyển nhạc của bạn.</string>
+    <string name="transfer_notice_title">Thư viện của bạn ở Discguise</string>
+    <string name="transfer_notice_body">Discguise không còn hiển thị thư viện YouTube Music trực tiếp và đã sao chép các bài bạn thích. Để nhập danh sách phát, album và nghệ sĩ, hãy chọn Chuyển nhạc của bạn.</string>
     <string name="transfer_notice_later">Để sau</string>
     <string name="transfer_podcasts">Podcast</string>
     <string name="transfer_start_count">Chuyển (%1$d)</string>
     <string name="transfer_running_percent">Đang chuyển %1$d%%</string>
     <string name="transfer_unit_of">%1$d trên %2$d</string>
     <string name="storage_overall">Tổng cộng</string>
-    <string name="storage_legend_auden">Auden</string>
+    <string name="storage_legend_auden">Discguise</string>
     <string name="storage_legend_other">Mọi nội dung khác</string>
     <string name="storage_free">Còn trống %1$s</string>
-    <string name="storage_uses">Auden dùng %1$s · %2$s</string>
+    <string name="storage_uses">Discguise dùng %1$s · %2$s</string>
     <string name="storage_measuring">Đang đo…</string>
     <string name="storage_legend_database">Cơ sở dữ liệu</string>
     <string name="storage_legend_app_data">Dữ liệu ứng dụng</string>
@@ -2292,7 +2292,7 @@
     <string name="refresh_from_origin">Cập nhật từ nguồn</string>
     <string name="refresh_reading">Đang đọc nguồn…</string>
     <string name="refresh_error_gone">Danh sách phát này không còn tồn tại.</string>
-    <string name="refresh_error_no_origin">Danh sách phát này được tạo trong Auden nên không có nguồn để cập nhật.</string>
+    <string name="refresh_error_no_origin">Danh sách phát này được tạo trong Discguise nên không có nguồn để cập nhật.</string>
     <string name="refresh_error_likes_list">Đây là bản sao các bài hát đã thích. Hãy nhập chúng dưới dạng bài đã thích trong mục Chuyển nhạc của bạn.</string>
     <string name="refresh_error_no_listing">Spotify không cung cấp danh sách bài hát của album nên không thể cập nhật album này.</string>
     <string name="refresh_error_not_connected">Kết nối %1$s trong mục Chuyển nhạc của bạn để cập nhật danh sách phát này.</string>
@@ -2316,7 +2316,7 @@
     <string name="replay_when_last_week">tuần trước</string>
     <string name="replay_when_week_of">tuần bắt đầu từ %1$s</string>
     <string name="replay_when_in">trong %1$s</string>
-    <string name="replay_when_all_time">kể từ khi bạn bắt đầu dùng Auden</string>
+    <string name="replay_when_all_time">kể từ khi bạn bắt đầu dùng Discguise</string>
     <string name="replay_you_listened">Bạn đã nghe</string>
     <string name="replay_your_top_artists">Nghệ sĩ được nghe nhiều nhất</string>
     <string name="replay_your_top_songs">Bài hát được nghe nhiều nhất</string>
@@ -2390,7 +2390,7 @@
     <string name="app_icon_red">Đỏ</string>
     <string name="app_icon_violet">Tím</string>
     <string name="app_icon_yellow">Vàng</string>
-    <string name="welcome_title_1">Auden mới.</string>
+    <string name="welcome_title_1">Discguise mới.</string>
     <string name="welcome_body_1">Diện mạo mới, âm nhạc vẫn vậy. Mọi điều bạn yêu thích trong thương hiệu thủy tinh mới.</string>
     <string name="welcome_title_2">Được tạo nên từ ánh sáng và thủy tinh.</string>
     <string name="welcome_body_2">Logo mới khúc xạ ánh sáng, có phiên bản sáng và tối phù hợp với chủ đề của bạn.</string>
@@ -2414,21 +2414,21 @@
     <string name="apple_music">Apple Music</string>
     <string name="tidal">Tidal</string>
     <string name="sign_in_to">Đăng nhập vào %1$s</string>
-    <string name="sign_in_to_import_hint">Đăng nhập như trên trang của dịch vụ đó. Auden sẽ đọc thư viện của bạn.</string>
+    <string name="sign_in_to_import_hint">Đăng nhập như trên trang của dịch vụ đó. Discguise sẽ đọc thư viện của bạn.</string>
     <string name="disconnect_service">Ngắt kết nối %1$s</string>
     <string name="connections">Kết nối</string>
     <string name="connected_as">Đã kết nối với tên %1$s</string>
-    <string name="auden_account">Tài khoản Auden</string>
+    <string name="auden_account">Tài khoản Discguise</string>
     <string name="account_sheet_account_sub">Thông tin tài khoản, tích hợp và cài đặt</string>
     <string name="playback_statistics">Thống kê phát nhạc</string>
-    <string name="auden_settings">Cài đặt Auden</string>
+    <string name="auden_settings">Cài đặt Discguise</string>
     <string name="about_this_version">Thông tin phiên bản này</string>
     <string name="show_library_stats">Biểu ngữ thống kê trong Thư viện</string>
     <string name="edit_pinned">Sửa mục đã ghim</string>
     <string name="edit_sections">Sửa các mục</string>
     <string name="profile_default_name">Tôi</string>
     <string name="profile_header">Hồ sơ của bạn</string>
-    <string name="profile_name_footer">Tên mọi người nhìn thấy trong phòng nghe và mục Kết nối. Đây là hồ sơ Auden của bạn; đăng nhập dịch vụ khác không làm thay đổi tên này.</string>
+    <string name="profile_name_footer">Tên mọi người nhìn thấy trong phòng nghe và mục Kết nối. Đây là hồ sơ Discguise của bạn; đăng nhập dịch vụ khác không làm thay đổi tên này.</string>
     <string name="profile_name_footer_room">Tên mọi người nhìn thấy trong phòng nghe và mục Kết nối. Đổi tên cũng làm thay đổi phòng để các thiết bị cùng mạng tìm thấy nhau.</string>
     <string name="profile_photo">Ảnh</string>
     <string name="profile_photo_none">Chọn ảnh từ thư viện. Ảnh chỉ lưu trên thiết bị này.</string>
@@ -2441,7 +2441,7 @@
     <string name="export_yt_confirm">Xuất</string>
     <string name="export_yt_failed">Không thể chuẩn bị nội dung xuất.</string>
     <string name="home_empty_title">Chưa có nội dung</string>
-    <string name="home_empty_body">Trang chủ được tạo từ những gì bạn nghe trên Auden. Hãy phát vài bài hoặc nhập nhạc từ YouTube Music hay Spotify.</string>
+    <string name="home_empty_body">Trang chủ được tạo từ những gì bạn nghe trên Discguise. Hãy phát vài bài hoặc nhập nhạc từ YouTube Music hay Spotify.</string>
     <string name="liked_music">Nhạc đã thích</string>
     <string name="library_section_empty">Chưa có nội dung. Hãy nhập nhạc từ YouTube Music hoặc Spotify bằng mục Chuyển nhạc trong tài khoản.</string>
     <string name="home_recents_title">Đã phát gần đây</string>
@@ -2526,17 +2526,17 @@
     <string name="drive_device_synced">Đã đồng bộ %1$s</string>
     <string name="drive_devices_checking">Đang tìm thiết bị…</string>
     <string name="drive_devices_failed">Không thể tải thiết bị: %1$s</string>
-    <string name="drive_devices_footer">Lượt nghe từ mọi thiết bị được cộng dồn trong Auden Stats. Nhấn vào một thiết bị để xóa bản sao lưu của thiết bị đó.</string>
+    <string name="drive_devices_footer">Lượt nghe từ mọi thiết bị được cộng dồn trong Discguise Stats. Nhấn vào một thiết bị để xóa bản sao lưu của thiết bị đó.</string>
     <string name="drive_devices_header">Thiết bị</string>
     <string name="drive_devices_none">Tài khoản này chưa có thiết bị nào</string>
     <string name="drive_devices_none_other">Tài khoản này chưa có thiết bị nào khác</string>
     <string name="drive_devices_title">Sao lưu hoặc khôi phục thành</string>
     <string name="drive_forked_notice">Một điện thoại khác đã được khôi phục thành thiết bị này, nên điện thoại này giờ đồng bộ dưới tên %1$s.</string>
     <string name="drive_new_device">Sao lưu thành thiết bị mới</string>
-    <string name="drive_new_device_footer">Lượt nghe của điện thoại này được giữ là một thiết bị riêng. Lượt nghe của các thiết bị khác được cộng vào trong Auden Stats.</string>
+    <string name="drive_new_device_footer">Lượt nghe của điện thoại này được giữ là một thiết bị riêng. Lượt nghe của các thiết bị khác được cộng vào trong Discguise Stats.</string>
     <string name="drive_remove_confirm_title">Xóa bản sao lưu của %1$s?</string>
-    <string name="drive_remove_confirm_body">Bản sao lưu của thiết bị sẽ bị xóa khỏi Google Drive và lượt nghe của nó biến mất khỏi Auden Stats trên mọi thiết bị. Không thể hoàn tác.</string>
-    <string name="drive_delete_mine_body">Bản sao lưu của điện thoại này sẽ bị xóa khỏi Google Drive và tính năng tự động đồng bộ sẽ tắt. Auden Stats trên điện thoại này vẫn giữ mọi thứ, và Đồng bộ ngay sẽ bắt đầu bản sao lưu mới.</string>
+    <string name="drive_remove_confirm_body">Bản sao lưu của thiết bị sẽ bị xóa khỏi Google Drive và lượt nghe của nó biến mất khỏi Discguise Stats trên mọi thiết bị. Không thể hoàn tác.</string>
+    <string name="drive_delete_mine_body">Bản sao lưu của điện thoại này sẽ bị xóa khỏi Google Drive và tính năng tự động đồng bộ sẽ tắt. Discguise Stats trên điện thoại này vẫn giữ mọi thứ, và Đồng bộ ngay sẽ bắt đầu bản sao lưu mới.</string>
     <string name="drive_rename">Đổi tên</string>
     <string name="drive_rename_title">Đổi tên điện thoại này</string>
     <string name="drive_rename_message">Các thiết bị khác sẽ hiển thị điện thoại này bằng tên này.</string>
@@ -2557,8 +2557,8 @@
     <string name="drive_this_phone_subtitle">Thiết bị mà điện thoại này sao lưu dưới tên</string>
     <string name="drive_restore_confirm_title">Khôi phục thành %1$s?</string>
     <string name="drive_restore_confirm_body">Điện thoại này sẽ trở thành %1$s. Lịch sử nghe và cài đặt của thiết bị đó thay thế của điện thoại này, và từ giờ điện thoại này đồng bộ dưới tên %1$s. Không bao gồm thông tin đăng nhập.</string>
-    <string name="drive_disconnect_confirm_body">Đồng bộ sẽ dừng. Mọi thứ trong Drive vẫn được giữ, và lượt nghe của các thiết bị khác bị gỡ khỏi Auden Stats trên điện thoại này cho đến khi bạn kết nối lại.</string>
-    <string name="drive_backup_row_subtitle">Sao lưu và đồng bộ Auden Stats trên mọi thiết bị</string>
+    <string name="drive_disconnect_confirm_body">Đồng bộ sẽ dừng. Mọi thứ trong Drive vẫn được giữ, và lượt nghe của các thiết bị khác bị gỡ khỏi Discguise Stats trên điện thoại này cho đến khi bạn kết nối lại.</string>
+    <string name="drive_backup_row_subtitle">Sao lưu và đồng bộ Discguise Stats trên mọi thiết bị</string>
     <string name="drive_over_cellular">Đồng bộ qua dữ liệu di động</string>
     <string name="drive_over_cellular_subtitle">Khi tắt, đồng bộ tự động sẽ chờ Wi-Fi</string>
     <string name="automix_art_transition">Chuyển ảnh bìa</string>
@@ -2567,10 +2567,10 @@
     <string name="automix_mini_art_transition_subtitle">Hiển thị hiệu ứng chuyển ảnh bìa trên trình phát mini khi dùng AutoMix.</string>
     <string name="show_best_part">Nút Đoạn hay nhất</string>
     <string name="show_best_part_subtitle">Nút trên ảnh bìa để nhảy tới đoạn được nghe lại nhiều nhất của bài hát</string>
-    <string name="replay_year_open">Mở Auden Rewind %1$s</string>
+    <string name="replay_year_open">Mở Discguise Rewind %1$s</string>
     <string name="replay_year_building">Đang tổng hợp năm của bạn…</string>
     <string name="replay_year_opener_start">Năm</string>
-    <string name="replay_year_opener_end">của bạn trên Auden</string>
+    <string name="replay_year_opener_end">của bạn trên Discguise</string>
     <string name="replay_year_opener_detail">Cùng nhìn lại những gì bạn đã nghe.</string>
     <string name="replay_year_minutes_start">Năm nay bạn đã nghe nhạc trong</string>
     <plurals name="replay_year_minutes_word">
@@ -2669,7 +2669,7 @@
     <string name="library_notice_separate">Quay lại thư mục riêng</string>
     <string name="library_notice_title">Tải xuống giờ gộp mọi thứ</string>
     <string name="library_notice_h1">Dành cho chế độ ngoại tuyến</string>
-    <string name="library_notice_t1">Không có internet, Auden là trình phát cục bộ: mọi thứ phát đều chỉ cách một lần chạm.</string>
+    <string name="library_notice_t1">Không có internet, Discguise là trình phát cục bộ: mọi thứ phát đều chỉ cách một lần chạm.</string>
     <string name="library_notice_h2">Nghệ sĩ và album, đúng chỗ của chúng</string>
     <string name="library_notice_t2">Bộ chọn nghệ sĩ và album không còn trong Tải xuống: chế độ ngoại tuyến đã lưu tất cả vào các mục tương ứng trong Thư viện.</string>
     <string name="library_notice_h3">Bạn chọn nội dung hiển thị</string>
@@ -2717,7 +2717,7 @@
     <string name="proxy_auth_failed">Proxy đã từ chối tên người dùng hoặc mật khẩu.</string>
     <string name="proxy_credentials_hint">Chỉ khi proxy yêu cầu. Mật khẩu được lưu trữ mã hóa trên thiết bị này.</string>
     <string name="proxy_enable">Sử dụng proxy</string>
-    <string name="proxy_enable_subtitle">Gửi các yêu cầu mạng của Auden qua proxy bên dưới.</string>
+    <string name="proxy_enable_subtitle">Gửi các yêu cầu mạng của Discguise qua proxy bên dưới.</string>
     <string name="proxy_host">Máy chủ</string>
     <string name="proxy_host_hint">proxy.example.com hoặc 192.0.2.10</string>
     <string name="proxy_host_required">Nhập máy chủ proxy.</string>
@@ -2738,7 +2738,7 @@
     <string name="proxy_protocol_socks5">SOCKS5</string>
     <string name="proxy_reset">Đặt lại</string>
     <string name="proxy_save">Lưu</string>
-    <string name="proxy_subtitle">Định tuyến Auden qua proxy HTTP, HTTPS hoặc SOCKS5.</string>
+    <string name="proxy_subtitle">Định tuyến Discguise qua proxy HTTP, HTTPS hoặc SOCKS5.</string>
     <string name="proxy_test">Kiểm tra kết nối</string>
     <string name="proxy_test_failed">Không thể kết nối: %1$s</string>
     <string name="proxy_test_ok">Đã kết nối.</string>
@@ -2800,7 +2800,7 @@
     <string name="integration_use">Use %1$s</string>
     <string name="integration_change_token">Change the token</string>
     <string name="ytmusic_listens">Sync what you listen to</string>
-    <string name="ytmusic_listens_subtitle">The songs you play in Auden count in your YouTube Music history</string>
+    <string name="ytmusic_listens_subtitle">The songs you play in Discguise count in your YouTube Music history</string>
     <string name="ytmusic_options_footer">It counts from when you turn it on. Local files that YouTube Music doesn\'t have are left out.</string>
     <string name="profile_edit">Edit profile</string>
     <string name="glass_style">Loại kính</string>

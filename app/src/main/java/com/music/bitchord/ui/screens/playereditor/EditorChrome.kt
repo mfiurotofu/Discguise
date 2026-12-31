@@ -574,6 +574,9 @@ private fun CompactSlider(value: Int, onValue: (Int) -> Unit, step: Int = 5) {
         value = value / 100f,
         onValueChange = { onValue((it * 100).roundToInt()) },
         steps = 100 / step - 1,
+        activeColor = Color.White,
+        inactiveColor = Color.White.copy(alpha = 0.2f),
+        dark = true,
     )
 }
 

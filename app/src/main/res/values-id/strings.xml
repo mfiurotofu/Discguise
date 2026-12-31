@@ -104,10 +104,10 @@
     <string name="dolby_atmos_open_failed">Tidak dapat membuka pengaturan Dolby Atmos</string>
     <string name="update_available">Pembaruan tersedia: v%1$s</string>
     <string name="software_update">Pembaruan Perangkat Lunak</string>
-    <string name="update_available_body">Auden %1$s tersedia untuk diunduh.</string>
-    <string name="update_downloading_body">Mengunduh Auden %1$s…</string>
-    <string name="update_ready_body">Auden %1$s siap dipasang.</string>
-    <string name="update_failed_body">Gagal mengunduh Auden %1$s.</string>
+    <string name="update_available_body">Discguise %1$s tersedia untuk diunduh.</string>
+    <string name="update_downloading_body">Mengunduh Discguise %1$s…</string>
+    <string name="update_ready_body">Discguise %1$s siap dipasang.</string>
+    <string name="update_failed_body">Gagal mengunduh Discguise %1$s.</string>
     <string name="download_now">Unduh Sekarang</string>
     <string name="install_now">Pasang Sekarang</string>
     <string name="later">Nanti</string>
@@ -135,7 +135,7 @@
     <string name="widget_previous">Sebelumnya</string>
     <string name="widget_artwork">Sampul album</string>
     <string name="widget_nothing_played">Belum ada yang diputar</string>
-    <string name="widget_open_bitchord">Buka Auden</string>
+    <string name="widget_open_bitchord">Buka Discguise</string>
     <string name="widget_preview_title">Judul lagu</string>
     <string name="widget_preview_artist">Artis</string>
     <string name="widget_pill_label">Sedang diputar 4×1</string>
@@ -161,7 +161,7 @@
     <string name="cancel_all">Batalkan semua</string>
     <string name="language">Bahasa</string>
     <string name="app_language">Bahasa aplikasi</string>
-    <string name="app_language_description">Pilih bahasa yang digunakan Auden.</string>
+    <string name="app_language_description">Pilih bahasa yang digunakan Discguise.</string>
     <string name="english">Inggris</string>
     <string name="spanish">Spanyol</string>
     <string name="french">Prancis</string>
@@ -255,10 +255,10 @@
     <string name="beta">Beta</string>
     <string name="refresh_rate">Kecepatan refresh</string>
     <string name="high_performance_before_enabling">Sebelum mengaktifkan</string>
-    <string name="high_performance_battery_warning">Atur dulu penggunaan baterai Auden ke Tidak Dibatasi. Refresh rate yang lebih tinggi menggunakan lebih banyak baterai, CPU, dan GPU, serta dapat membuat perangkat Anda menjadi hangat.</string>
+    <string name="high_performance_battery_warning">Atur dulu penggunaan baterai Discguise ke Tidak Dibatasi. Refresh rate yang lebih tinggi menggunakan lebih banyak baterai, CPU, dan GPU, serta dapat membuat perangkat Anda menjadi hangat.</string>
     <string name="open_battery_settings">Buka pengaturan baterai</string>
     <string name="enable_high_performance_title">Aktifkan mode performa tinggi?</string>
-    <string name="enable_high_performance_confirmation">Aktifkan hanya jika penggunaan baterai Auden diatur ke Tidak Dibatasi. Android tetap dapat membatasi refresh rate saat perangkat panas atau baterai lemah.</string>
+    <string name="enable_high_performance_confirmation">Aktifkan hanya jika penggunaan baterai Discguise diatur ke Tidak Dibatasi. Android tetap dapat membatasi refresh rate saat perangkat panas atau baterai lemah.</string>
     <string name="enable">Aktifkan</string>
     <string name="not_yet">Belum</string>
     <string name="activity">Aktivitas</string>
@@ -293,7 +293,7 @@
     <string name="discord_presence_footer">Kartu diperbarui saat trek, posisi, atau status pemutaran berubah. Kartu akan hilang saat pemutaran berhenti.</string>
     <string name="discord_show_audio_quality">Tampilkan kualitas audio</string>
     <string name="discord_show_audio_quality_subtitle">Spesifikasi Hi-Res, lossless, dan Dolby di kartu status</string>
-    <string name="discord_sign_in_footer">Masuk akan membuka halaman login Discord. Tidak ada yang diketik ke Auden.</string>
+    <string name="discord_sign_in_footer">Masuk akan membuka halaman login Discord. Tidak ada yang diketik ke Discguise.</string>
     <string name="discord_token">Token Discord</string>
     <string name="discord_token_description">Tempel token akun Discord Anda. Token ini tetap terenkripsi di perangkat ini dan hanya dikirim ke Discord.</string>
     <string name="discord_token_rejected">Discord menolak token tersebut.</string>
@@ -456,7 +456,7 @@
     <string name="sleep_timer_custom">Kustom</string>
     <string name="start_sleep_timer">Mulai timer</string>
     <string name="sources_no_lossless">Tidak ada sumber aktif yang dapat menyediakan audio lossless. Tambahkan modul kustom untuk memutar file lossless yang tersedia tanpa transcoding.</string>
-    <string name="sources_order_footer">Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, Auden mencoba sumber berikutnya. Sumber di atas YouTube dapat menggantikan rekamannya saat menghasilkan versi yang lebih baik.</string>
+    <string name="sources_order_footer">Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, Discguise mencoba sumber berikutnya. Sumber di atas YouTube dapat menggantikan rekamannya saat menghasilkan versi yang lebih baik.</string>
     <string name="sources_order_header">Sumber, dicoba dalam urutan ini</string>
     <string name="sources_quality_capped">Koneksi ini diatur di bawah Kualitas tinggi, sehingga stream ditranskode agar sesuai dengan batas tersebut. Unduhan tidak terpengaruh.</string>
     <string name="jiosaavn_mismatch_warning">Bisa mencocokkan versi lagu yang salah. Aktifkan dengan risiko sendiri.</string>
@@ -500,10 +500,10 @@
         <item quantity="other">%1$d menit</item>
     </plurals>
     <string name="biggest_day_note">Hari terbesar Anda adalah %1$s dengan %2$s waktu mendengarkan.</string>
-    <string name="close_stats">Tutup Auden Stats</string>
-    <string name="close_rewind">Tutup Auden Rewind</string>
+    <string name="close_stats">Tutup Discguise Stats</string>
+    <string name="close_rewind">Tutup Discguise Rewind</string>
     <string name="couldnt_draw_picture">Tidak dapat membuat gambar</string>
-    <string name="default_replay_holder">Pendengar Auden</string>
+    <string name="default_replay_holder">Pendengar Discguise</string>
     <string name="different_albums">Album yang berbeda</string>
     <string name="genres_pending">Genre akan muncul seiring bertambahnya riwayat mendengarkan Anda</string>
     <string name="hour_am">%1$d pagi</string>
@@ -521,7 +521,7 @@
     <string name="minutes_listened">Menit yang didengarkan</string>
     <string name="minutes_short">%1$d mnt</string>
     <string name="not_enough_listening">Belum cukup riwayat mendengarkan</string>
-    <string name="not_enough_this_month">Putar beberapa lagu lagi bulan ini untuk membuka Auden Stats.</string>
+    <string name="not_enough_this_month">Putar beberapa lagu lagi bulan ini untuk membuka Discguise Stats.</string>
     <string name="pinned">Disematkan</string>
     <string name="replay_across"> di seluruh </string>
     <string name="replay_album_end"> menyita perhatian Anda.</string>
@@ -530,7 +530,7 @@
     <string name="replay_artist_end"> terus Anda dengarkan.</string>
     <string name="replay_artist_focus">Satu artis</string>
     <string name="replay_artist_start">Sepanjang bulan ini, </string>
-    <string name="replay_empty_description">Dengarkan sedikit lebih banyak dan riwayat Anda akan muncul di Auden Stats.</string>
+    <string name="replay_empty_description">Dengarkan sedikit lebih banyak dan riwayat Anda akan muncul di Discguise Stats.</string>
     <string name="replay_genre_end"> membentuk selera musik Anda.</string>
     <string name="replay_genre_focus">Genre Anda</string>
     <string name="replay_genre_start">Bersama-sama, </string>
@@ -553,11 +553,11 @@
     <string name="replay_summary_start">Riwayat mendengarkan Anda memiliki </string>
     <string name="saved">Disimpan</string>
     <string name="saved_bang">Tersimpan!</string>
-    <string name="share_my_stats">Bagikan Auden Stats saya</string>
-    <string name="share_my_rewind">Bagikan Auden Rewind saya</string>
+    <string name="share_my_stats">Bagikan Discguise Stats saya</string>
+    <string name="share_my_rewind">Bagikan Discguise Rewind saya</string>
     <string name="share_your_lyrics">Kirim kartu lirikmu</string>
-    <string name="share_your_stats">Bagikan Auden Stats Anda</string>
-    <string name="share_your_rewind">Bagikan Auden Rewind Anda</string>
+    <string name="share_your_stats">Bagikan Discguise Stats Anda</string>
+    <string name="share_your_rewind">Bagikan Discguise Rewind Anda</string>
     <string name="tap_share_for_picture">Ketuk Bagikan untuk membuat gambar</string>
     <string name="top_album">Album teratas</string>
     <string name="top_artist">Artis teratas</string>
@@ -567,8 +567,8 @@
     <string name="your_biggest_day">Hari terbesar Anda: %1$s</string>
     <string name="your_listening_experience">Pengalaman mendengarkan Anda</string>
     <string name="your_lyrics_card">Kartu lirikmu</string>
-    <string name="your_stats">Auden Stats Anda</string>
-    <string name="your_rewind">Auden Rewind Anda</string>
+    <string name="your_stats">Discguise Stats Anda</string>
+    <string name="your_rewind">Discguise Rewind Anda</string>
     <plurals name="replay_artist_count">
         <item quantity="one">%1$s artis</item>
         <item quantity="other">%1$s artis</item>
@@ -597,7 +597,7 @@
     <string name="webdav_subtitle">Musik di server kamu</string>
     <string name="webdav_not_configured">Hubungkan server di Sumber</string>
     <string name="webdav_empty">Tidak ada file audio di server WebDAV. Periksa URL di Setelan.</string>
-    <string name="webdav_description">Arahkan Auden ke folder musik WebDAV — direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV.</string>
+    <string name="webdav_description">Arahkan Discguise ke folder musik WebDAV — direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV.</string>
     <string name="webdav_server_url">URL server</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Putuskan</string>
@@ -614,7 +614,7 @@
     <string name="smb_subtitle">Musik di folder berbagi</string>
     <string name="smb_not_configured">Hubungkan folder berbagi di Sumber</string>
     <string name="smb_empty">Tidak ada file audio di folder berbagi SMB. Periksa server di Sumber.</string>
-    <string name="smb_description">Arahkan Auden ke folder musik bersama — NAS atau folder berbagi Windows lewat SMB.</string>
+    <string name="smb_description">Arahkan Discguise ke folder musik bersama — NAS atau folder berbagi Windows lewat SMB.</string>
     <string name="smb_server_hint">nas.local atau 192.168.1.10:4445</string>
     <string name="smb_share_hint">Nama share, mis. Music</string>
     <string name="smb_folder_hint">Folder (opsional)</string>
@@ -645,7 +645,7 @@
     <string name="song_cache_large_subtitle">Menyimpan hingga %1$s audio yang diunduh di disk. Ini dapat memakan porsi ruang kosong yang cukup besar.</string>
     <string name="song_cache_limit_subtitle">Menyimpan audio yang diunduh di disk untuk pencarian posisi dan pemutaran ulang instan</string>
     <string name="replay_genres_enabled_subtitle">Meminta genre artis dari Last.fm. Hanya nama artis yang dikirim.</string>
-    <string name="replay_genres_disabled_subtitle">Grafik genre Auden Stats tetap tersembunyi selama ini nonaktif</string>
+    <string name="replay_genres_disabled_subtitle">Grafik genre Discguise Stats tetap tersembunyi selama ini nonaktif</string>
     <string name="swipe_plays_next">Menggeser lagu memutarnya berikutnya</string>
     <string name="swipe_adds_to_queue">Saat dinonaktifkan, menggeser menambahkan lagu ke akhir antrean</string>
     <string name="import_backup_warning">File akan mengganti setelan, riwayat mendengarkan, playlist, dan koleksi lokal di perangkat ini. Ekspor data saat ini terlebih dulu jika ingin menyimpannya.</string>
@@ -712,7 +712,7 @@
     <string name="listen_together_code">Kode pesta</string>
     <string name="listen_together_code_footer">Bacakan atau kirimkan. Huruf O dan I tidak dipakai, jadi “o” selalu berarti nol.</string>
     <string name="copy_code">Salin kode</string>
-    <string name="listen_together_share_text">Dengarkan bareng aku di Auden — kode pesta %1$s</string>
+    <string name="listen_together_share_text">Dengarkan bareng aku di Discguise — kode pesta %1$s</string>
     <string name="listen_together_now_playing">Sedang diputar</string>
     <string name="listen_together_nothing_playing">Belum ada yang diputar</string>
     <string name="listen_together_listening">Mendengarkan · %1$d dari %2$d</string>
@@ -788,7 +788,7 @@
 
     <string name="add_addon">Tambah addon</string>
 
-    <string name="add_addon_detail">Arahkan Auden ke server addon yang Anda miliki atau bagikan tautan</string>
+    <string name="add_addon_detail">Arahkan Discguise ke server addon yang Anda miliki atau bagikan tautan</string>
 
     <string name="addon_url_description">Tempel URL addon — direktori utama atau manifest.json.</string>
 
@@ -1002,7 +1002,7 @@
 
     <string name="source_skipped_by_quality">Tidak digunakan pada %1$s · kualitas diatur ke %2$s</string>
 
-    <string name="source_unrecognised">Auden tidak mengenali tautan tersebut</string>
+    <string name="source_unrecognised">Discguise tidak mengenali tautan tersebut</string>
 
     <string name="start_radio">Mulai radio</string>
 
@@ -1037,7 +1037,7 @@
 
     <string name="auto_login_title">Masuk ke YouTube di ponsel Anda</string>
 
-    <string name="auto_login_subtitle">Buka Auden di ponsel untuk masuk</string>
+    <string name="auto_login_subtitle">Buka Discguise di ponsel untuk masuk</string>
 
     <string name="auto_empty_recents_title">Belum ada lagu terbaru</string>
 
@@ -1081,7 +1081,7 @@
     <string name="smart_version_alignment">Penyelarasan audio cerdas</string>
     <string name="smart_version_alignment_subtitle">Menganalisis gelombang audio untuk mencocokkan momen pemutaran yang tepat</string>
 
-    <string name="equalizer_footer">Mengatur suara di Auden sebelum diteruskan ke sistem.</string>
+    <string name="equalizer_footer">Mengatur suara di Discguise sebelum diteruskan ke sistem.</string>
 
     <string name="equalizer_dynamic">Dinamis</string>
 
@@ -1124,7 +1124,7 @@
 
     <string name="system_equalizer_subtitle">Panel bawaan perangkat Anda</string>
 
-    <string name="system_equalizer_footer">Bekerja setelah ekualiser Auden dan memengaruhi seluruh sesi audio. Keduanya akan diterapkan jika digunakan bersama.</string>
+    <string name="system_equalizer_footer">Bekerja setelah ekualiser Discguise dan memengaruhi seluruh sesi audio. Keduanya akan diterapkan jika digunakan bersama.</string>
 
     <string name="eq_preset_flat">Datar</string>
 
@@ -1329,7 +1329,7 @@
     <string name="app_icon_default">Bawaan</string>
     <string name="show_queue_history">Tampilkan riwayat antrean</string>
     <string name="show_queue_history_subtitle">Menampilkan hingga 25 lagu yang sudah diputar di atas “Sedang diputar” di antrean</string>
-    <string name="not_enough_this_week">Putar beberapa lagu lagi minggu ini untuk membuka Auden Stats.</string>
+    <string name="not_enough_this_week">Putar beberapa lagu lagi minggu ini untuk membuka Discguise Stats.</string>
     <string name="replay_artist_start_week">Sepanjang minggu ini, </string>
     <string name="replay_songs_end_week"> mengisi minggu Anda.</string>
     <string name="replay_summary_end_week">minggu</string>
@@ -1338,7 +1338,7 @@
     <string name="replay_period_monthly">Bulanan</string>
     <string name="replay_period_yearly">Tahunan</string>
     <string name="replay_period_lifetime">Sepanjang masa</string>
-    <string name="onboarding_title">Jutaan lagu, streaming di Auden</string>
+    <string name="onboarding_title">Jutaan lagu, streaming di Discguise</string>
     <string name="onboarding_name_prompt">Anda ingin dipanggil apa?</string>
     <string name="onboarding_name_hint">Nama Anda</string>
     <string name="onboarding_name_footer">Teman akan melihatnya saat Anda memakai Dengarkan Bersama. Anda bisa mengubahnya nanti di Pengaturan.</string>
@@ -1347,7 +1347,7 @@
     <string name="onboarding_sign_in_google">Masuk dengan Google</string>
     <string name="onboarding_skip_sign_in">Lewati masuk</string>
     <string name="onboarding_back">Kembali</string>
-    <string name="wear_os_section">Auden untuk Wear OS</string>
+    <string name="wear_os_section">Discguise untuk Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">Jam tangan Anda</string>
     <string name="wear_os_value_none">Tidak ada jam tangan</string>
@@ -1357,7 +1357,7 @@
     <string name="wear_os_no_watch">Tidak ada jam tangan yang terhubung</string>
     <string name="wear_os_no_watch_subtitle">Pasangkan dulu jam tangan Wear OS dengan ponsel ini lewat aplikasi pendampingnya.</string>
     <string name="wear_os_checking">Memeriksa…</string>
-    <string name="wear_os_not_installed">Auden tidak ada di jam tangan ini</string>
+    <string name="wear_os_not_installed">Discguise tidak ada di jam tangan ini</string>
     <string name="wear_os_up_to_date">Terbaru · %1$s</string>
     <string name="wear_os_update_available">Pembaruan tersedia</string>
     <string name="wear_os_unknown">Terpasang · versi tidak dapat diperiksa</string>
@@ -1374,7 +1374,7 @@
     <string name="wear_os_searching">Mencari jam tangan Anda di Wi-Fi…</string>
     <string name="wear_os_found">Jam tangan ditemukan</string>
     <string name="wear_os_pairing">Memasangkan…</string>
-    <string name="wear_os_installing">Memasang Auden di jam tangan Anda…</string>
+    <string name="wear_os_installing">Memasang Discguise di jam tangan Anda…</string>
     <string name="wear_os_installed">Terpasang. Anda dapat mematikan Debugging nirkabel lagi.</string>
     <string name="wear_os_failed">Gagal (%1$s). Periksa kodenya dan coba lagi.</string>
     <string name="wear_os_unsupported">Memasang di jam tangan memerlukan Android 11 atau lebih baru di ponsel ini.</string>
@@ -1398,7 +1398,7 @@
     <string name="export_playlist">Ekspor playlist…</string>
     <string name="export_as_m3u8">M3U8 (pemutar lain)</string>
     <string name="export_as_xspf">XSPF</string>
-    <string name="export_as_auden">Auden (mempertahankan lagu streaming)</string>
+    <string name="export_as_auden">Discguise (mempertahankan lagu streaming)</string>
     <string name="playlist_exported">Playlist diekspor</string>
     <string name="playlist_export_failed">Tidak dapat mengekspor playlist</string>
     <string name="playlist_import_failed">Tidak dapat mengimpor file itu</string>
@@ -1429,7 +1429,7 @@
     <string name="copy_now_playing">Sedang diputar</string>
     <string name="copy_in_app_storage">Penyimpanan aplikasi</string>
     <string name="copy_found_on_device">Ditemukan di perangkat ini</string>
-    <string name="copy_downloaded_by_app">Diunduh oleh Auden</string>
+    <string name="copy_downloaded_by_app">Diunduh oleh Discguise</string>
     <string name="identifying_title">Mengidentifikasi musik</string>
     <string name="identifying_starting">Mencari lagu Anda…</string>
     <string name="identifying_progress">%1$d dari %2$d</string>
@@ -1534,7 +1534,7 @@
     <string name="dj_theme_energy">Energi</string>
     <string name="dj_theme_acoustic">Akustik</string>
     <string name="dj_theme_favorites">Favorit Anda</string>
-    <string name="dj_title">Auden DJ</string>
+    <string name="dj_title">Discguise DJ</string>
     <string name="dj_subtitle">Set bertema dari musik Anda sendiri, diselingi suara DJ</string>
     <string name="dj_start">Mulai DJ</string>
     <string name="dj_stop">Hentikan DJ</string>
@@ -1583,8 +1583,8 @@
     <string name="font">Fon</string>
     <string name="bit_perfect_output">Output bit-perfect</string>
     <string name="bit_perfect_bypassed_footer">Output bit-perfect sudah siap, jadi pengaturan yang redup dilewati dan versi Dolby Atmos tidak diminta. Semuanya berfungsi lagi saat DAC dilepas atau mode dimatikan.</string>
-    <string name="bit_perfect_sheet_warning">Mengirim trek ke DAC tanpa perubahan. Equalizer, normalisasi kenyaringan, crossfade, Automix, kecepatan putar, dan volume Auden dilewati.</string>
-    <string name="bit_perfect_mode_off_subtitle">Audio melewati mixer Android dan efek Auden.</string>
+    <string name="bit_perfect_sheet_warning">Mengirim trek ke DAC tanpa perubahan. Equalizer, normalisasi kenyaringan, crossfade, Automix, kecepatan putar, dan volume Discguise dilewati.</string>
+    <string name="bit_perfect_mode_off_subtitle">Audio melewati mixer Android dan efek Discguise.</string>
     <string name="bit_perfect_mode_usb_android">DAC USB</string>
     <string name="bit_perfect_mode_usb_android_subtitle">Android 14 membuka DAC pada rate dan kedalaman bit masing-masing trek, tanpa mixing atau resampling.</string>
     <string name="bit_perfect_requires_android_14">Memerlukan Android 14 atau lebih baru</string>
@@ -1592,13 +1592,13 @@
     <string name="bit_perfect_mode_dap_exclusive_subtitle">Untuk pemutar musik dengan DAC sendiri. Membuka output headphone atau line secara eksklusif pada rate masing-masing trek. Tidak semua perangkat memberikan mode eksklusif.</string>
     <string name="bit_perfect_requires_android_8_1">Memerlukan Android 8.1 atau lebih baru</string>
     <string name="bit_perfect_mode_usb_direct">DAC USB (driver langsung)</string>
-    <string name="bit_perfect_mode_usb_direct_subtitle">Auden mengendalikan DAC sendiri, di versi Android apa pun, dan mengatur volumenya di DAC. Meminta izin USB. Bisa jauh lebih keras daripada output normal.</string>
+    <string name="bit_perfect_mode_usb_direct_subtitle">Discguise mengendalikan DAC sendiri, di versi Android apa pun, dan mengatur volumenya di DAC. Meminta izin USB. Bisa jauh lebih keras daripada output normal.</string>
     <string name="dac_volume">Volume DAC</string>
     <string name="dac_volume_subtitle">Diatur di DAC itu sendiri; musik tidak diskalakan</string>
     <string name="usb_allow_fixed_volume">Izinkan DAC tanpa kontrol volume</string>
     <string name="usb_allow_fixed_volume_subtitle">Jika tidak, DAC seperti itu memutar lewat output normal</string>
     <string name="usb_allow_fixed_volume_confirm_title">Putar pada skala penuh?</string>
-    <string name="usb_allow_fixed_volume_confirm_message">Auden tidak bisa mengatur volume DAC jenis ini, jadi DAC memutar pada skala penuh dan hanya kenopnya sendiri, jika ada, yang mengatur kenyaringan. Ini bisa sangat keras dan berbahaya dengan headphone sensitif.</string>
+    <string name="usb_allow_fixed_volume_confirm_message">Discguise tidak bisa mengatur volume DAC jenis ini, jadi DAC memutar pada skala penuh dan hanya kenopnya sendiri, jika ada, yang mengatur kenyaringan. Ini bisa sangat keras dan berbahaya dengan headphone sensitif.</string>
     <string name="convert_for_limited_dac">Konversi untuk DAC spesifikasi rendah</string>
     <string name="convert_for_limited_dac_subtitle">Mengonversi trek di atas batas DAC Anda ke format tertingginya. Trek mungkin lebih lama dimulai dan tidak akan bit-perfect terhadap aslinya.</string>
     <string name="bit_perfect_confirm_title">Aktifkan output bit-perfect?</string>
@@ -1709,8 +1709,8 @@
     <string name="export_format_m3u8_detail">Untuk pemutar dan aplikasi lain. Lagu streaming ditulis sebagai tautan YouTube Music.</string>
     <string name="export_format_xspf">XSPF</string>
     <string name="export_format_xspf_detail">Format XML terbuka dengan judul, artis, dan album, yang dapat dibaca pemutar seperti VLC.</string>
-    <string name="export_format_auden">Auden</string>
-    <string name="export_format_auden_detail">File khusus Auden. Lagu streaming tetap utuh sehingga tidak ada yang hilang saat diimpor kembali.</string>
+    <string name="export_format_auden">Discguise</string>
+    <string name="export_format_auden_detail">File khusus Discguise. Lagu streaming tetap utuh sehingga tidak ada yang hilang saat diimpor kembali.</string>
     <string name="dj_nav_tab">DJ</string>
     <string name="dj_nav_setting">DJ di bilah navigasi</string>
     <string name="dj_nav_setting_subtitle">Tombol DJ di tengah bilah</string>
@@ -1747,7 +1747,7 @@
     <string name="metadata_repair_not_now">Jangan sekarang</string>
     <string name="metadata_repair_why_unsupported">Format ini tidak mendukung tag yang ditulis ulang</string>
     <string name="metadata_repair_nothing">Tidak ada file unduhan untuk diperbaiki</string>
-    <string name="dj_home_title">Auden DJ</string>
+    <string name="dj_home_title">Discguise DJ</string>
     <string name="dj_home_subtitle">Set DJ yang dibuat dari musik yang Anda putar, simpan, dan tinggalkan</string>
     <string name="dj_home_loading">DJ sedang menelusuri musik Anda…</string>
     <string name="dj_home_empty">Tambahkan musik ke koleksi Anda agar DJ dapat membuatkan set.</string>
@@ -1927,7 +1927,7 @@
     <string name="cover_bg_ripple">Riak</string>
     <string name="cover_palette">Palet</string>
     <string name="cover_custom">Kustom</string>
-    <string name="cover_stickers_auden">Auden</string>
+    <string name="cover_stickers_auden">Discguise</string>
     <string name="cover_stickers_vintage">Vintage</string>
     <string name="cover_stickers_future">Masa depan</string>
     <string name="cover_stickers_y2k">Y2K</string>
@@ -1947,7 +1947,7 @@
     <string name="flow_import_sub">Ambil dari file, YouTube Music, atau Spotify</string>
     <string name="flow_save_to">Simpan ke</string>
     <string name="flow_dest_device">Perangkat ini</string>
-    <string name="flow_dest_device_sub">Disimpan di Auden dan dapat digunakan offline</string>
+    <string name="flow_dest_device_sub">Disimpan di Discguise dan dapat digunakan offline</string>
     <string name="flow_dest_yt">YouTube Music</string>
     <string name="flow_dest_yt_sub">Disimpan ke akun Anda</string>
     <string name="flow_sign_in_needed">Masuk ke YouTube Music untuk menggunakan ini</string>
@@ -1967,10 +1967,10 @@
     <string name="settings_general">Umum</string>
     <string name="storage_overall">Keseluruhan</string>
     <string name="voice_search">Penelusuran suara</string>
-    <string name="storage_legend_auden">Auden</string>
+    <string name="storage_legend_auden">Discguise</string>
     <string name="storage_legend_other">Lainnya</string>
     <string name="storage_free">%1$s tersedia</string>
-    <string name="storage_uses">Auden menggunakan %1$s · %2$s</string>
+    <string name="storage_uses">Discguise menggunakan %1$s · %2$s</string>
     <string name="storage_measuring">Mengukur…</string>
     <string name="storage_legend_database">Basis data</string>
     <string name="storage_legend_app_data">Data aplikasi</string>
@@ -2075,14 +2075,14 @@
     <string name="app_icon_red">Merah</string>
     <string name="app_icon_violet">Ungu</string>
     <string name="app_icon_yellow">Kuning</string>
-    <string name="welcome_title_1">Auden yang baru.</string>
+    <string name="welcome_title_1">Discguise yang baru.</string>
     <string name="welcome_body_1">Identitas baru, musik yang sama. Semua yang Anda sukai hadir dalam balutan merek kaca.</string>
     <string name="welcome_title_2">Terbuat dari cahaya dan kaca.</string>
     <string name="welcome_body_2">Logo baru yang membiaskan cahaya, tersedia dalam versi terang dan gelap yang mengikuti tema Anda.</string>
     <string name="welcome_title_3">Tiga belas ikon. Pilih milik Anda.</string>
     <string name="welcome_body_3">Kaca Cair, hitam, putih, dan beragam warna. Ubah kapan saja di Setelan.</string>
     <string name="welcome_title_4">Warna Anda di mana-mana.</string>
-    <string name="welcome_body_4">Pilih warna aksen dan Auden akan menggunakannya pada tombol, banner, dan pemutar. Ditambah animasi pembuka baru.</string>
+    <string name="welcome_body_4">Pilih warna aksen dan Discguise akan menggunakannya pada tombol, banner, dan pemutar. Ditambah animasi pembuka baru.</string>
     <string name="welcome_next">Lanjutkan</string>
     <string name="welcome_start">Mulai mendengarkan</string>
     <string name="glass_material">Material</string>
@@ -2126,21 +2126,21 @@
     <string name="apple_music">Apple Music</string>
     <string name="tidal">Tidal</string>
     <string name="sign_in_to">Masuk ke %1$s</string>
-    <string name="sign_in_to_import_hint">Masuk seperti di situs layanan tersebut. Auden membaca koleksi musik Anda di sana.</string>
+    <string name="sign_in_to_import_hint">Masuk seperti di situs layanan tersebut. Discguise membaca koleksi musik Anda di sana.</string>
     <string name="disconnect_service">Putuskan sambungan %1$s</string>
     <string name="connections">Sambungan</string>
     <string name="connected_as">Terhubung sebagai %1$s</string>
-    <string name="auden_account">Akun Auden</string>
+    <string name="auden_account">Akun Discguise</string>
     <string name="account_sheet_account_sub">Info akun, integrasi, dan setelan</string>
     <string name="playback_statistics">Statistik pemutaran</string>
-    <string name="auden_settings">Setelan Auden</string>
+    <string name="auden_settings">Setelan Discguise</string>
     <string name="about_this_version">Tentang versi ini</string>
     <string name="show_library_stats">Banner statistik di Koleksi</string>
     <string name="edit_pinned">Edit sematan</string>
     <string name="edit_sections">Edit bagian</string>
     <string name="profile_default_name">Saya</string>
     <string name="profile_header">Profil Anda</string>
-    <string name="profile_name_footer">Nama yang dilihat orang di pesta dan Connect. Ini adalah profil Auden Anda; masuk ke layanan lain tidak akan mengubahnya.</string>
+    <string name="profile_name_footer">Nama yang dilihat orang di pesta dan Connect. Ini adalah profil Discguise Anda; masuk ke layanan lain tidak akan mengubahnya.</string>
     <string name="profile_name_footer_room">Nama yang dilihat orang di pesta dan Connect. Mengubahnya juga memindahkan ruang tempat perangkat Anda menemukan satu sama lain di jaringan yang sama.</string>
     <string name="profile_photo">Foto</string>
     <string name="profile_photo_none">Pilih foto dari galeri. Foto hanya tersimpan di perangkat ini.</string>
@@ -2148,13 +2148,13 @@
     <string name="profile_photo_remove">Hapus foto</string>
     <string name="transfer_title">Pindahkan musik Anda</string>
     <string name="transfer_sources_header">Dari</string>
-    <string name="transfer_footer">Auden hanya membaca data dari layanan lain dan menyimpan salinannya sendiri. Tidak ada data yang dikirim kembali dan tidak ada yang terus disinkronkan kecuali Anda meminta pembaruan playlist.</string>
+    <string name="transfer_footer">Discguise hanya membaca data dari layanan lain dan menyimpan salinannya sendiri. Tidak ada data yang dikirim kembali dan tidak ada yang terus disinkronkan kecuali Anda meminta pembaruan playlist.</string>
     <string name="transfer_connect">Hubungkan</string>
     <string name="transfer_connected">Terhubung</string>
     <string name="transfer_yt_music">YouTube Music</string>
     <string name="transfer_more_header">Cara lainnya</string>
     <string name="transfer_file_or_link">Dari file atau tautan</string>
-    <string name="transfer_file_or_link_sub">File M3U, XSPF, atau Auden, maupun tautan YouTube Music</string>
+    <string name="transfer_file_or_link_sub">File M3U, XSPF, atau Discguise, maupun tautan YouTube Music</string>
     <string name="transfer_likes_running">Menyalin lagu yang Anda sukai di YouTube Music…</string>
     <string name="transfer_likes_incomplete">Penyalinan lagu yang Anda sukai dari YouTube Music belum selesai. Pilih Suka lalu transfer lagi.</string>
     <string name="transfer_loading">Membaca koleksi musik Anda…</string>
@@ -2162,7 +2162,7 @@
     <string name="transfer_retry">Coba lagi</string>
     <string name="transfer_choose_header">Pindahkan dari %1$s</string>
     <string name="transfer_likes">Lagu yang disukai</string>
-    <string name="transfer_likes_sub">Lagu yang Anda sukai di sana akan menjadi lagu yang Anda sukai di Auden.</string>
+    <string name="transfer_likes_sub">Lagu yang Anda sukai di sana akan menjadi lagu yang Anda sukai di Discguise.</string>
     <string name="transfer_playlists">Playlist</string>
     <string name="transfer_albums">Album</string>
     <string name="transfer_artists">Artis</string>
@@ -2181,13 +2181,13 @@
     <string name="transfer_done_tally">%1$d ditambahkan, %2$d sudah ada, %3$d tidak cocok</string>
     <string name="transfer_done_incomplete">Sebagian item tidak dapat dibaca: %1$d. Anda dapat mentransfernya lagi.</string>
     <string name="transfer_done_button">Selesai</string>
-    <string name="transfer_notice_title">Koleksi musik Anda kini di Auden</string>
-    <string name="transfer_notice_body">Auden tidak lagi menampilkan koleksi YouTube Music secara langsung, dan lagu yang Anda sukai telah disalin. Untuk memindahkan playlist, album, dan artis, gunakan Transfer musik Anda.</string>
+    <string name="transfer_notice_title">Koleksi musik Anda kini di Discguise</string>
+    <string name="transfer_notice_body">Discguise tidak lagi menampilkan koleksi YouTube Music secara langsung, dan lagu yang Anda sukai telah disalin. Untuk memindahkan playlist, album, dan artis, gunakan Transfer musik Anda.</string>
     <string name="transfer_notice_later">Jangan sekarang</string>
     <string name="refresh_from_origin">Perbarui dari sumbernya</string>
     <string name="refresh_reading">Membaca sumber…</string>
     <string name="refresh_error_gone">Playlist ini sudah tidak ada.</string>
-    <string name="refresh_error_no_origin">Playlist ini dibuat di Auden dan tidak memiliki sumber untuk diperbarui.</string>
+    <string name="refresh_error_no_origin">Playlist ini dibuat di Discguise dan tidak memiliki sumber untuk diperbarui.</string>
     <string name="refresh_error_likes_list">Ini adalah salinan lagu yang Anda sukai. Pindahkan sebagai lagu yang disukai lewat Transfer musik Anda.</string>
     <string name="refresh_error_no_listing">Spotify tidak menyediakan daftar lagu album, jadi album ini tidak dapat diperbarui.</string>
     <string name="refresh_error_not_connected">Hubungkan %1$s lewat Transfer musik Anda untuk memperbarui playlist ini.</string>
@@ -2211,7 +2211,7 @@
     <string name="refresh_error_generic">Tidak dapat memperbarui playlist. Coba lagi nanti.</string>
     <string name="refresh_mark_synced">Tandai sebagai sudah diperbarui</string>
     <string name="home_empty_title">Belum ada yang ditampilkan</string>
-    <string name="home_empty_body">Beranda dibuat dari musik yang Anda dengarkan di Auden. Putar beberapa lagu atau pindahkan musik dari YouTube Music atau Spotify.</string>
+    <string name="home_empty_body">Beranda dibuat dari musik yang Anda dengarkan di Discguise. Putar beberapa lagu atau pindahkan musik dari YouTube Music atau Spotify.</string>
     <string name="liked_music">Musik yang Disukai</string>
     <string name="transfer_podcasts">Podcast</string>
     <string name="transfer_start_count">Transfer (%1$d)</string>
@@ -2235,8 +2235,8 @@
     <string name="mix_desc_likes">Semua yang kamu sukai, dengan urutan berbeda setiap hari.</string>
     <string name="mix_desc_deep_cuts">Lagu %1$s yang belum pernah kamu dengar.</string>
     <string name="mix_desc_one_year_ago">Yang kamu dengarkan sekitar waktu ini pada %1$s.</string>
-    <string name="setup_welcome_title">Selamat datang di Auden</string>
-    <string name="setup_welcome_body">Musik Anda, cara Anda. Mari sesuaikan Auden untuk Anda.</string>
+    <string name="setup_welcome_title">Selamat datang di Discguise</string>
+    <string name="setup_welcome_body">Musik Anda, cara Anda. Mari sesuaikan Discguise untuk Anda.</string>
     <string name="setup_music_body">Pindahkan koleksi dari layanan lain atau file, atau mulai dari yang baru. Anda selalu dapat mengimpornya nanti.</string>
     <string name="setup_bring_music">Bawa musik saya</string>
     <string name="setup_bring_music_sub">Spotify, YouTube Music, cadangan, file playlist, atau ponsel ini</string>
@@ -2254,30 +2254,30 @@
     <string name="setup_phone_music">Musik di ponsel ini</string>
     <string name="setup_spotify">Spotify</string>
     <string name="setup_youtube">YouTube Music</string>
-    <string name="setup_backup">Cadangan Auden</string>
+    <string name="setup_backup">Cadangan Discguise</string>
     <string name="setup_backup_sub">Pulihkan setelan, koleksi, playlist, dan riwayat dari JSON</string>
     <string name="setup_playlist_file">File playlist</string>
-    <string name="setup_playlist_sub">M3U, M3U8, XSPF, atau JSON playlist Auden</string>
+    <string name="setup_playlist_sub">M3U, M3U8, XSPF, atau JSON playlist Discguise</string>
     <string name="setup_transfer_ready">Pilih musik yang akan dibawa</string>
     <string name="setup_transfer_likes">Lagu yang disukai</string>
     <string name="setup_transfer_import">Impor pilihan</string>
     <string name="setup_transfer_done">Selesai</string>
-    <string name="setup_profile_title">Profil Auden Anda</string>
+    <string name="setup_profile_title">Profil Discguise Anda</string>
     <string name="setup_profile_body">Pilih nama yang akan dilihat teman. Foto bersifat opsional.</string>
     <string name="setup_photo_optional">Tambahkan foto profil (opsional)</string>
     <string name="setup_name_hint">Nama Anda</string>
     <string name="setup_greeting">Selamat datang, %1$s</string>
     <string name="setup_greeting_body">Profil Anda siap. Anda dapat mengubahnya kapan saja di setelan.</string>
-    <string name="setup_preferences_title">Sesuaikan Auden</string>
+    <string name="setup_preferences_title">Sesuaikan Discguise</string>
     <string name="setup_preferences_body">Preferensi ini dapat diubah nanti.</string>
     <string name="setup_automix">Campuran otomatis</string>
-    <string name="setup_enter_auden">Masuk ke Auden</string>
+    <string name="setup_enter_auden">Masuk ke Discguise</string>
     <string name="setup_photo_failed">Tidak dapat menyimpan foto itu. Pilih gambar lain.</string>
-    <string name="setup_transfer_wait">Transfer ini mungkin perlu waktu. Biarkan Auden terbuka sampai selesai.</string>
-    <string name="setup_transfer_done_body">Musik pilihan Anda siap di Auden.</string>
-    <string name="setup_done_title">Auden siap, %1$s</string>
+    <string name="setup_transfer_wait">Transfer ini mungkin perlu waktu. Biarkan Discguise terbuka sampai selesai.</string>
+    <string name="setup_transfer_done_body">Musik pilihan Anda siap di Discguise.</string>
+    <string name="setup_done_title">Discguise siap, %1$s</string>
     <string name="setup_done_body">Musik dan profil Anda sudah disiapkan. Mulai dengarkan kapan saja.</string>
-    <string name="setup_permission_declined">Anda dapat mengizinkan akses musik nanti di setelan Android. Auden tetap dapat dimulai dengan koleksi kosong.</string>
+    <string name="setup_permission_declined">Anda dapat mengizinkan akses musik nanti di setelan Android. Discguise tetap dapat dimulai dengan koleksi kosong.</string>
     <string name="replay_kind_week">Minggu</string>
     <string name="replay_kind_month">Bulan</string>
     <string name="replay_kind_year">Tahun</string>
@@ -2285,7 +2285,7 @@
     <string name="replay_when_last_week">minggu lalu</string>
     <string name="replay_when_week_of">minggu tanggal %1$s</string>
     <string name="replay_when_in">pada %1$s</string>
-    <string name="replay_when_all_time">sejak Anda mulai menggunakan Auden</string>
+    <string name="replay_when_all_time">sejak Anda mulai menggunakan Discguise</string>
     <string name="replay_you_listened">Anda mendengarkan</string>
     <string name="replay_your_top_artists">Artis teratas Anda</string>
     <string name="replay_your_top_songs">Lagu teratas Anda</string>
@@ -2586,17 +2586,17 @@
     <string name="drive_device_synced">Disinkronkan %1$s</string>
     <string name="drive_devices_checking">Mencari perangkat…</string>
     <string name="drive_devices_failed">Tidak dapat memuat perangkat: %1$s</string>
-    <string name="drive_devices_footer">Riwayat dengar dari setiap perangkat dijumlahkan di Auden Stats. Ketuk perangkat untuk menghapus cadangannya.</string>
+    <string name="drive_devices_footer">Riwayat dengar dari setiap perangkat dijumlahkan di Discguise Stats. Ketuk perangkat untuk menghapus cadangannya.</string>
     <string name="drive_devices_header">Perangkat</string>
     <string name="drive_devices_none">Belum ada perangkat di akun ini</string>
     <string name="drive_devices_none_other">Belum ada perangkat lain di akun ini</string>
     <string name="drive_devices_title">Cadangkan atau pulihkan sebagai</string>
     <string name="drive_forked_notice">Ponsel lain dipulihkan sebagai perangkat ini, jadi ponsel ini sekarang disinkronkan sebagai %1$s.</string>
     <string name="drive_new_device">Cadangkan sebagai perangkat baru</string>
-    <string name="drive_new_device_footer">Riwayat dengar ponsel ini tetap menjadi perangkatnya sendiri. Riwayat perangkat Anda yang lain ditambahkan di Auden Stats.</string>
+    <string name="drive_new_device_footer">Riwayat dengar ponsel ini tetap menjadi perangkatnya sendiri. Riwayat perangkat Anda yang lain ditambahkan di Discguise Stats.</string>
     <string name="drive_remove_confirm_title">Hapus cadangan %1$s?</string>
-    <string name="drive_remove_confirm_body">Cadangannya dihapus dari Google Drive dan riwayat dengarnya hilang dari Auden Stats di semua perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
-    <string name="drive_delete_mine_body">Cadangan ponsel ini dihapus dari Google Drive dan sinkronisasi otomatis dimatikan. Auden Stats di ponsel ini tetap menyimpan semuanya, dan Sinkronkan sekarang memulai cadangan baru.</string>
+    <string name="drive_remove_confirm_body">Cadangannya dihapus dari Google Drive dan riwayat dengarnya hilang dari Discguise Stats di semua perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="drive_delete_mine_body">Cadangan ponsel ini dihapus dari Google Drive dan sinkronisasi otomatis dimatikan. Discguise Stats di ponsel ini tetap menyimpan semuanya, dan Sinkronkan sekarang memulai cadangan baru.</string>
     <string name="drive_rename">Ganti nama</string>
     <string name="drive_rename_title">Ganti nama ponsel ini</string>
     <string name="drive_rename_message">Perangkat Anda yang lain akan menampilkan ponsel ini dengan nama ini.</string>
@@ -2617,8 +2617,8 @@
     <string name="drive_this_phone_subtitle">Perangkat yang digunakan ponsel ini untuk mencadangkan</string>
     <string name="drive_restore_confirm_title">Pulihkan sebagai %1$s?</string>
     <string name="drive_restore_confirm_body">Ponsel ini menjadi %1$s. Riwayat dengar dan pengaturannya menggantikan milik ponsel ini, dan mulai sekarang ponsel ini disinkronkan sebagai %1$s. Info masuk tidak disertakan.</string>
-    <string name="drive_disconnect_confirm_body">Sinkronisasi berhenti. Semua yang sudah ada di Drive tetap disimpan, dan riwayat perangkat Anda yang lain dihapus dari Auden Stats di ponsel ini sampai Anda terhubung lagi.</string>
-    <string name="drive_backup_row_subtitle">Cadangkan dan sinkronkan Auden Stats di semua perangkat Anda</string>
+    <string name="drive_disconnect_confirm_body">Sinkronisasi berhenti. Semua yang sudah ada di Drive tetap disimpan, dan riwayat perangkat Anda yang lain dihapus dari Discguise Stats di ponsel ini sampai Anda terhubung lagi.</string>
+    <string name="drive_backup_row_subtitle">Cadangkan dan sinkronkan Discguise Stats di semua perangkat Anda</string>
     <string name="drive_over_cellular">Sinkronkan lewat data seluler</string>
     <string name="drive_over_cellular_subtitle">Jika nonaktif, sinkronisasi otomatis menunggu Wi-Fi</string>
     <string name="automix_art_transition">Transisi sampul</string>
@@ -2627,10 +2627,10 @@
     <string name="automix_mini_art_transition_subtitle">Menampilkan transisi sampul di pemutar mini selama AutoMix.</string>
     <string name="show_best_part">Tombol Bagian Terbaik</string>
     <string name="show_best_part_subtitle">Tombol pada sampul yang melompat ke bagian lagu yang paling sering diputar ulang</string>
-    <string name="replay_year_open">Buka Auden Rewind %1$s</string>
+    <string name="replay_year_open">Buka Discguise Rewind %1$s</string>
     <string name="replay_year_building">Menyusun tahunmu…</string>
     <string name="replay_year_opener_start">Tahun</string>
-    <string name="replay_year_opener_end">kamu di Auden</string>
+    <string name="replay_year_opener_end">kamu di Discguise</string>
     <string name="replay_year_opener_detail">Mari lihat kembali apa yang kamu putar.</string>
     <string name="replay_year_minutes_start">Tahun ini kamu mendengarkan selama</string>
     <plurals name="replay_year_minutes_word">
@@ -2729,7 +2729,7 @@
     <string name="library_notice_separate">Kembali ke folder terpisah</string>
     <string name="library_notice_title">Unduhan kini menyatukan semuanya</string>
     <string name="library_notice_h1">Dibuat untuk mode offline</string>
-    <string name="library_notice_t1">Tanpa internet, Auden adalah pemutar lokal: semua yang diputar hanya satu ketukan.</string>
+    <string name="library_notice_t1">Tanpa internet, Discguise adalah pemutar lokal: semua yang diputar hanya satu ketukan.</string>
     <string name="library_notice_h2">Artis dan album, di tempatnya</string>
     <string name="library_notice_t2">Pemilih artis dan album sudah tidak ada di Unduhan: mode offline menyimpan semuanya di bagian masing-masing di Pustaka.</string>
     <string name="library_notice_h3">Kamu yang memilih apa yang tampil</string>
@@ -2777,7 +2777,7 @@
     <string name="proxy_auth_failed">Proksi menolak nama pengguna atau kata sandi.</string>
     <string name="proxy_credentials_hint">Hanya jika proksi memintanya. Kata sandi disimpan terenkripsi di perangkat ini.</string>
     <string name="proxy_enable">Gunakan proksi</string>
-    <string name="proxy_enable_subtitle">Kirim permintaan jaringan Auden melalui proksi di bawah.</string>
+    <string name="proxy_enable_subtitle">Kirim permintaan jaringan Discguise melalui proksi di bawah.</string>
     <string name="proxy_host">Host</string>
     <string name="proxy_host_hint">proxy.example.com atau 192.0.2.10</string>
     <string name="proxy_host_required">Masukkan host proksi.</string>
@@ -2798,7 +2798,7 @@
     <string name="proxy_protocol_socks5">SOCKS5</string>
     <string name="proxy_reset">Atur ulang</string>
     <string name="proxy_save">Simpan</string>
-    <string name="proxy_subtitle">Rutekan Auden melalui proksi HTTP, HTTPS, atau SOCKS5.</string>
+    <string name="proxy_subtitle">Rutekan Discguise melalui proksi HTTP, HTTPS, atau SOCKS5.</string>
     <string name="proxy_test">Uji koneksi</string>
     <string name="proxy_test_failed">Tidak dapat terhubung: %1$s</string>
     <string name="proxy_test_ok">Terhubung.</string>
@@ -2860,7 +2860,7 @@
     <string name="integration_use">Use %1$s</string>
     <string name="integration_change_token">Change the token</string>
     <string name="ytmusic_listens">Sync what you listen to</string>
-    <string name="ytmusic_listens_subtitle">The songs you play in Auden count in your YouTube Music history</string>
+    <string name="ytmusic_listens_subtitle">The songs you play in Discguise count in your YouTube Music history</string>
     <string name="ytmusic_options_footer">It counts from when you turn it on. Local files that YouTube Music doesn\'t have are left out.</string>
     <string name="profile_edit">Edit profile</string>
     <string name="glass_style">Jenis kaca</string>

@@ -448,7 +448,7 @@ private fun Heading(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "Auden",
+                    "Discguise",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.W700,
                     color = textColor,
